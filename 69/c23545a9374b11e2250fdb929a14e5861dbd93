@@ -1,0 +1,50 @@
+internal/graphapi/hosts.go
+  s_1108a0a3530543::t_ee1fc738dcfa74 1-323
+internal/store/read.go
+  s_1108a0a3530543::t_a91ebf8bf087f5 91-93,168,187,229-230
+  s_1108a0a3530543::t_79f72052f5985e 8-9,17,22,28,34-35,39,84-90,94,133-137,142-167,169-186,188-228,231-382
+  s_1108a0a3530543::t_fc52ce37faed8d 383
+internal/collect/query_test.go
+  s_1108a0a3530543::t_5ecc959881310a 72-78,151-156
+  s_1108a0a3530543::t_fb6916ec1f8d85 157-158
+internal/server/server.go
+  s_1108a0a3530543::t_dd0b97403097c7 27,102,173-177,179,187-188
+  s_1108a0a3530543::t_b8d8d46692a8dd 189-190
+internal/graphapi/graphapi_test.go
+  s_1108a0a3530543::t_a6048e8b017b47 537-540,665-667,669
+  s_1108a0a3530543::t_b4d318a201efab 1-536,541-551,553-664,668,670-675
+  s_1108a0a3530543::t_2876baf1b60626 552
+internal/collect/query.go
+  s_1108a0a3530543::t_bb934f4a9b52bd 44-71,149-151
+internal/graphapi/resources.go
+  s_1108a0a3530543::t_e23373e0982f47 1-181,185-200,202-281,283-294
+  s_1108a0a3530543::t_8010969f1202da 182-184,201,282
+internal/server/server_test.go
+  s_1108a0a3530543::t_b938f5c83bc5ea 487
+  s_1108a0a3530543::t_41b74c50091c4f 301-302,308-314
+docs/api/openapi.yaml
+  s_1108a0a3530543::t_b0d3b10e5d3304 367
+  s_1108a0a3530543::t_09e8a23a158e35 1-366,368-540
+internal/store/read_test.go
+  s_1108a0a3530543::t_65fdc490286687 125-214,218-292
+  s_1108a0a3530543::t_dd0b97403097c7 215-217
+internal/graphapi/graphapi.go
+  s_1108a0a3530543::t_06217cd49ce22b 1-18,20-184,186-261
+  s_1108a0a3530543::t_60a0b13fe977f3 19,185
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "69c23545a9374b11e2250fdb929a14e5861dbd93",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
