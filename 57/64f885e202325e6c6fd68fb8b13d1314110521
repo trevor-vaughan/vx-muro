@@ -1,0 +1,26 @@
+internal/preflight/preflight_test.go
+  s_1108a0a3530543::t_0259b407c4deec 5,32,52,62,68,78-79,83-131,148
+docs/user/install.md
+  s_1108a0a3530543::t_a397cd90629c45 23-24,26-28
+cmd/voxgraph/main.go
+  s_1108a0a3530543::t_c6d58c5d253b11 116
+internal/preflight/preflight.go
+  s_1108a0a3530543::t_5742997e599866 29-30,34-36,38-41,43-46,48,52-55,63,75,92-94,97-101,105,109,112,126-128
+  s_1108a0a3530543::t_c6d58c5d253b11 32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5764f885e202325e6c6fd68fb8b13d1314110521",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
