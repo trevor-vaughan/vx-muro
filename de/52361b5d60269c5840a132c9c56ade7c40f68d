@@ -1,0 +1,30 @@
+internal/wire/wire_test.go
+  s_1108a0a3530543::t_be713857a57617 1-320
+internal/wire/testdata/catalog_v9.json
+  s_1108a0a3530543::t_be713857a57617 1-23
+internal/wire/testdata/deactivate_v3.json
+  s_1108a0a3530543::t_be713857a57617 1
+internal/wire/commands.go
+  s_1108a0a3530543::t_9f00612e86d555 1-79,83-322,324-491
+  s_1108a0a3530543::t_789c4bcd27c87c 80-82,323
+internal/wire/testdata/facts_v5.json
+  s_1108a0a3530543::t_be713857a57617 1-14
+internal/wire/canon.go
+  s_1108a0a3530543::t_9f00612e86d555 1-114
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "de52361b5d60269c5840a132c9c56ade7c40f68d",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
