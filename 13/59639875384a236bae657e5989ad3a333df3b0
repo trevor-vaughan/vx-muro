@@ -1,0 +1,25 @@
+internal/store/lifecycle_test.go
+  s_1108a0a3530543::t_729a89ed793ae7 9,405-486
+  s_1108a0a3530543::t_92512b078c45bd 487
+internal/store/lifecycle.go
+  s_1108a0a3530543::t_782ea1ceca8f68 100,140-144,146-147,153,159-181
+  s_1108a0a3530543::t_cae13bd24a2ca5 182-183
+docs/maintainer/architecture.md
+  s_1108a0a3530543::t_0b5877e0584f56 186-190
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1359639875384a236bae657e5989ad3a333df3b0",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
