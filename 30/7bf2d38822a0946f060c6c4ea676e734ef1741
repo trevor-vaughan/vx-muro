@@ -1,0 +1,22 @@
+internal/config/settings.go
+  s_1108a0a3530543::t_02c233547f0d0e 59-60,64,70,73,105-106,109-111,224-226
+internal/config/config_test.go
+  s_1108a0a3530543::t_06df5d2bae87ac 315-330
+  s_1108a0a3530543::t_963bcb383a1603 313-314,331-357
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "307bf2d38822a0946f060c6c4ea676e734ef1741",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
