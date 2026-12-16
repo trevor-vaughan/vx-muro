@@ -1,0 +1,38 @@
+internal/setup/caurl.go
+  s_1108a0a3530543::t_52460ad1020661 1-40
+internal/setup/caurl_test.go
+  s_1108a0a3530543::t_52460ad1020661 1-13
+internal/setup/setup_test.go
+  s_1108a0a3530543::t_9f254b307ca60f 7-249
+  s_1108a0a3530543::t_515b54e4169f6f 1-6,250-259
+cmd/voxgraph/main.go
+  s_1108a0a3530543::t_6db266d6e01430 5,9,11,16,18,21-26,29-32,39,105-197
+  s_1108a0a3530543::t_0b2ea8e376c9c9 198
+internal/setup/setup.go
+  s_1108a0a3530543::t_61a7d5cf27dd93 1-102,104-316
+  s_1108a0a3530543::t_67e23f3ebfabcd 103
+cmd/voxgraph/main_test.go
+  s_1108a0a3530543::t_8d703d330144e2 58-59
+  s_1108a0a3530543::t_1b1dd2e0398ddc 6,49-57,60-80,82-90
+  s_1108a0a3530543::t_8461df30da36e6 81
+internal/preflight/preflight_test.go
+  s_1108a0a3530543::t_772ce91380ca5a 1-100
+internal/preflight/preflight.go
+  s_1108a0a3530543::t_772ce91380ca5a 1-123
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "53f938cb6fe7c44bf3170bf9096ac3f111d8dc81",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
