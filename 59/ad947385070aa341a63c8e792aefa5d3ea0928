@@ -1,0 +1,25 @@
+test/load/purge_test.go
+  s_1108a0a3530543::t_1a821bbe1bd881 28-31,33-34,36-43
+test/load/main.go
+  s_1108a0a3530543::t_74f8d68507b84e 90
+test/load/purge.go
+  s_1108a0a3530543::t_25943210534425 16-18,20-27,29,49-51,78-79,184
+test/load/report.go
+  s_1108a0a3530543::t_3813fb25f231bf 100,161
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "59ad947385070aa341a63c8e792aefa5d3ea0928",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
