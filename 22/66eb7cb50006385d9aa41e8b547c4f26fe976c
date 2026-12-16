@@ -1,0 +1,24 @@
+cmd/voxgraph/main_test.go
+  s_1108a0a3530543::t_4da2cd26c7d860 14,92-111
+  s_1108a0a3530543::t_abea8cee7db307 112
+cmd/voxgraph/main.go
+  s_1108a0a3530543::t_3716aa142f6a4d 172-174,188
+docs/user/install.md
+  s_1108a0a3530543::t_9182b3b84446ee 120-122
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2266eb7cb50006385d9aa41e8b547c4f26fe976c",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
