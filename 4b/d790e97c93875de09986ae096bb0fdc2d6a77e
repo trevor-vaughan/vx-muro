@@ -1,0 +1,34 @@
+internal/store/driver_modernc.go
+  s_1108a0a3530543::t_08ca757003a8c6 1-29
+internal/store/facts.go
+  s_1108a0a3530543::t_16e199b7ccc110 152-153
+internal/store/read.go
+  s_1108a0a3530543::t_16e199b7ccc110 51-52,66-67,95-96,237-238,366-367,407-408,442-443,470-471,494-495
+internal/store/collections.go
+  s_1108a0a3530543::t_16e199b7ccc110 54-55,68-69
+internal/store/lifecycle.go
+  s_1108a0a3530543::t_16e199b7ccc110 203-204
+internal/store/store.go
+  s_1108a0a3530543::t_529d77434c72ef 29-32,121,270,314-316,320-346
+  s_1108a0a3530543::t_7987f78a577788 46-50,317-319
+  s_1108a0a3530543::t_33368769122bc3 347-348
+internal/store/wal_test.go
+  s_1108a0a3530543::t_529d77434c72ef 54
+  s_1108a0a3530543::t_901d9f7d733acb 1-53,55-69
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4bd790e97c93875de09986ae096bb0fdc2d6a77e",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
