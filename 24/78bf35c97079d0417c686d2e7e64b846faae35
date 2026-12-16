@@ -1,0 +1,23 @@
+internal/setup/setup_test.go
+  s_1108a0a3530543::t_c03b0e0606ee08 137,161-162,164,183-185,194-195,197,213,238,252-253,255,266-267,269,280-281,283
+  s_1108a0a3530543::t_5ba5e84c782c8f 296,301-368
+  s_1108a0a3530543::t_7e7e043db7bfa2 38-41,69-79,86-106,108-112
+internal/setup/setup.go
+  s_1108a0a3530543::t_95f2a3973dd3c7 52-75,80-83,85,136-140,161-163,179-208,245,272
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2478bf35c97079d0417c686d2e7e64b846faae35",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
