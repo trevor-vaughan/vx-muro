@@ -1,0 +1,25 @@
+internal/tlsauth/crl.go
+  s_1108a0a3530543::t_9960c7cd9b6c85 105-107,112,392-394
+docs/user/operations.md
+  s_1108a0a3530543::t_da1d0e3aef69e2 112-115
+internal/tlsauth/crl_test.go
+  s_1108a0a3530543::t_dec4579b82ac7c 4,545-629
+docs/maintainer/architecture.md
+  s_1108a0a3530543::t_da1d0e3aef69e2 233-234,236-237
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7781b05bb5484dd444b9eff44f56d252b494d8b1",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
