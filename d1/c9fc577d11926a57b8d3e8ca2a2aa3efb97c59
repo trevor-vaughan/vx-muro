@@ -1,0 +1,42 @@
+internal/config/puppet.go
+  s_1108a0a3530543::t_259bcc13d22748 1-48
+Taskfile.yml
+  s_1108a0a3530543::t_fa384c0cb6698b 1-36
+cmd/voxgraph/main.go
+  s_1108a0a3530543::t_7479e9294a4dfe 1-90
+internal/config/config_test.go
+  s_1108a0a3530543::t_dd4212bfdd16ad 1-236,239-241,244-245
+  s_1108a0a3530543::t_259bcc13d22748 237-238,242-243
+internal/config/settings.go
+  s_1108a0a3530543::t_7479e9294a4dfe 288-290
+  s_1108a0a3530543::t_259bcc13d22748 1-287
+internal/config/load.go
+  s_1108a0a3530543::t_858851caffd466 1-132
+.gitignore
+  s_1108a0a3530543::t_fa384c0cb6698b 3-4
+go.mod
+  s_1108a0a3530543::t_7479e9294a4dfe 6,11
+  s_1108a0a3530543::t_0131161be5a458 1-4
+  s_1108a0a3530543::t_858851caffd466 5,7-9
+  s_1108a0a3530543::t_dd4212bfdd16ad 10
+scripts/test.sh
+  s_1108a0a3530543::t_fa384c0cb6698b 1-19
+go.sum
+  s_1108a0a3530543::t_73ceac67bac066 1-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d1c9fc577d11926a57b8d3e8ca2a2aa3efb97c59",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
