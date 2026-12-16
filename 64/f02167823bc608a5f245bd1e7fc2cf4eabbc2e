@@ -1,0 +1,21 @@
+internal/tlsauth/tls.go
+  s_1108a0a3530543::t_8db34d7593ef3c 12,57-58,60-62
+internal/tlsauth/tlsauth_test.go
+  s_1108a0a3530543::t_b247e6f106cadd 387-389
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "64f02167823bc608a5f245bd1e7fc2cf4eabbc2e",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
