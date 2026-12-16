@@ -1,0 +1,22 @@
+internal/collect/query_test.go
+  s_1108a0a3530543::t_8cd22c0fde95e3 21
+  s_1108a0a3530543::t_2b9567d08619fe 108-109
+internal/collect/query.go
+  s_1108a0a3530543::t_8cd22c0fde95e3 226-231
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3ae8ecce93646eb4e6d3e3af8b42d5b94e4c73b2",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
