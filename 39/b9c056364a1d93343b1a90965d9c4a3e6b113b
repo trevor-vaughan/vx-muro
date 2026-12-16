@@ -1,0 +1,21 @@
+test/integration/suites/03-negative.venom.yml
+  s_1108a0a3530543::t_19e5d06d63771b 102-116,122-125,127,133-136,138
+test/integration/suites/05-store-loss.venom.yml
+  s_1108a0a3530543::t_19e5d06d63771b 23-26,28-29,46-49,51
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "39b9c056364a1d93343b1a90965d9c4a3e6b113b",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
