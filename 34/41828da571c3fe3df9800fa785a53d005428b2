@@ -1,0 +1,23 @@
+internal/graphapi/graphapi_test.go
+  s_1108a0a3530543::t_edeafa5d7291c7 282-329
+internal/graphapi/hosts.go
+  s_1108a0a3530543::t_beaa6b3478b1c9 4,190
+docs/api/openapi.yaml
+  s_1108a0a3530543::t_1f5ebeccdd786c 412,419-423
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3441828da571c3fe3df9800fa785a53d005428b2",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
