@@ -1,0 +1,34 @@
+test/integration/images/server/entrypoint.sh
+  s_1108a0a3530543::t_71d1342d74a236 61,78-79,81-88,90-93,101
+  s_1108a0a3530543::t_5816c87cdc28f1 80,89
+test/integration/suites/lib/counter.yml
+  s_1108a0a3530543::t_5503a59521a081 2-4,7,15
+test/integration/images/server/vg-mode
+  s_1108a0a3530543::t_a10739c4e1d374 10-12,48-52,60
+test/integration/images/server/vg-ctl
+  s_1108a0a3530543::t_f4e469955263fd 2-6,9-15,25,33,37,40,43,51
+  s_1108a0a3530543::t_5816c87cdc28f1 7
+test/integration/suites/06-second-instance.venom.yml
+  s_1108a0a3530543::t_5816c87cdc28f1 1,3-4,11
+  s_1108a0a3530543::t_5ace35c886590d 2,5-10,12-87
+docs/maintainer/architecture.md
+  s_1108a0a3530543::t_7b96ae49139a93 345
+test/integration/compose.yml
+  s_1108a0a3530543::t_de35e0c47768ed 5-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "22e39bd670bbd23780e8a193a48c8df906d88bbc",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
