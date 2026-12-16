@@ -1,0 +1,66 @@
+internal/store/driver_modernc.go
+  s_1108a0a3530543::t_f427bc852093e8 1-2,11-14,18-21,31
+  s_1108a0a3530543::t_08ca757003a8c6 3-10,15-17,22-30,32-36
+internal/store/driver_ncruces.go
+  s_1108a0a3530543::t_f427bc852093e8 1-31
+docs/maintainer/performance.md
+  s_1108a0a3530543::t_b1dc4c50163381 167-190,194
+  s_1108a0a3530543::t_defab26fdbe02c 80-103,114-137
+  s_1108a0a3530543::t_e9f7d0e86cf90f 191-193,268-270,277-278
+  s_1108a0a3530543::t_32b778d14ef17f 214-215,221-222
+  s_1108a0a3530543::t_4d058248b24d8e 79,138-166
+  s_1108a0a3530543::t_b65533988226a1 20-23,317-318
+  s_1108a0a3530543::t_9f654504151fb5 104-113
+  s_1108a0a3530543::t_c8781ffe5c0255 1-19,24-62,64-78
+  s_1108a0a3530543::t_40ac35ffad4664 63
+  s_1108a0a3530543::t_c2970330ffeadc 253-267,271-276,279-286,288-299
+  s_1108a0a3530543::t_dc39801e463104 195-213,216-220,223-252
+  s_1108a0a3530543::t_cbbeae792f550d 287
+  s_1108a0a3530543::t_dc59d900e75cd1 300-316,319-322
+test/load/runner.go
+  s_1108a0a3530543::t_5ccb1de963b925 151-153,214-216,248-250,321-323
+  s_1108a0a3530543::t_1544da635d2544 1-150,154-213,217-247,251-320,324-521
+test/load/report.go
+  s_1108a0a3530543::t_1544da635d2544 1-141,144-147,149-184
+  s_1108a0a3530543::t_5ccb1de963b925 142-143,148
+test/load/walprobe_test.go
+  s_1108a0a3530543::t_18f5125e1c495e 1-88
+internal/store/driver_mattn.go
+  s_1108a0a3530543::t_f427bc852093e8 1-31
+Taskfile.yml
+  s_1108a0a3530543::t_a345f257c0eff7 54-70
+go.mod
+  s_1108a0a3530543::t_fc09a59731adfa 6-7,25,27,31
+go.sum
+  s_1108a0a3530543::t_1be2e22415d2c8 24-25,28-31,34-35,63-70
+scripts/load.sh
+  s_1108a0a3530543::t_ebc71ba56fadbd 1-45
+test/load/client.go
+  s_1108a0a3530543::t_01dffbeee9830f 1-164
+test/load/main.go
+  s_1108a0a3530543::t_f0018ab222b30a 1-148
+test/load/model.go
+  s_1108a0a3530543::t_13c280a302c0ba 1-280
+test/load/setup.go
+  s_1108a0a3530543::t_0c7bea435ae7c5 1-64
+test/load/stats.go
+  s_1108a0a3530543::t_8e64db56ef1532 1-316
+test/load/walprobe.go
+  s_1108a0a3530543::t_95f5532f09d7bd 1-84
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "09360ac7d111b38236f75a86428f499a9a3b1110",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "unknown"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
