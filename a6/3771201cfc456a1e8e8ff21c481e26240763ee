@@ -1,0 +1,19 @@
+docs/maintainer/performance.md
+  s_034ce67a7c8bad::t_d2b2ae3ace3d02 986-999
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a63771201cfc456a1e8e8ff21c481e26240763ee",
+  "prompts": {},
+  "sessions": {
+    "s_034ce67a7c8bad": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a8a4aa213a7635d34",
+        "model": "unknown"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
