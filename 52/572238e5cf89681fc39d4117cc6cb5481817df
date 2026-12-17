@@ -1,0 +1,31 @@
+docs/user/operations.md
+  s_1108a0a3530543::t_a93c8cc60bc809 57,74-78,89-91,108-110,244-286
+  s_1108a0a3530543::t_317c413f895e2d 358
+  s_1108a0a3530543::t_80f3dc23d14197 287
+docs/maintainer/performance.md
+  s_1108a0a3530543::t_e614c5c8a091fa 687-689,705
+  s_1108a0a3530543::t_736aac6e09da6a 850-902,905-906,908-928,932
+  s_1108a0a3530543::t_4bcf93af96bcb5 903-904
+  s_1108a0a3530543::t_2c81bbe22c5b67 907,929-931
+docs/maintainer/architecture.md
+  s_1108a0a3530543::t_71968506aa360e 69-70,72-84,89-90,95-96,103-144,146-147
+  s_1108a0a3530543::t_17cea4630567e3 60-62
+docs/user/configuration.md
+  s_1108a0a3530543::t_71eae9ace9214b 93-95
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "52572238e5cf89681fc39d4117cc6cb5481817df",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
