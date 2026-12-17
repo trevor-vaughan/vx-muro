@@ -1,0 +1,29 @@
+internal/store/store.go
+  s_1108a0a3530543::t_0ec1bca877f6b5 63-66,512-515,572,616,622
+  s_1108a0a3530543::t_94c43276bc10a2 18,249-252
+  s_1108a0a3530543::t_f553f631725bfc 253-254
+internal/store/spool.go
+  s_1108a0a3530543::t_94c43276bc10a2 62-66,71-82,193-202,204
+internal/store/spool_test.go
+  s_1108a0a3530543::t_33fe5c7d3ce2bf 68,133,148-191
+internal/pdbapi/pdbapi.go
+  s_1108a0a3530543::t_10c0c8f32089a0 61
+internal/pdbapi/queue.go
+  s_1108a0a3530543::t_fbf1771ccf9473 289,334
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "05b24e78202eaaf825742134fa7d08c78b9fbf9e",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
