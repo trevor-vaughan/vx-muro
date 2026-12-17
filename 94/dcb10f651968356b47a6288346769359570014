@@ -1,0 +1,25 @@
+test/load/summarize.go
+  s_1108a0a3530543::t_aca8a3759dfc0c 327
+test/load/compare_test.go
+  s_1108a0a3530543::t_be538fe0b7eb1a 115-227
+scripts/compare.sh
+  s_1108a0a3530543::t_aca8a3759dfc0c 56
+  s_1108a0a3530543::t_736f39aeaeec77 187-188
+  s_1108a0a3530543::t_412f376a4fe7d9 53-55,57-61,180-186,189-215,254,276,283-284,287-288,292,299-301,316,318-319,327,342-350,362-364,368,377,382,389,402,405
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "94dcb10f651968356b47a6288346769359570014",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
