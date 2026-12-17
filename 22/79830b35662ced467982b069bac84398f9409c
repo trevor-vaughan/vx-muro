@@ -1,0 +1,24 @@
+internal/store/batch_test.go
+  s_1108a0a3530543::t_70cc1f10a056b3 7,721-769,805
+  s_1108a0a3530543::t_e8fd9942fdeca2 11,770-804,806
+internal/store/store.go
+  s_1108a0a3530543::t_02c0b2380ff5b8 16,62-65,418,423,429
+  s_1108a0a3530543::t_9255d8912e5e56 319-325,329,496-517,534,536-539,543,546,549,551-556,562-569,575-586,589-598,602,606-607,623,649-653
+  s_1108a0a3530543::t_b8f9b4814283a0 557-561
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2279830b35662ced467982b069bac84398f9409c",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
