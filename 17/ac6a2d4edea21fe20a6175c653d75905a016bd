@@ -1,0 +1,22 @@
+internal/store/wal_test.go
+  s_1108a0a3530543::t_a4f1f800d30d12 70-94
+internal/store/store.go
+  s_1108a0a3530543::t_79244e90a9a37f 221-227,232,235-237,241-242
+  s_1108a0a3530543::t_7310c4d39678fa 233-234,238-240
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "17ac6a2d4edea21fe20a6175c653d75905a016bd",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
