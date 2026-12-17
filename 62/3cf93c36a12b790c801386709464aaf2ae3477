@@ -1,0 +1,47 @@
+internal/server/server.go
+  s_1108a0a3530543::t_11f3ce1dc159a3 386
+  s_1108a0a3530543::t_043cab1211c40f 389-390
+  s_1108a0a3530543::t_011e2d1584250d 106,108,123,145,170-173,175-177,391-396
+internal/pdbapi/commands_test.go
+  s_1108a0a3530543::t_69b246c3d49b57 68,85,380
+internal/metrics/metrics_test.go
+  s_1108a0a3530543::t_9059c2016b9789 33-34
+internal/pdbapi/queries_test.go
+  s_1108a0a3530543::t_69b246c3d49b57 437
+internal/pdbapi/pdbapi.go
+  s_1108a0a3530543::t_36eb9b4127098f 39,53-61
+docs/user/configuration.md
+  s_1108a0a3530543::t_fc3c042dcccfd6 47-48
+internal/pdbapi/queue.go
+  s_1108a0a3530543::t_338f68f4c2d4f1 1-35,41-59,61-99,102-104,106-107,109-121,123-139,144-159,161-162,164-172
+  s_1108a0a3530543::t_8de5e11a54bfff 36-40,60,100-101,105,108,122,140-143,160,163
+internal/server/server_test.go
+  s_1108a0a3530543::t_c7a81f0e16af78 729-760
+internal/pdbapi/queue_test.go
+  s_1108a0a3530543::t_69b246c3d49b57 148
+  s_1108a0a3530543::t_cff342b7fb7d86 1-147,149-242
+internal/metrics/metrics.go
+  s_1108a0a3530543::t_5ad70a23b387ed 58-71,145-164
+internal/pdbapi/commands.go
+  s_1108a0a3530543::t_36eb9b4127098f 44-48,77,96-100,102-105,131-150,152-153,156,190,197,201-205,212,217,223-229,231-238,245,247,253
+internal/config/config_test.go
+  s_1108a0a3530543::t_f797e7652300bd 91-92,119-123,369-385
+internal/config/settings.go
+  s_1108a0a3530543::t_82ee4ae5434334 28-36,44-45,254-268
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "623cf93c36a12b790c801386709464aaf2ae3477",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
