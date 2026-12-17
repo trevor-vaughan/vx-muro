@@ -1,0 +1,25 @@
+internal/graphapi/metagraph_test.go
+  s_1108a0a3530543::t_1dbe40bb64060a 177-252
+internal/store/read.go
+  s_1108a0a3530543::t_18db5540d9e512 256-267
+internal/graphapi/metagraph.go
+  s_1108a0a3530543::t_90ee7318ee4dc7 34-40,54,74-82,285-293,300
+internal/store/read_test.go
+  s_1108a0a3530543::t_18db5540d9e512 670-691
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "39ae82c8bf65c7127d80646a9cf614285f7ec952",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
