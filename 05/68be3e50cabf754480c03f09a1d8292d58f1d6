@@ -1,0 +1,21 @@
+internal/store/spool_test.go
+  s_1108a0a3530543::t_0601b12c0c6170 1-112
+internal/store/spool.go
+  s_1108a0a3530543::t_25251b6e55bb72 1-234
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0568be3e50cabf754480c03f09a1d8292d58f1d6",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
