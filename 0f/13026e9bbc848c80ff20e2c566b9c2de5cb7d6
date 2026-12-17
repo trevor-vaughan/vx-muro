@@ -1,0 +1,35 @@
+docs/user/operations.md
+  s_1108a0a3530543::t_fb84aa0cd153b6 240-246,248-253,255-256,258,262,265-266
+  s_1108a0a3530543::t_c7d5ea17d5945d 269-276
+  s_1108a0a3530543::t_029e1f8c65687e 263-264
+Taskfile.yml
+  s_1108a0a3530543::t_f292dde2c3a5aa 60
+docs/maintainer/performance.md
+  s_1108a0a3530543::t_eaa939126e6082 456-469
+  s_1108a0a3530543::t_5750f68d8dfec3 293-323,827-837,915-917
+  s_1108a0a3530543::t_e5377ea3c45547 10-17,19-30
+  s_1108a0a3530543::t_4be34be39c1658 40
+  s_1108a0a3530543::t_c12ec95f31e9f8 873-874,891-902,905-914,918-936
+  s_1108a0a3530543::t_c7d5ea17d5945d 50-55
+  s_1108a0a3530543::t_64a553eb2650c2 657-669,856-861
+  s_1108a0a3530543::t_f292dde2c3a5aa 36
+  s_1108a0a3530543::t_30af0c4156f1cf 205-292
+  s_1108a0a3530543::t_726fdc66dbd55c 79-91,108-109,119-122
+  s_1108a0a3530543::t_7779306e0baf6a 137-138
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0f13026e9bbc848c80ff20e2c566b9c2de5cb7d6",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
