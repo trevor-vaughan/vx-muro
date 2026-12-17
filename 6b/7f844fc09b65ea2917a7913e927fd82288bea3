@@ -1,0 +1,20 @@
+docs/maintainer/performance.md
+  s_1108a0a3530543::t_3084e83200e7f8 743-745,747-752,803-806,814-817
+  s_1108a0a3530543::t_0dc53ffc4c3949 696-700
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6b7f844fc09b65ea2917a7913e927fd82288bea3",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
