@@ -1,0 +1,79 @@
+docs/maintainer/architecture.md
+  s_1108a0a3530543::t_47dcabdff97a98 580,585-600
+scripts/check-no-publish.sh
+  s_1108a0a3530543::t_1ad590a1c61fce 2-7,10,14
+test/guard/buildfiles.go
+  s_1108a0a3530543::t_a7815f3027a6cb 1-125
+test/guard/check.go
+  s_1108a0a3530543::t_76febda0f18047 27-28,31-51,77-79,88,93,96,99,101,106-127,135,177-178,185,208-212,216-234,239-240,264,269,274-279,281-282,287-296,299-305,309-312,314-315,318-324,326-328,330-331,336-338,340-342,344-348,351-355,357,360-366,369-373,375-380,382-391,394,396-398
+test/guard/check_test.go
+  s_1108a0a3530543::t_c5d75b2ffdf96c 56-58,73-102,130-136,139-147,158-336,338-418,420-426,474,476,483-490
+test/guard/fixtures/duplicate-key.yml
+  s_1108a0a3530543::t_c76b2029e16a0c 1,6,11
+test/guard/fixtures/job-write-permission.yml
+  s_1108a0a3530543::t_6fadb8c8274c04 12
+test/guard/fixtures/missing-permissions.yml
+  s_1108a0a3530543::t_d1fd3cf4833811 8
+test/guard/fixtures/ok.yml
+  s_1108a0a3530543::t_625222085b8682 1-2,8,20-25
+test/guard/fixtures/release-trigger.yml
+  s_1108a0a3530543::t_20313b97c4582b 11
+test/guard/fixtures/run-not-allowed.yml
+  s_1108a0a3530543::t_1d9c3fd5839b84 1
+test/guard/fixtures/secret-ref.yml
+  s_1108a0a3530543::t_a48d7ad3f2a69d 10
+test/guard/fixtures/shell/cosign-tlog.sh
+  s_1108a0a3530543::t_4048e1646b520b 1-3
+test/guard/fixtures/shell/docker-push.sh
+  s_1108a0a3530543::t_d12b5bbbd90d35 1-3
+test/guard/fixtures/shell/gh-release.sh
+  s_1108a0a3530543::t_6920bc9b194c6e 1-3
+test/guard/fixtures/shell/git-push.sh
+  s_1108a0a3530543::t_881add7299c4c8 1-3
+test/guard/fixtures/shell/goreleaser-config.sh
+  s_1108a0a3530543::t_fcf2ec600e40c1 1-3
+test/guard/fixtures/shell/goreleaser-release.sh
+  s_1108a0a3530543::t_187188b1d9584a 1-3
+test/guard/fixtures/shell/helm-push.sh
+  s_1108a0a3530543::t_d29cc5c4f0413a 1-3
+test/guard/fixtures/shell/http-upload.sh
+  s_1108a0a3530543::t_2e17b13a352f37 1-3
+test/guard/fixtures/shell/ok.sh
+  s_1108a0a3530543::t_c63ea3674438ba 1-7
+test/guard/fixtures/shell/package-publish.sh
+  s_1108a0a3530543::t_f93df96067134d 1-3
+test/guard/fixtures/shell/registry-push.sh
+  s_1108a0a3530543::t_0d885059b953e7 1-3
+test/guard/fixtures/shell/rekor-upload.sh
+  s_1108a0a3530543::t_4696da594ef102 1-3
+test/guard/fixtures/tag-trigger.yml
+  s_1108a0a3530543::t_0949919a0bf41c 11
+test/guard/fixtures/trigger-not-allowed.yml
+  s_1108a0a3530543::t_b1af24b0c711cc 1,3-4,11
+test/guard/fixtures/vars-ref.yml
+  s_1108a0a3530543::t_1d7fefb873b286 1,10-12
+test/guard/fixtures/write-permission.yml
+  s_1108a0a3530543::t_cde3cde95bb5ea 10
+test/guard/goreleaser.go
+  s_1108a0a3530543::t_adc0653e0e7b38 1-140
+test/guard/main.go
+  s_1108a0a3530543::t_50d8dc09dc1f2e 3-5,7-11,25-27,34-38
+test/guard/shell.go
+  s_1108a0a3530543::t_afb0ad44d69c8c 1-333
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6c09960479af0d323d24f28254fa524c2d6aa2ea",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
