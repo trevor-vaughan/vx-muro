@@ -1,0 +1,23 @@
+.goreleaser.yaml
+  s_1108a0a3530543::t_9ca24713fd9547 69-70,74-79,97-101,104
+test/artifact/suites/01-archive.venom.yml
+  s_1108a0a3530543::t_b4f4c4b493ef66 10,13-19,43,45-51,56
+test/artifact/suites/lib/archive.yml
+  s_1108a0a3530543::t_bf1d330f077eb4 67,71-72
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "493da7d6b6bab66014ab7698fe997f83a123e3f7",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
