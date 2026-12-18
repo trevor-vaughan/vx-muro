@@ -1,0 +1,27 @@
+Taskfile.yml
+  s_1108a0a3530543::t_41ebf46a3fc4fc 44
+docs/user/install.md
+  s_1108a0a3530543::t_4b9fe781fe8a10 222,257-266,320-325
+packaging/systemd/unit_test.go
+  s_1108a0a3530543::t_a2d93b1140bf07 43-95,98,108-116
+packaging/systemd/voxgraph.service
+  s_1108a0a3530543::t_0ae66ecffcd91b 12
+scripts/unit-check.sh
+  s_1108a0a3530543::t_c15481e12eb54b 5,7-8,13,53-59,68-71,74,78-88,90
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a3b52df7594d9b93eb5b904f8bcc00fbb2572875",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
