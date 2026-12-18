@@ -1,0 +1,54 @@
+internal/config/settings_test.go
+  s_1108a0a3530543::t_92116ef70816a9 1-166
+  s_1108a0a3530543::t_7860886f0fd56a 167-169
+cmd/voxgraph/main.go
+  s_1108a0a3530543::t_9ef2a531f7aee1 211
+docs/maintainer/architecture.md
+  s_1108a0a3530543::t_1697bd01098067 448-457,489-490
+docs/user/configuration.md
+  s_1108a0a3530543::t_df8004cb05f62c 62-63,94-119,149-151,162-163,170-192
+docs/user/operations.md
+  s_1108a0a3530543::t_3a47699c8936ad 134-182
+internal/config/config_test.go
+  s_1108a0a3530543::t_0c6dccda3ede5e 90,278,444,461,519-520
+internal/config/load.go
+  s_1108a0a3530543::t_20d5b0176950db 4,81-83,149-154,156,200-202,207-212
+internal/config/settings.go
+  s_1108a0a3530543::t_9aeb5aa41cf5ef 6,16,71,197-292,433,448-457,501-507
+internal/server/server.go
+  s_1108a0a3530543::t_33dbfe5f182d17 9,105,116-120
+internal/server/server_test.go
+  s_1108a0a3530543::t_945414bf1b83b4 441-472
+internal/setup/setup.go
+  s_1108a0a3530543::t_715b2e9fc97308 51-52,240
+internal/setup/setup_test.go
+  s_1108a0a3530543::t_5a452da6b8d595 9,15,23,307-352
+internal/tlsauth/crl.go
+  s_1108a0a3530543::t_53c88d9c6524c4 99-102,133
+internal/tlsauth/crl_test.go
+  s_1108a0a3530543::t_1b2cfef6483099 13,25,32,42,157-208,215,402,404,422,590,595
+internal/tlsauth/tls.go
+  s_1108a0a3530543::t_9e5b767b286bb5 54-55,78-79
+internal/tlsauth/tlsauth_test.go
+  s_1108a0a3530543::t_21f021800d3c29 6,13-14,48-49,51,66-67,70-72,77,103-110,444-543
+test/integration/parity/main.go
+  s_1108a0a3530543::t_24aeca2e65a0d4 35-36,439
+test/load/client.go
+  s_1108a0a3530543::t_dfbd91213ff757 18-19,51-52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "892905005ce918f8ae10b0a5eda91f6061884b1f",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
