@@ -1,0 +1,35 @@
+cmd/voxgraph/main.go
+  s_1108a0a3530543::t_df614cd58c5704 151-152,162-166,201-206,211,225
+cmd/voxgraph/main_test.go
+  s_1108a0a3530543::t_c0df7e217d22ff 11,14,254-337
+docs/maintainer/architecture.md
+  s_1108a0a3530543::t_b5ba9c4a515779 488-492
+docs/user/configuration.md
+  s_1108a0a3530543::t_04f3a8b21b8882 20-24
+docs/user/install.md
+  s_1108a0a3530543::t_f2fe85323cf8d2 83-101
+internal/config/config_test.go
+  s_1108a0a3530543::t_cdbae5629c94ea 441-491
+internal/config/load.go
+  s_1108a0a3530543::t_181746c2fc083c 147-184
+internal/setup/setup.go
+  s_1108a0a3530543::t_58a8d6b3cd7731 24-25,52-53,56-58,108-119,391-446
+internal/setup/setup_test.go
+  s_1108a0a3530543::t_b6742056e9bbcb 12,370-505
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8d41a87ec1b49470e25202baa4c6460c4cead829",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
