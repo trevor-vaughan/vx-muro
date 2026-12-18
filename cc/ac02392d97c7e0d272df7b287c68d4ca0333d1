@@ -1,0 +1,35 @@
+scripts/artifacts.sh
+  s_1108a0a3530543::t_3f240873cf8dc7 1-67
+.gitignore
+  s_1108a0a3530543::t_9ffadc713134c9 6
+.goreleaser.yaml
+  s_1108a0a3530543::t_dec4c0e539bca5 1-115
+Taskfile.yml
+  s_1108a0a3530543::t_673cabe1b2b482 7-15,27-28,31,33,35,38-60,106-131
+packaging/cosign/offline-signing-config.json
+  s_1108a0a3530543::t_217c3b6e35d44d 1
+scripts/release-snapshot.sh
+  s_1108a0a3530543::t_431021d2e2a860 1-48
+test/artifact/suites/00-source-build.venom.yml
+  s_1108a0a3530543::t_76b638fc350d75 1-21
+test/artifact/suites/01-archive.venom.yml
+  s_1108a0a3530543::t_12a1dba18cc24f 1-81
+test/artifact/suites/lib/archive.yml
+  s_1108a0a3530543::t_a304da28a7a33f 1-71
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ccac02392d97c7e0d272df7b287c68d4ca0333d1",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
