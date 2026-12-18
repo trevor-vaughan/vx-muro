@@ -1,0 +1,23 @@
+scripts/compare-ctl.sh
+  s_1108a0a3530543::t_6e6b96fd9d14bd 1-24,29-49,53-60,64-146
+  s_1108a0a3530543::t_b29086dc9570d9 50-52
+  s_1108a0a3530543::t_83a9b164bfe2df 25-28,61-63
+Taskfile.yml
+  s_1108a0a3530543::t_3ca2ba82472880 129-148
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7c957b8d83a7e9e7aca21319e244648bd5165d5c",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
