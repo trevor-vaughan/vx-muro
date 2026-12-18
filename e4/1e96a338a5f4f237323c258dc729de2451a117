@@ -1,0 +1,37 @@
+docs/user/operations.md
+  s_1108a0a3530543::t_3017703801c163 167-170
+  s_1108a0a3530543::t_4c58977a55e5dd 99-100,308-309,600-601,646-647
+  s_1108a0a3530543::t_1fdb19eb6cfb82 555-573,578-583,594-599
+  s_1108a0a3530543::t_b2dd6a4429e568 172-189,231-244,276-284,409-416,472-473
+  s_1108a0a3530543::t_9dd6009855ce70 171,285
+docs/user/install.md
+  s_1108a0a3530543::t_33a66664e82a88 29-33,75-77,205-208,228-237
+  s_1108a0a3530543::t_a238ef1c3f48dd 238
+docs/user/configuration.md
+  s_1108a0a3530543::t_63e862ade7a703 113-114
+  s_1108a0a3530543::t_419a4728a3e600 67-76,78-83,96-100,106-110,115-117
+  s_1108a0a3530543::t_4c58977a55e5dd 111-112
+internal/preflight/preflight.go
+  s_1108a0a3530543::t_04bb0e1f152c4d 39-42
+docs/maintainer/architecture.md
+  s_1108a0a3530543::t_04bb0e1f152c4d 57-67,390
+  s_1108a0a3530543::t_4c58977a55e5dd 108-109,149-150,208-209,367-368,403-404,437-438,464-465,468-469
+  s_1108a0a3530543::t_5a788b4c07571f 426-427
+  s_1108a0a3530543::t_758d08d5475d9a 428-430
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e41e96a338a5f4f237323c258dc729de2451a117",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
