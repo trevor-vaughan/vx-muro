@@ -1,0 +1,69 @@
+README.md
+  s_1108a0a3530543::t_ae9c92d35261e2 99-100
+Taskfile.yml
+  s_1108a0a3530543::t_dafbfeb68dd6db 70,76-83
+docs/maintainer/architecture.md
+  s_1108a0a3530543::t_de2d38938e9f2a 579-580
+scripts/check-no-publish.sh
+  s_1108a0a3530543::t_d7d7f61d5fdca0 1-14
+test/guard/check.go
+  s_1108a0a3530543::t_5e8a82abeb5c07 1-468
+test/guard/check_test.go
+  s_1108a0a3530543::t_0d8f3651d07992 1-229
+test/guard/fixtures/cosign-tlog.yml
+  s_1108a0a3530543::t_4ff2159dc07ba1 1-10
+test/guard/fixtures/docker-push.yml
+  s_1108a0a3530543::t_9643fa2b8e7a8f 1-10
+test/guard/fixtures/gh-release.yml
+  s_1108a0a3530543::t_27c9722a2b6aa1 1-10
+test/guard/fixtures/goreleaser-docker-signs.yaml
+  s_1108a0a3530543::t_78bf29245f7e62 1-7
+test/guard/fixtures/goreleaser-publisher.yaml
+  s_1108a0a3530543::t_0145c661688782 1-5
+test/guard/fixtures/goreleaser-release-enabled.yaml
+  s_1108a0a3530543::t_3c40b351d53065 1-4
+test/guard/fixtures/goreleaser-release-missing.yaml
+  s_1108a0a3530543::t_c02161c23064e7 1-2
+test/guard/fixtures/goreleaser-release.yml
+  s_1108a0a3530543::t_56a481ab393bb1 1-10
+test/guard/fixtures/goreleaser-signs-online.yaml
+  s_1108a0a3530543::t_1917389199e4be 1-7
+test/guard/fixtures/helm-push.yml
+  s_1108a0a3530543::t_78220ca4750ef0 1-10
+test/guard/fixtures/job-write-permission.yml
+  s_1108a0a3530543::t_77d8d90ff6ba00 1-12
+test/guard/fixtures/missing-permissions.yml
+  s_1108a0a3530543::t_d2a38f8abf11ab 1-8
+test/guard/fixtures/ok.yml
+  s_1108a0a3530543::t_7c6893469f7ef6 1-30
+test/guard/fixtures/podman-push.yml
+  s_1108a0a3530543::t_70be382352b733 1-10
+test/guard/fixtures/publish-action.yml
+  s_1108a0a3530543::t_774034519c32ec 1-10
+test/guard/fixtures/release-trigger.yml
+  s_1108a0a3530543::t_24e94e1cd1ac71 1-11
+test/guard/fixtures/secret-ref.yml
+  s_1108a0a3530543::t_dd51bb6edf1fa2 1-12
+test/guard/fixtures/tag-trigger.yml
+  s_1108a0a3530543::t_9cdb710cbfc8b1 1-11
+test/guard/fixtures/write-permission.yml
+  s_1108a0a3530543::t_de18cd0d96b4e7 1-10
+test/guard/main.go
+  s_1108a0a3530543::t_f00e72cdd96076 1-42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3554d7600ed57284988db484ce06dcaf6341c59a",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
