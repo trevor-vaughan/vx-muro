@@ -1,0 +1,21 @@
+Taskfile.yml
+  s_1108a0a3530543::t_5b40dbe7055d5b 129,136,432-437
+scripts/config-docs.sh
+  s_1108a0a3530543::t_1062c3875a1893 2,6-7,9-11,34-42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0ef02e40465b1d7a76b48908e5cc09fb0c58ad40",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
