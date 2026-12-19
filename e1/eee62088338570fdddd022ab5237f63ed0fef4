@@ -1,0 +1,21 @@
+docs/user/operations.md
+  s_1108a0a3530543::t_5d542491edf762 61
+internal/metrics/metrics.go
+  s_1108a0a3530543::t_ffb0022324c196 15-16,102
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e1eee62088338570fdddd022ab5237f63ed0fef4",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
