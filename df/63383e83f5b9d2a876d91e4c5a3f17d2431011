@@ -1,0 +1,29 @@
+test/artifact/suites/04-chart.venom.yml
+  s_1108a0a3530543::t_40f7302be9bd5a 1-70
+Taskfile.yml
+  s_1108a0a3530543::t_8bf5cfe823d919 130-131
+charts/voxgraph/README.md
+  s_1108a0a3530543::t_c4de021a74b1d1 4-6,11-23,130-133
+docs/maintainer/release.md
+  s_1108a0a3530543::t_710148930569a3 82-91
+docs/user/operations.md
+  s_1108a0a3530543::t_7b24a1d1e8e499 698-699
+scripts/release-snapshot.sh
+  s_1108a0a3530543::t_87b782abc51b7e 12-13,39-49,89,94-95,98-99
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "df63383e83f5b9d2a876d91e4c5a3f17d2431011",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
