@@ -1,0 +1,27 @@
+docs/maintainer/architecture.md
+  s_1108a0a3530543::t_65555cdbf08603 591
+test/integration/code/environments/production/modules/vgtest/manifests/mon.pp
+  s_1108a0a3530543::t_9d0732b978c314 2-4
+test/integration/images/server/entrypoint.sh
+  s_1108a0a3530543::t_548733f71fbc2f 64-65,80
+test/integration/suites/07-tls-interop.venom.yml
+  s_1108a0a3530543::t_ef2873197943f1 7-9,65,79,92,105,153-160,165-173,177,182,186,188,196,201
+test/integration/suites/08-agent-lifecycle.venom.yml
+  s_1108a0a3530543::t_46aa51a4a24083 2-5,14-21,44
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "520eb0bf1ebaf069d009f0811f23d0d87afef89e",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
