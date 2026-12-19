@@ -1,0 +1,42 @@
+internal/collect/chunks.go
+  s_1108a0a3530543::t_f2a92537e864a5 1-104
+internal/collect/chunks_test.go
+  s_1108a0a3530543::t_a34b29c2aafbfa 1-125,128
+  s_1108a0a3530543::t_2d1c04e9f51df5 126-127,129
+docs/maintainer/architecture.md
+  s_1108a0a3530543::t_dc1c4e747979cd 294-306,361,363,369-388
+docs/user/operations.md
+  s_1108a0a3530543::t_a3294a41a81c60 69
+internal/collect/index.go
+  s_1108a0a3530543::t_e0713ddcd5190f 55-57,59-62,71,97,109,208-210,212-213,215,222-226,230,267-274
+internal/collect/index_test.go
+  s_1108a0a3530543::t_8b9afb6d184e8a 314-402,606-608,610-615,617-618,620-624,629-632,634-635,638-643,645-648,650-651,654-658,660-663,666-670,672-673,676-678,706-710,885-893,905-907,924-943
+internal/collect/staging.go
+  s_1108a0a3530543::t_afc0e595fd24f1 18-19,97-103
+internal/collect/staging_test.go
+  s_1108a0a3530543::t_9c3c764ea7f8b9 7,216-345
+internal/metrics/metrics.go
+  s_1108a0a3530543::t_c935c8617c21b1 37-40,138-141
+internal/metrics/metrics_test.go
+  s_1108a0a3530543::t_0fc0cabd01750d 39,73-95
+internal/server/server.go
+  s_1108a0a3530543::t_001776b3ccadcd 166,179,420,445-448
+internal/server/server_test.go
+  s_1108a0a3530543::t_18b6bb66471848 528,534-536
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ff82c5e07cf7175c0a9ed2d169a2af6dd92c3a7f",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
