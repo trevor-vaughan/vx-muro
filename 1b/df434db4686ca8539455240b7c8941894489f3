@@ -1,0 +1,33 @@
+scripts/integration-lock.sh
+  s_1108a0a3530543::t_cbd10139848eb9 1-31
+  s_1108a0a3530543::t_d0c074f5d47044 32-34
+test/integrationlock/lock_test.go
+  s_1108a0a3530543::t_0b287023a715f6 1-156,183-222
+  s_1108a0a3530543::t_0416d8a8a482a2 157-182
+Taskfile.yml
+  s_1108a0a3530543::t_2d7c8621ca1cdc 160-163,165,167,170,201-202,207
+docs/maintainer/architecture.md
+  s_1108a0a3530543::t_d3b15b4e8be193 754-770
+docs/maintainer/cluster-test.md
+  s_1108a0a3530543::t_f17ce8a400a1ee 27-33
+scripts/integration-k8s.sh
+  s_1108a0a3530543::t_04fc773760864c 2,7,9-11,14,67-74,78
+scripts/integration.sh
+  s_1108a0a3530543::t_e448353e20eb21 2,7-11,17,119-126,131-136
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1bdf434db4686ca8539455240b7c8941894489f3",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
