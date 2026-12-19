@@ -1,0 +1,29 @@
+charts/voxgraph/values.schema.json
+  s_1108a0a3530543::t_f6e13d8bc8173f 105,107
+test/chart/chart_test.go
+  s_1108a0a3530543::t_e9fe48bcc08889 448-461
+test/chart/testdata/bad-crl-empty.yaml
+  s_1108a0a3530543::t_0a6e0fe3ba35f7 1-7
+test/chart/testdata/bad-crl-http.yaml
+  s_1108a0a3530543::t_d8fed270faed2d 1-8
+test/chart/testdata/bad-pod-annotation-checksum.yaml
+  s_1108a0a3530543::t_f625ed3f0bcfda 1-10
+test/chart/testdata/bad-tls-empty.yaml
+  s_1108a0a3530543::t_795e1462eb6cd0 1-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "671c599c8fed5ff40bbe5bd42502dd7acc4880de",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
