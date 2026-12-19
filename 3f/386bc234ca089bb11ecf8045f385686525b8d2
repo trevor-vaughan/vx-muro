@@ -1,0 +1,41 @@
+docs/maintainer/release.md
+  s_1108a0a3530543::t_51c67336b81946 1-68
+test/artifact/suites/lib/image-config.yml
+  s_1108a0a3530543::t_b2e224148550c0 1-46
+  s_1108a0a3530543::t_4894035b5a757d 47-49
+test/artifact/pki.sh
+  s_1108a0a3530543::t_658c3f4e94682d 1-64
+  s_1108a0a3530543::t_7b86428c3bd095 65-67
+.goreleaser.yaml
+  s_1108a0a3530543::t_5e841055c25c07 124-143
+test/artifact/suites/03-image.venom.yml
+  s_1108a0a3530543::t_45a281ed159ee9 1-192
+  s_1108a0a3530543::t_ab8f6d532b65d2 193-212
+docs/user/install.md
+  s_1108a0a3530543::t_6e7fd94ea1d0d9 52,343-414
+  s_1108a0a3530543::t_88eb6529dbb5cd 51
+README.md
+  s_1108a0a3530543::t_e754db3ba94995 95
+Taskfile.yml
+  s_1108a0a3530543::t_ce4aa5c8eded5c 129-130
+packaging/container/Containerfile
+  s_1108a0a3530543::t_87517e56105b56 1-17
+scripts/release-snapshot.sh
+  s_1108a0a3530543::t_ec141979a69fe9 8-10,48-68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3f386bc234ca089bb11ecf8045f385686525b8d2",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
