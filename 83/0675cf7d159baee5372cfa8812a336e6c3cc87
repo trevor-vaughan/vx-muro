@@ -1,0 +1,27 @@
+.github/workflows/ci.yml
+  s_1108a0a3530543::t_22931be8debbf5 1-56
+.github/workflows/integration.yml
+  s_1108a0a3530543::t_6eaf931697e9dd 1-39
+.github/workflows/snapshot.yml
+  s_1108a0a3530543::t_be15de48c3d46e 1-59
+docs/maintainer/architecture.md
+  s_1108a0a3530543::t_fa9b7b1912b94d 603-604
+docs/maintainer/release.md
+  s_1108a0a3530543::t_e37de91513ffb8 8-34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "830675cf7d159baee5372cfa8812a336e6c3cc87",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
