@@ -1,0 +1,34 @@
+test/integration/suites/07-tls-interop.venom.yml
+  s_1108a0a3530543::t_58ffdb1df54564 1-201
+  s_1108a0a3530543::t_137b67496b40d3 202-205
+test/integration/suites/lib/handshakes.yml
+  s_1108a0a3530543::t_9470e5f6436c3c 1-20
+README.md
+  s_1108a0a3530543::t_3b793ef6a782dc 104
+Taskfile.yml
+  s_1108a0a3530543::t_6949ab2dd60c88 122-124,128-130,134,138-140
+docs/maintainer/architecture.md
+  s_1108a0a3530543::t_93c57026b554a8 591
+scripts/integration.sh
+  s_1108a0a3530543::t_f157afca7006c3 8-10,19-24,42-49,84,91
+test/integration/Containerfile.server
+  s_1108a0a3530543::t_b3b13fdf7f1182 11
+test/integration/images/server/entrypoint.sh
+  s_1108a0a3530543::t_c6f5c0ec0eb3a0 64-65,80
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a8b8ba3b1daccbe9a8697de7f9f2a68ae1321504",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
