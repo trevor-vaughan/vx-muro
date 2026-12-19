@@ -1,0 +1,23 @@
+docs/maintainer/architecture.md
+  s_1108a0a3530543::t_972cefa544820a 769-773
+scripts/integration-lock.sh
+  s_1108a0a3530543::t_403b1a9f90c634 8-27,32,39-40,42-47,49-53
+test/integrationlock/lock_test.go
+  s_1108a0a3530543::t_d137efc32abe4d 103,110-115,117,130,134,349-376
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "546db8361ac5f04faa076b040428ed36b72d18e1",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
