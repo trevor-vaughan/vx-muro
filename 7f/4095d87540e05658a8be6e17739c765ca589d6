@@ -1,0 +1,45 @@
+.goreleaser.yaml
+  s_1108a0a3530543::t_da879c9a709121 65-123
+  s_1108a0a3530543::t_4ed267488d7dc1 139-146
+docs/user/install.md
+  s_1108a0a3530543::t_346a2dd8a0a0f9 388-392
+  s_1108a0a3530543::t_4dc5540424f608 48-50
+  s_1108a0a3530543::t_b9cfdafc179082 65-119
+test/artifact/suites/lib/package-lifecycle.yml
+  s_1108a0a3530543::t_735a2b6c3d44a4 1-135
+  s_1108a0a3530543::t_76d07f0d999b1f 136-150
+test/artifact/suites/lib/package-systemd.yml
+  s_1108a0a3530543::t_973cf85c5743fa 14-17,31-35,39,48,54,63,66-68,76,79-80
+  s_1108a0a3530543::t_17f802be39aaad 1-13,18-30,36-38,40-47,49-53,55-62,64-65,69-75,77-78
+  s_1108a0a3530543::t_5598ffc6575681 81-98
+test/artifact/pkgtool.sh
+  s_1108a0a3530543::t_0b42d61fc15afc 1-84
+  s_1108a0a3530543::t_458b33e76bac25 85-88
+test/artifact/suites/02-packages.venom.yml
+  s_1108a0a3530543::t_91aec018ad42ae 1-153
+  s_1108a0a3530543::t_391d15468a6039 154-158
+packaging/scripts/postinstall.sh
+  s_1108a0a3530543::t_89e9f1c85e966a 1-58
+packaging/scripts/postremove.sh
+  s_1108a0a3530543::t_2021a0c26e9460 1-19
+packaging/scripts/preremove.sh
+  s_1108a0a3530543::t_08d67c017c2d32 1-17
+test/artifact/suites/lib/package-purge.yml
+  s_1108a0a3530543::t_9c7fb9c724e784 1-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7f4095d87540e05658a8be6e17739c765ca589d6",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "unknown"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
