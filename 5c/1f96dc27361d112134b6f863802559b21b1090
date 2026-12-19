@@ -1,0 +1,22 @@
+scripts/integration-k8s.sh
+  s_1108a0a3530543::t_5fbac6aa4a45ed 49-51
+k8s/minikube-deploy.sh
+  s_1108a0a3530543::t_59e3192ce2caa4 174-180
+  s_1108a0a3530543::t_1d6d81b1d8da4d 68-71,107,234
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5c1f96dc27361d112134b6f863802559b21b1090",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
