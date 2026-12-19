@@ -1,0 +1,33 @@
+Taskfile.yml
+  s_1108a0a3530543::t_c0ccd2a552fb53 325-327,337,341-354
+docs/maintainer/performance.md
+  s_1108a0a3530543::t_ca91e4e2f4100b 62-70,1243-1251
+scripts/bench.sh
+  s_1108a0a3530543::t_9e42f9f90254e6 1-77
+scripts/load.sh
+  s_1108a0a3530543::t_70dcfc5cac9550 2,11-14,18,41-44
+test/load/main.go
+  s_1108a0a3530543::t_999a829f7fe6c2 118-119,149,176
+test/load/report.go
+  s_1108a0a3530543::t_72dab01b3e917d 36-41,79-84,92,171-179
+test/load/report_test.go
+  s_1108a0a3530543::t_f47554dad387b6 1-41
+test/load/runner.go
+  s_1108a0a3530543::t_c1cdb62c973865 577-578,580,599-602,611-614,634-637,643-646,650-653,657-660,665-668,675-695
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "07ae976f5830e7c0f6b1c6c1946045f2834b325e",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
