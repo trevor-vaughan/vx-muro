@@ -1,0 +1,23 @@
+docs/maintainer/cluster-test.md
+  s_1108a0a3530543::t_78f95e46263534 68,87
+test/integration/images/agent/vg-agent-loop
+  s_1108a0a3530543::t_e27fbdf35475ef 6-8,17,22,25
+test/integration/k8s/03-voxgraph-restart.venom.yml
+  s_1108a0a3530543::t_91a14a7581e436 3-7,36-38,40-45,48-51,56-62,65-66
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5b8fbca5706694a2f67d30ebdaa5b45e89b9cdfc",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
