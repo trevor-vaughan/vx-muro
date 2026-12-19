@@ -1,0 +1,25 @@
+docs/maintainer/architecture.md
+  s_1108a0a3530543::t_19ce45b2da8849 591
+docs/maintainer/release.md
+  s_1108a0a3530543::t_fe8d4cafba31ad 141-142
+test/artifact/suites/05-systemd.venom.yml
+  s_1108a0a3530543::t_6edf579fc15052 9-11,20,39,55
+test/artifact/suites/lib/systemd-runtime.yml
+  s_1108a0a3530543::t_5519c05e7d1d16 12,214-242
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8eb09d164b61c887c9eec62d48d2273dbce0a29d",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
