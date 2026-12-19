@@ -1,0 +1,25 @@
+Taskfile.yml
+  s_1108a0a3530543::t_4016c9c0c8986d 57,63-64
+scripts/artifacts.sh
+  s_1108a0a3530543::t_9efbbfb4f1e92a 11-13,44-49,83
+scripts/integration.sh
+  s_1108a0a3530543::t_cbbbe1c3a1208a 19
+test/artifact/suites/03-image.venom.yml
+  s_1108a0a3530543::t_f5720f640fdfc3 21,227-240
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1912a2b84350f70e4011021eb7efe1e366eaf210",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
