@@ -1,0 +1,21 @@
+internal/collect/chunks_test.go
+  s_1108a0a3530543::t_5b660fab915251 15-18,22-32,76-77,117,152,155
+internal/collect/tags_test.go
+  s_1108a0a3530543::t_1385280c8b48d3 329,336,472-478,494-495,501-505
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9ad7223b5de3d2fe8f2a75d0412b1ec97fdb65f2",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
