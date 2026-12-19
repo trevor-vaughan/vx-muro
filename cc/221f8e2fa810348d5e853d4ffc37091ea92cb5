@@ -1,0 +1,21 @@
+scripts/integration-lock.sh
+  s_1108a0a3530543::t_17bff906e63ed9 36
+test/integrationlock/lock_test.go
+  s_1108a0a3530543::t_26d65e3cdad48a 315-316
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "cc221f8e2fa810348d5e853d4ffc37091ea92cb5",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
