@@ -1,0 +1,29 @@
+docs/user/configuration.md
+  s_1108a0a3530543::t_08481b2a55a388 152-157
+internal/testpki/testpki.go
+  s_1108a0a3530543::t_da0fca1e65eb86 11,44-55,57-67,101,103,109,111,117,119,130,137
+internal/tlsauth/crl_test.go
+  s_1108a0a3530543::t_1c93f3e67c2038 684-691
+internal/tlsauth/testdata/mldsa-ca.pem
+  s_1108a0a3530543::t_bbf0b63cee931a 1-117
+internal/tlsauth/tls.go
+  s_1108a0a3530543::t_a72743d81049c3 9-10,20,28-29,51-57,73-74,84-88
+internal/tlsauth/tlsauth_test.go
+  s_1108a0a3530543::t_e8b2c0ccc158e0 54-60,64-66,652-741
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "abc0f89c579af8d5ee4a9f4b220f958d1efdd850",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
