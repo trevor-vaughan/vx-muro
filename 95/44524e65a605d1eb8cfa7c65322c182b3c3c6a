@@ -1,0 +1,29 @@
+docs/maintainer/architecture.md
+  s_1108a0a3530543::t_f17de1eccfad2d 760-773
+docs/maintainer/cluster-test.md
+  s_1108a0a3530543::t_d09939d756ff00 29
+scripts/integration-k8s.sh
+  s_1108a0a3530543::t_6b8448abc5b882 9,71
+scripts/integration-lock.sh
+  s_1108a0a3530543::t_214782a922cc47 7-23,26-27,29-32,36,38-46,49
+scripts/integration.sh
+  s_1108a0a3530543::t_0bac40aa3be96d 8,92-94,125
+test/integrationlock/lock_test.go
+  s_1108a0a3530543::t_c4503e57bec2bf 7-8,13,45-46,70,75,80-109,111-115,118-128,130,154-155,161,163-164,183,187,197,202,205,213,215-217,219,232,234,237,246-344
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9544524e65a605d1eb8cfa7c65322c182b3c3c6a",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
