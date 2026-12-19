@@ -1,0 +1,23 @@
+charts/voxgraph/README.md
+  s_1108a0a3530543::t_55b2579c9492ae 101-118
+test/chart/chart_test.go
+  s_1108a0a3530543::t_1bbeb89a91b932 420-430
+test/chart/testdata/fips.yaml
+  s_1108a0a3530543::t_5d421e20d35258 1-11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b90ee556a03166e9907a83d415ef65423563c9ef",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
