@@ -1,0 +1,31 @@
+Taskfile.yml
+  s_1108a0a3530543::t_8d01b5d6ffe0cb 32-35,51,83-89
+cmd/voxgraph/fips140.go
+  s_1108a0a3530543::t_16d0ba0164841f 1
+cmd/voxgraph/main.go
+  s_1108a0a3530543::t_87374889ef1619 40-42,48
+cmd/voxgraph/main_test.go
+  s_1108a0a3530543::t_73429b006831fa 8,224-237,240,256-258,327,329-330,335,342-343,345-346,349-350,360-364,461-497
+internal/config/settings_test.go
+  s_1108a0a3530543::t_2d2f5d5e0d0956 127-132
+internal/server/server_test.go
+  s_1108a0a3530543::t_5fcabe8c07177b 7,479-483
+scripts/integration.sh
+  s_1108a0a3530543::t_4fac161dc28099 34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "33454e43646c03e8df1a31b286369606dc17998e",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
