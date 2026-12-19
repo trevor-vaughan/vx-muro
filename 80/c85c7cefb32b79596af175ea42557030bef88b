@@ -1,0 +1,21 @@
+test/integration/suites/08-agent-lifecycle.venom.yml
+  s_1108a0a3530543::t_56f29f526b5d7f 1-75
+test/integration/code/environments/production/modules/vgtest/manifests/mon.pp
+  s_1108a0a3530543::t_975b1e9d4d8031 1-2,5-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "80c85c7cefb32b79596af175ea42557030bef88b",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
