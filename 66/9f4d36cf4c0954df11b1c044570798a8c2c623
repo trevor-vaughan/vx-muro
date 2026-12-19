@@ -1,0 +1,21 @@
+internal/collect/index.go
+  s_1108a0a3530543::t_aafab03a754038 48-49,83,89-93,125-130,133,139,142,148-149,154-155,159-161,163,177,184,186-188,194,324-330
+internal/collect/index_test.go
+  s_1108a0a3530543::t_ef1b2d476af017 745-792
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "669f4d36cf4c0954df11b1c044570798a8c2c623",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
