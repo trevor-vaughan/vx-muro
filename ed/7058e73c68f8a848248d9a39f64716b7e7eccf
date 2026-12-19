@@ -1,0 +1,27 @@
+internal/server/server_test.go
+  s_1108a0a3530543::t_2ebf234475ab87 860-879
+internal/store/lock.go
+  s_1108a0a3530543::t_9f394cc37e258e 1-35
+internal/store/lock_test.go
+  s_1108a0a3530543::t_e17bbd48c60962 1-158
+internal/store/spool.go
+  s_1108a0a3530543::t_9d75f46f3528b6 40,97-110,134,150
+internal/store/store.go
+  s_1108a0a3530543::t_7211d838918dd8 97,105-106,124-137,202,314
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ed7058e73c68f8a848248d9a39f64716b7e7eccf",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
