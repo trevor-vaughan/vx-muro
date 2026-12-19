@@ -1,0 +1,27 @@
+.github/workflows/ci.yml
+  s_1108a0a3530543::t_c86f51e4bc5e24 34-36,46-49
+.github/workflows/integration.yml
+  s_1108a0a3530543::t_587b4799857569 21-23,34-39,47-54
+Taskfile.yml
+  s_1108a0a3530543::t_bf7134eb86f346 113-119,155,160-166
+test/guard/check.go
+  s_1108a0a3530543::t_b7aa47758d4982 49-51,306,361,363-365,396-422,536,541-543
+test/guard/check_test.go
+  s_1108a0a3530543::t_f2d3bf04aa724c 205-207,253-288
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c286113931aeefebc332f1eb2b21e48b43daf8db",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
