@@ -1,0 +1,38 @@
+test/artifact/suites/05-systemd.venom.yml
+  s_1108a0a3530543::t_b2b497fb5a48e7 1-56
+test/artifact/pkgtool.sh
+  s_1108a0a3530543::t_83aab7f234ffc1 90-104
+  s_1108a0a3530543::t_1de8808016a9e3 19-23
+  s_1108a0a3530543::t_c7eee938c66756 15-18
+  s_1108a0a3530543::t_f52e332198b2b1 78-89
+  s_1108a0a3530543::t_bc5db45fccad14 3-5
+Taskfile.yml
+  s_1108a0a3530543::t_931daa07cf683f 190-208,210-211
+  s_1108a0a3530543::t_68ca1f91190bb3 209,212
+test/artifact/suites/lib/systemd-runtime.yml
+  s_1108a0a3530543::t_ffac1e953ecacc 75-78
+  s_1108a0a3530543::t_a936b5c692fabc 1-29,31-40,43-46,48-68,70-74,79-85,87-95,97,100-131,137-144,147-185,187-204,206-208,212-215,217-219,221-222,226-228,230-241
+  s_1108a0a3530543::t_cbd56375ca1466 30,41-42,47,69,86,96,98-99,132-136,145-146,186,205,209-211,216,220,223-225,229,242-256
+docs/maintainer/release.md
+  s_1108a0a3530543::t_f872026279799e 115-170
+scripts/artifacts.sh
+  s_1108a0a3530543::t_5794cbc30cbad7 5-7,38-40
+test/artifact/pki.sh
+  s_1108a0a3530543::t_1acd0b282086a7 6,66-67
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "07f73ccd56b4a5a9d3f9348ffc126fd6d6d0dae4",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
