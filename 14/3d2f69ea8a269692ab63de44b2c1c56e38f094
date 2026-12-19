@@ -1,0 +1,21 @@
+internal/server/server.go
+  s_1108a0a3530543::t_7dc5c3328df22a 124-136,142-143
+internal/server/server_test.go
+  s_1108a0a3530543::t_a2578aa52aead4 880-905
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "143d2f69ea8a269692ab63de44b2c1c56e38f094",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
