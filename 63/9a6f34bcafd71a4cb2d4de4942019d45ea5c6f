@@ -1,0 +1,55 @@
+scripts/integration-k8s.sh
+  s_1108a0a3530543::t_78d978e1212923 1-66
+Taskfile.yml
+  s_1108a0a3530543::t_71c77f5a0357f8 76-83,191-207
+test/integration/k8s/01-topology.venom.yml
+  s_1108a0a3530543::t_17c5841861032a 1-99
+test/integration/k8s/02-compile.venom.yml
+  s_1108a0a3530543::t_87726c1f32516c 1-101
+test/integration/k8s/03-voxgraph-restart.venom.yml
+  s_1108a0a3530543::t_8a3188223f8a6d 1-76
+test/integration/k8s/04-cold-store.venom.yml
+  s_1108a0a3530543::t_ef57d274672f47 1-65
+test/integration/k8s/05-compiler-failover.venom.yml
+  s_1108a0a3530543::t_5f130a6936b0d7 1-57
+test/integration/k8s/06-revoke-compiler.venom.yml
+  s_1108a0a3530543::t_2e6c113686dc4e 1-59
+test/integration/k8s/07-scale-compilers.venom.yml
+  s_1108a0a3530543::t_4f326b0245960e 1-75
+test/integration/k8s/bin/kubectl
+  s_1108a0a3530543::t_37583b800959f1 1-5
+test/integration/k8s/lib/agent-run.yml
+  s_1108a0a3530543::t_bd6d1ab4624702 1-12
+test/integration/k8s/lib/collected.yml
+  s_1108a0a3530543::t_ca9be43024d271 1-19
+test/integration/k8s/lib/compiled.yml
+  s_1108a0a3530543::t_5d84ac102a7657 1-19
+test/integration/k8s/lib/debug-stat.yml
+  s_1108a0a3530543::t_2ada6599a25e0e 1-29
+test/integration/k8s/lib/loop-start.yml
+  s_1108a0a3530543::t_b5d71dbead24fa 1-12
+test/integration/k8s/lib/loop-stop.yml
+  s_1108a0a3530543::t_78ba38f5c5d00b 1-9
+test/integration/k8s/lib/loop-wait.yml
+  s_1108a0a3530543::t_32e73f3facdfcb 1-13
+test/integration/k8s/lib/metric.yml
+  s_1108a0a3530543::t_58120425396e1c 1-19
+test/integration/k8s/lib/stored-after-success.yml
+  s_1108a0a3530543::t_d91e08b8c25a97 1-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "639a6f34bcafd71a4cb2d4de4942019d45ea5c6f",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
