@@ -1,0 +1,23 @@
+docs/maintainer/performance.md
+  s_1108a0a3530543::t_f4a3294a3e4614 346,353
+internal/collect/index_test.go
+  s_1108a0a3530543::t_fce9e423dd5b86 7,418-488,729-735,739,742
+internal/pdbapi/bench_test.go
+  s_1108a0a3530543::t_871a6b87c54927 4,26-31,53-54
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "eb416599652748e5586b258ce9887d3a1666d61a",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
