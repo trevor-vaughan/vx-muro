@@ -1,0 +1,23 @@
+packaging/systemd/unit_test.go
+  s_1108a0a3530543::t_45302d8832f9ab 82
+packaging/systemd/voxgraph.service
+  s_1108a0a3530543::t_94a82df14d204b 42
+scripts/unit-check.sh
+  s_1108a0a3530543::t_c2a7892f5b3863 26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "199c573a34a6b23d44c6962850da100913a18eee",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
