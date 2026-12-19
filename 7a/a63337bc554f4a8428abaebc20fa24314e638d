@@ -1,0 +1,27 @@
+charts/voxgraph/README.md
+  s_1108a0a3530543::t_8546aa29ee225f 79
+charts/voxgraph/templates/NOTES.txt
+  s_1108a0a3530543::t_61599496d7c9a6 41-45
+docs/maintainer/architecture.md
+  s_1108a0a3530543::t_314af4c2a5086b 593
+docs/maintainer/release.md
+  s_1108a0a3530543::t_8dc7a5c3a4f8ff 317-322,325-326
+docs/user/operations.md
+  s_1108a0a3530543::t_a1caf7f6230c10 285-287,293-316,408-410,419-429
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7aa63337bc554f4a8428abaebc20fa24314e638d",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
