@@ -1,0 +1,19 @@
+test/integration/suites/07-tls-interop.venom.yml
+  s_1108a0a3530543::t_075649e2cc8b7e 165
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "be859744fef0297cb3a1f9cba61467c0bc7c86a6",
+  "prompts": {},
+  "sessions": {
+    "s_1108a0a3530543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dedd456d-e52b-4794-9691-8f732aeb899c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
