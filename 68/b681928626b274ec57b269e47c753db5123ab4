@@ -1,0 +1,29 @@
+test/artifact/suites/lib/systemd-runtime.yml
+  s_06cae7996e99a6::t_fedb1058c38689 117-123
+  s_06cae7996e99a6::t_7d3175db67efc2 116
+test/artifact/suites/lib/package-swap.yml
+  s_06cae7996e99a6::t_7d3175db67efc2 45-53
+test/artifact/suites/lib/archive.yml
+  s_06cae7996e99a6::t_fedb1058c38689 63
+  s_06cae7996e99a6::t_caf16b2dda70a0 60,64,69
+test/artifact/suites/06-fips.venom.yml
+  s_06cae7996e99a6::t_7d3175db67efc2 68-69,96
+test/artifact/suites/03-image.venom.yml
+  s_06cae7996e99a6::t_7d3175db67efc2 129-134,153-154,157
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "68b681928626b274ec57b269e47c753db5123ab4",
+  "prompts": {},
+  "sessions": {
+    "s_06cae7996e99a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9698260e-771b-44a7-a0f2-b45d8928d9fe",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
