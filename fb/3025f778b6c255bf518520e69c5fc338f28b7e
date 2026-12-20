@@ -1,0 +1,67 @@
+tools/govulncheck/go.mod
+  s_06cae7996e99a6::t_96987c087e2fbb 1-14
+Taskfile.yml
+  s_06cae7996e99a6::t_d27fecfa2bdfd9 54-57,61
+  s_06cae7996e99a6::t_7dc2aa8aec6fe0 114,119,124
+  s_06cae7996e99a6::t_2ef7582598f619 13-14,53,62-69,91,100,104,106,111-112,115-117,120-122
+  s_06cae7996e99a6::t_7d171b422cce5b 77,85,92-93,96-98,103,107,113,118,123
+  s_06cae7996e99a6::t_ee728f5c9696ab 125
+tools/syft/go.mod
+  s_06cae7996e99a6::t_96987c087e2fbb 1-318
+tools/betterleaks/go.mod
+  s_06cae7996e99a6::t_96987c087e2fbb 1-71
+tools/cosign/go.mod
+  s_06cae7996e99a6::t_96987c087e2fbb 1-280
+scripts/install-git-cliff.sh
+  s_06cae7996e99a6::t_d73c711cf367c1 4,10-13
+  s_06cae7996e99a6::t_54aca302916b80 1-3,5-9,14-56
+docs/maintainer/release.md
+  s_06cae7996e99a6::t_31fee212939537 50-57,62-63
+tools/ginkgoleaf/go.mod
+  s_06cae7996e99a6::t_96987c087e2fbb 1-21
+scripts/deps.sh
+  s_06cae7996e99a6::t_a2305711d135c7 1-2,9-29,58-59,63-73
+  s_06cae7996e99a6::t_7d171b422cce5b 3-8,30-57,60-62
+tools/goreleaser/go.mod
+  s_06cae7996e99a6::t_96987c087e2fbb 1-342
+tools/venom/go.mod
+  s_06cae7996e99a6::t_96987c087e2fbb 1-133
+tools/golangci-lint/go.mod
+  s_06cae7996e99a6::t_96987c087e2fbb 1-219
+tools/helm/go.mod
+  s_06cae7996e99a6::t_96987c087e2fbb 1-131
+tools/betterleaks/go.sum
+  s_06cae7996e99a6::t_7e09f88a03f8e0 1-168
+tools/cosign/go.sum
+  s_06cae7996e99a6::t_3d028209e77528 1-843
+tools/ginkgoleaf/go.sum
+  s_06cae7996e99a6::t_52e90f4be009a5 1-32
+tools/golangci-lint/go.sum
+  s_06cae7996e99a6::t_d713f5607e854f 1-926
+tools/goreleaser/go.sum
+  s_06cae7996e99a6::t_d5ff3f6272c254 1-846
+tools/govulncheck/go.sum
+  s_06cae7996e99a6::t_f5f7fb24c39247 1-12
+tools/helm/go.sum
+  s_06cae7996e99a6::t_b31fdf2b172c4c 1-268
+tools/syft/go.sum
+  s_06cae7996e99a6::t_5f3d828deecb40 1-1477
+tools/venom/go.sum
+  s_06cae7996e99a6::t_8d8275d1e400e7 1-1825
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "fb3025f778b6c255bf518520e69c5fc338f28b7e",
+  "prompts": {},
+  "sessions": {
+    "s_06cae7996e99a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9698260e-771b-44a7-a0f2-b45d8928d9fe",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
