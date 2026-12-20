@@ -1,0 +1,29 @@
+internal/server/loadtrace.go
+  s_06cae7996e99a6::t_449a404ebadf95 1-64,73-167
+  s_06cae7996e99a6::t_d5a6bbad32f23a 65-72
+.taskfiles/go.yml
+  s_06cae7996e99a6::t_f695b41feaff6c 12
+internal/server/server.go
+  s_06cae7996e99a6::t_449a404ebadf95 48-53,152-155,157
+internal/server/loadtrace_test.go
+  s_06cae7996e99a6::t_449a404ebadf95 15,107
+  s_06cae7996e99a6::t_fa039dc2dfc4ac 1-14,16-106,108-124
+.golangci.yml
+  s_06cae7996e99a6::t_a32e3c3cc584ca 11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "46bf21df32cc9adfcd0c9be4854276775d1ed909",
+  "prompts": {},
+  "sessions": {
+    "s_06cae7996e99a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9698260e-771b-44a7-a0f2-b45d8928d9fe",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
