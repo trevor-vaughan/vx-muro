@@ -1,0 +1,23 @@
+internal/setup/setup_suite_test.go
+  s_06cae7996e99a6::t_2aa558450fbc75 1-17
+internal/setup/setup_test.go
+  s_06cae7996e99a6::t_2aa558450fbc75 26-28,113-116,119,129,131,135-139,142-143,145-162,164-171,173-190,192-289,291-294,297-370,372-386,388-397,399,401-432,434-465,467-502
+internal/setup/caurl_test.go
+  s_06cae7996e99a6::t_2aa558450fbc75 3-6,8-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c63cede8b8b384ba0169a2f463b56d6b1b6e309a",
+  "prompts": {},
+  "sessions": {
+    "s_06cae7996e99a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9698260e-771b-44a7-a0f2-b45d8928d9fe",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
