@@ -1,0 +1,21 @@
+internal/testpki/testpki.go
+  s_06cae7996e99a6::t_eb06057e4fd2b1 22,55,75,101,109,117,152,171
+cmd/voxgraph/main_test.go
+  s_06cae7996e99a6::t_eb06057e4fd2b1 17,46,76,161-164,166,175,200,212,224,245,256,325
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1bedecc2542fe9da01233a9f3762890785d2cbcc",
+  "prompts": {},
+  "sessions": {
+    "s_06cae7996e99a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9698260e-771b-44a7-a0f2-b45d8928d9fe",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
