@@ -1,0 +1,21 @@
+test/load/guard_test.go
+  s_06cae7996e99a6::t_5e4cc28b23c030 173-175
+test/comparectl/ctl_test.go
+  s_06cae7996e99a6::t_5e4cc28b23c030 205-212,214
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "03990cd3978be147da860e6903f48159920591df",
+  "prompts": {},
+  "sessions": {
+    "s_06cae7996e99a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9698260e-771b-44a7-a0f2-b45d8928d9fe",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
