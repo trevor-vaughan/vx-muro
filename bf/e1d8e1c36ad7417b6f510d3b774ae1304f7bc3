@@ -1,0 +1,34 @@
+test/integration/images/agent/vg-agent-run
+  s_06cae7996e99a6::t_0328aeab54687c 15-16
+test/integration/images/agent/vg-catalog-diff
+  s_06cae7996e99a6::t_0328aeab54687c 12-14
+test/integration/images/server/vg-mode
+  s_06cae7996e99a6::t_0328aeab54687c 23
+  s_06cae7996e99a6::t_dc4a0748f786f4 16
+test/integration/images/server/vg-lib.sh
+  s_06cae7996e99a6::t_a0fe1b75c45ac7 1
+  s_06cae7996e99a6::t_0328aeab54687c 12
+test/integration/images/server/entrypoint.sh
+  s_06cae7996e99a6::t_dc4a0748f786f4 10
+  s_06cae7996e99a6::t_0328aeab54687c 62
+test/integration/images/server/vg-ctl
+  s_06cae7996e99a6::t_0328aeab54687c 19-20,22,25,41
+test/integration/images/server/ps-reload
+  s_06cae7996e99a6::t_dc4a0748f786f4 5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "bfe1d8e1c36ad7417b6f510d3b774ae1304f7bc3",
+  "prompts": {},
+  "sessions": {
+    "s_06cae7996e99a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9698260e-771b-44a7-a0f2-b45d8928d9fe",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
