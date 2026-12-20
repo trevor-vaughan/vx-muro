@@ -1,0 +1,21 @@
+internal/httperr/httperr_suite_test.go
+  s_06cae7996e99a6::t_d6812b46440199 1-17
+internal/httperr/httperr_test.go
+  s_06cae7996e99a6::t_d6812b46440199 6-8,11-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "af4b52828e71dcf0c8d54535c2f7cc71ca6ac75a",
+  "prompts": {},
+  "sessions": {
+    "s_06cae7996e99a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9698260e-771b-44a7-a0f2-b45d8928d9fe",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
