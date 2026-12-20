@@ -1,0 +1,37 @@
+scripts/deps.sh
+  s_06cae7996e99a6::t_5a715e39ee0399 68
+  s_06cae7996e99a6::t_fd436eed789fba 52,55
+  s_06cae7996e99a6::t_945a800a214fc5 43,53-54
+scripts/integration-lock.sh
+  s_06cae7996e99a6::t_fd436eed789fba 36
+scripts/artifacts.sh
+  s_06cae7996e99a6::t_fd436eed789fba 55
+scripts/bench.sh
+  s_06cae7996e99a6::t_5a715e39ee0399 13
+  s_06cae7996e99a6::t_fd436eed789fba 67,69
+scripts/load.sh
+  s_06cae7996e99a6::t_fd436eed789fba 64-65
+  s_06cae7996e99a6::t_5a715e39ee0399 49
+scripts/config-docs.sh
+  s_06cae7996e99a6::t_5a715e39ee0399 15-18
+packaging/scripts/preremove.sh
+  s_06cae7996e99a6::t_fd436eed789fba 28
+scripts/install-git-cliff.sh
+  s_06cae7996e99a6::t_fd436eed789fba 11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "fc6f75b27b6f96efa091a065440894fc8e904824",
+  "prompts": {},
+  "sessions": {
+    "s_06cae7996e99a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9698260e-771b-44a7-a0f2-b45d8928d9fe",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
