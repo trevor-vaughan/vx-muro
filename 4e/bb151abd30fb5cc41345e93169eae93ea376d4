@@ -1,0 +1,23 @@
+scripts/lint-shell.sh
+  s_06cae7996e99a6::t_70c438e82d7b31 13-15,18,22
+scripts/compare-fingerprint.sh
+  s_06cae7996e99a6::t_83e0629caf7bbd 34,36-37,39,43,46
+  s_06cae7996e99a6::t_e73f2ab5415875 20,40,42
+  s_06cae7996e99a6::t_adb7af6a1f2876 41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4ebb151abd30fb5cc41345e93169eae93ea376d4",
+  "prompts": {},
+  "sessions": {
+    "s_06cae7996e99a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9698260e-771b-44a7-a0f2-b45d8928d9fe",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
