@@ -1,0 +1,26 @@
+internal/wire/wire_suite_test.go
+  s_06cae7996e99a6::t_ced3dc2dadb1d5 1-17
+internal/wire/wire_test.go
+  s_06cae7996e99a6::t_ced3dc2dadb1d5 12-14,17-18,20,24-25,29,33-35,38,42-46,49-56,59-66,69-73,76-93,95-96,99-121,123,125-194,196-199,201-218,220-227,229-236,238-245,247-307,309-364,366-380,382,384-388,390-424,426-436,438-454,456-484,486-516
+  s_06cae7996e99a6::t_18531913184aee 97-98
+internal/wire/catalog_decode_test.go
+  s_06cae7996e99a6::t_b34866ceabfcfb 17-19,229-247,249-250,253-254,256
+internal/wire/catalog_fuzz_test.go
+  s_06cae7996e99a6::t_b34866ceabfcfb 1-71
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "358f2ff4a988142e24c7e63b7d43b8e72e734bd3",
+  "prompts": {},
+  "sessions": {
+    "s_06cae7996e99a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9698260e-771b-44a7-a0f2-b45d8928d9fe",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
