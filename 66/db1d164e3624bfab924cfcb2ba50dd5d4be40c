@@ -1,0 +1,41 @@
+internal/preflight/preflight.go
+  s_06cae7996e99a6::t_6e6533a1d38b5c 42-43
+  s_06cae7996e99a6::t_182d02b1980c48 56,78,89,126
+internal/tlsauth/crl.go
+  s_06cae7996e99a6::t_425fb76d199aae 256,272
+internal/tlsauth/tlsauth_test.go
+  s_06cae7996e99a6::t_e7b7ee914083a8 152,341
+  s_06cae7996e99a6::t_8d486ca4af4dad 483
+  s_06cae7996e99a6::t_171337293a60fb 150-151,153-154,339-340,342-343
+internal/config/load.go
+  s_06cae7996e99a6::t_425fb76d199aae 116
+internal/setup/setup.go
+  s_06cae7996e99a6::t_a988b78d86cd70 91-93
+  s_06cae7996e99a6::t_3e61fb137e8198 96,101,105,111,119,123,125,129,143,184,200,284,290
+  s_06cae7996e99a6::t_182d02b1980c48 128,130-131,267,323-328,389,391,395,430,432,436,440,459
+internal/setup/setup_test.go
+  s_06cae7996e99a6::t_171337293a60fb 304,310
+  s_06cae7996e99a6::t_8d486ca4af4dad 61,210,215,268-271
+  s_06cae7996e99a6::t_c23c5c89ec278c 85,111-117
+cmd/voxgraph/main.go
+  s_06cae7996e99a6::t_84057a5c592fa4 78,85,87,104,191
+  s_06cae7996e99a6::t_a988b78d86cd70 63-65,138-140,255,257-259,261
+internal/wire/catalog_decode_test.go
+  s_06cae7996e99a6::t_171337293a60fb 217,221,224
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "66db1d164e3624bfab924cfcb2ba50dd5d4be40c",
+  "prompts": {},
+  "sessions": {
+    "s_06cae7996e99a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9698260e-771b-44a7-a0f2-b45d8928d9fe",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
