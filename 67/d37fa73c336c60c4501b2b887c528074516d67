@@ -1,0 +1,25 @@
+cmd/voxgraph/main_suite_test.go
+  s_06cae7996e99a6::t_feeffc7b49132b 1-17
+cmd/voxgraph/main_test.go
+  s_06cae7996e99a6::t_feeffc7b49132b 8,19-21,27,48,87-90,92,94-102,104-119,121-301,303-315,317-407
+  s_06cae7996e99a6::t_6b9cedfe63587b 45
+  s_06cae7996e99a6::t_c5fee836f9470e 75
+internal/testpki/testpki.go
+  s_06cae7996e99a6::t_8e7aad925fa878 25-32,62,82,108,116,124,159,178
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "67d37fa73c336c60c4501b2b887c528074516d67",
+  "prompts": {},
+  "sessions": {
+    "s_06cae7996e99a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9698260e-771b-44a7-a0f2-b45d8928d9fe",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
