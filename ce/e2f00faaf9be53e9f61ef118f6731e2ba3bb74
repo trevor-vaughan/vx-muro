@@ -1,0 +1,24 @@
+scripts/lint-shell.sh
+  s_06cae7996e99a6::t_8469df3b64b68f 1-24
+Taskfile.yml
+  s_06cae7996e99a6::t_6e07c5fe45b4ba 24-25,125,128
+.taskfiles/lint.yml
+  s_06cae7996e99a6::t_8469df3b64b68f 13,15
+  s_06cae7996e99a6::t_6e07c5fe45b4ba 1-12,14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "cee2f00faaf9be53e9f61ef118f6731e2ba3bb74",
+  "prompts": {},
+  "sessions": {
+    "s_06cae7996e99a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9698260e-771b-44a7-a0f2-b45d8928d9fe",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
