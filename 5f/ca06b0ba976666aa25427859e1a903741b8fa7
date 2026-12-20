@@ -1,0 +1,23 @@
+docs/maintainer/architecture.md
+  s_06cae7996e99a6::t_4d31db6b0e4dfc 794
+test/guard/buildfiles.go
+  s_06cae7996e99a6::t_4d31db6b0e4dfc 360-363,365-371,377-380,382-386
+test/guard/check_test.go
+  s_06cae7996e99a6::t_a16120f99ea0d0 874-879
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5fca06b0ba976666aa25427859e1a903741b8fa7",
+  "prompts": {},
+  "sessions": {
+    "s_06cae7996e99a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9698260e-771b-44a7-a0f2-b45d8928d9fe",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
