@@ -1,0 +1,20 @@
+k8s/minikube-deploy.sh
+  s_06cae7996e99a6::t_26c2b3b20bdf1f 62,77-78
+  s_06cae7996e99a6::t_dcc135a74039b3 79,100,126,193,195,207,215,270
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7f2cc4ba851e6da0754836c9c09d6ef68d55cba2",
+  "prompts": {},
+  "sessions": {
+    "s_06cae7996e99a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9698260e-771b-44a7-a0f2-b45d8928d9fe",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
