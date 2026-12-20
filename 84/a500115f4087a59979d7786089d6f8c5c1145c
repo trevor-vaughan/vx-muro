@@ -1,0 +1,21 @@
+test/comparectl/comparectl_suite_test.go
+  s_06cae7996e99a6::t_a3124011d26e82 1-17
+test/comparectl/ctl_test.go
+  s_06cae7996e99a6::t_a3124011d26e82 11,18-20,23,25,30-31,39-40,51,53,56,58-60,83,111-113,137,146,151,155,182-184,187-190,195,197-198,204-206,208,218-219,221-222,230,232,235,249,251,259-299,301-333,335-337,339-357,359-623,626-638,640-641,643-710
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "84a500115f4087a59979d7786089d6f8c5c1145c",
+  "prompts": {},
+  "sessions": {
+    "s_06cae7996e99a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9698260e-771b-44a7-a0f2-b45d8928d9fe",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
