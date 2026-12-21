@@ -1,0 +1,22 @@
+internal/wire/catalog_decode_reuse_test.go
+  s_06cae7996e99a6::t_390fcb50cf8647 116
+  s_06cae7996e99a6::t_ad91aa7ab0055b 107-115,117-129
+internal/wire/catalog_decode.go
+  s_06cae7996e99a6::t_b8e3dd245e7ee9 12,34-43,45-46,49-52,55,58,60,64,67,163-164,167-168
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5f498bc1b70ef2cb6c770527ec5822a386f39f69",
+  "prompts": {},
+  "sessions": {
+    "s_06cae7996e99a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9698260e-771b-44a7-a0f2-b45d8928d9fe",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
