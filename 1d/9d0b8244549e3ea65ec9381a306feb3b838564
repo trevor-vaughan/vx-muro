@@ -1,0 +1,20 @@
+internal/store/prepare_test.go
+  s_06cae7996e99a6::t_0e1426eda5bad0 18,41,49,64,73,90,100,120,137,160,177,197,206,220
+  s_06cae7996e99a6::t_6ff30ba8969fa6 5,61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1d9d0b8244549e3ea65ec9381a306feb3b838564",
+  "prompts": {},
+  "sessions": {
+    "s_06cae7996e99a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9698260e-771b-44a7-a0f2-b45d8928d9fe",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
