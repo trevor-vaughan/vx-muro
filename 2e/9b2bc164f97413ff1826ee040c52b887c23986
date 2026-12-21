@@ -1,0 +1,27 @@
+docs/maintainer/performance.md
+  s_06cae7996e99a6::t_6ffb5219d17b80 1136-1142
+test/comparectl/ctl_test.go
+  s_06cae7996e99a6::t_3d0b8a541f3083 3-4
+  s_06cae7996e99a6::t_81716d13bf5256 16
+  s_06cae7996e99a6::t_74c708a796883b 267-279,281,285-291
+  s_06cae7996e99a6::t_8e1cc28317547e 280,282-284
+  s_06cae7996e99a6::t_0122c016a478a9 337-354
+scripts/compare.sh
+  s_06cae7996e99a6::t_d11ffddd5b6f15 133-146
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2e9b2bc164f97413ff1826ee040c52b887c23986",
+  "prompts": {},
+  "sessions": {
+    "s_06cae7996e99a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9698260e-771b-44a7-a0f2-b45d8928d9fe",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
