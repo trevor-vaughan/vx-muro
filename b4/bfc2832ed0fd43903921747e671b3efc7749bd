@@ -1,0 +1,21 @@
+internal/store/metagraph.go
+  s_06cae7996e99a6::t_d9d49c9cdea228 197
+  s_06cae7996e99a6::t_760a6dc25c4eaf 59-66,95
+  s_06cae7996e99a6::t_338b58e9861bea 195-196,198-199
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b4bfc2832ed0fd43903921747e671b3efc7749bd",
+  "prompts": {},
+  "sessions": {
+    "s_06cae7996e99a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9698260e-771b-44a7-a0f2-b45d8928d9fe",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
