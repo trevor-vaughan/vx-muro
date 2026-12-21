@@ -1,0 +1,89 @@
+internal/graphapi/graphapi_test.go
+  s_06cae7996e99a6::t_659d6a0b1ede66 84
+internal/collect/encode.go
+  s_06cae7996e99a6::t_dc5a8b5f02f209 29,46-47,49
+internal/wire/catalog_decode_test.go
+  s_06cae7996e99a6::t_4ae2a6fd9abbfd 216-219,221-222
+internal/pdbapi/bench_test.go
+  s_06cae7996e99a6::t_09b319d3d9ab7a 24
+internal/pdbapi/queries_test.go
+  s_06cae7996e99a6::t_2db234b8378d6e 400
+  s_06cae7996e99a6::t_659d6a0b1ede66 552
+internal/store/read_test.go
+  s_06cae7996e99a6::t_b102d357dd74bc 522
+internal/pdbapi/queue.go
+  s_06cae7996e99a6::t_dc5a8b5f02f209 157-158,173
+internal/wire/commands.go
+  s_06cae7996e99a6::t_e540ae37bfba67 61,75-80,82,92,94-95,98-101,107,110,113,162,167,216,221
+internal/wire/wire_test.go
+  s_06cae7996e99a6::t_4ae2a6fd9abbfd 54,383-384,396,398,404-405,408,446,454-455
+internal/pdbapi/commands_test.go
+  s_06cae7996e99a6::t_2db234b8378d6e 105,399
+internal/pdbapi/queue_test.go
+  s_06cae7996e99a6::t_2db234b8378d6e 40,122,390
+internal/wire/bench_test.go
+  s_06cae7996e99a6::t_4ae2a6fd9abbfd 23
+internal/server/server_test.go
+  s_06cae7996e99a6::t_659d6a0b1ede66 477
+internal/metrics/metrics.go
+  s_06cae7996e99a6::t_08984702288840 27-28
+internal/wire/catalog_bench_test.go
+  s_06cae7996e99a6::t_4ae2a6fd9abbfd 57,59
+docs/user/operations.md
+  s_06cae7996e99a6::t_dc5a8b5f02f209 64,115
+internal/metrics/metrics_test.go
+  s_06cae7996e99a6::t_dc5a8b5f02f209 51
+internal/store/metagraph_test.go
+  s_06cae7996e99a6::t_b102d357dd74bc 20
+internal/store/lifecycle_test.go
+  s_06cae7996e99a6::t_b102d357dd74bc 465
+internal/store/bench_test.go
+  s_06cae7996e99a6::t_09b319d3d9ab7a 133
+internal/collect/encode_test.go
+  s_06cae7996e99a6::t_02dd43f3885999 28,33,41,73,84,87,90,93,95,105
+  s_06cae7996e99a6::t_b102d357dd74bc 111,114
+internal/collect/staging_test.go
+  s_06cae7996e99a6::t_02dd43f3885999 117-121,141,147,149,174,231,269,285
+  s_06cae7996e99a6::t_b102d357dd74bc 37
+  s_06cae7996e99a6::t_659d6a0b1ede66 222,258
+internal/server/server.go
+  s_06cae7996e99a6::t_dc5a8b5f02f209 106,146,307-310
+internal/collect/index.go
+  s_06cae7996e99a6::t_dc5a8b5f02f209 86-87,94,129-131,134,141,146,151,317-318,323-327,332-335
+internal/collect/query_test.go
+  s_06cae7996e99a6::t_acf80787f67522 84
+internal/pdbapi/commands.go
+  s_06cae7996e99a6::t_dc5a8b5f02f209 122,124-125,369-370,383,387
+internal/pdbapi/pdbapi.go
+  s_06cae7996e99a6::t_dc5a8b5f02f209 44,54-55
+internal/collect/index_test.go
+  s_06cae7996e99a6::t_659d6a0b1ede66 336,400,477,531,533,551-552,563,570-571,598
+  s_06cae7996e99a6::t_b102d357dd74bc 383,497
+  s_06cae7996e99a6::t_02dd43f3885999 56,61,65,79,82,89,98-99,106-107,118,198,202,228-229,291,311,354,359,381,414,436-439,494,505-506,517-518,520,667
+internal/collect/bench_test.go
+  s_06cae7996e99a6::t_09b319d3d9ab7a 30,58,63,89,166,177,196,207
+internal/store/catalog.go
+  s_06cae7996e99a6::t_dc5a8b5f02f209 111,134,148
+internal/store/catalog_test.go
+  s_06cae7996e99a6::t_b102d357dd74bc 180,286,317,366-367
+internal/collect/tags_test.go
+  s_06cae7996e99a6::t_659d6a0b1ede66 318,376,523,548
+  s_06cae7996e99a6::t_02dd43f3885999 337,346,351,366,502,553,558
+  s_06cae7996e99a6::t_b102d357dd74bc 156
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c6fd22cdd92b7cd3b353852b5fb6dafb59c753be",
+  "prompts": {},
+  "sessions": {
+    "s_06cae7996e99a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9698260e-771b-44a7-a0f2-b45d8928d9fe",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
