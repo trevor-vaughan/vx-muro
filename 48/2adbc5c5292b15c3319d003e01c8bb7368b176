@@ -1,0 +1,70 @@
+internal/graphapi/metagraph_test.go
+  s_06cae7996e99a6::t_22edd62280e240 42,58-59,246
+internal/pdbapi/bench_test.go
+  s_06cae7996e99a6::t_22edd62280e240 53,69
+internal/collect/tags_test.go
+  s_06cae7996e99a6::t_6e8fa5353104d9 347,556
+internal/collect/query.go
+  s_06cae7996e99a6::t_56093f8860109a 106-107
+internal/collect/bench_test.go
+  s_06cae7996e99a6::t_6e8fa5353104d9 146-147
+test/load/model_test.go
+  s_06cae7996e99a6::t_2c1ce2e72a100e 110-111,117
+internal/graphapi/graphapi_test.go
+  s_06cae7996e99a6::t_22edd62280e240 57,917-925
+  s_06cae7996e99a6::t_d374495334d45e 475-480,482-497
+  s_06cae7996e99a6::t_7bd62fbd333bdd 481
+internal/store/bench_test.go
+  s_06cae7996e99a6::t_e92875bd062db2 32,112-115,132
+  s_06cae7996e99a6::t_c4407a1e13dea2 22
+internal/collect/encode.go
+  s_06cae7996e99a6::t_56093f8860109a 29
+  s_06cae7996e99a6::t_8b3f54d1e4ffa3 14-23
+internal/collect/encode_test.go
+  s_06cae7996e99a6::t_6e8fa5353104d9 116
+internal/store/facts_test.go
+  s_06cae7996e99a6::t_c4407a1e13dea2 27,29,33-38
+  s_06cae7996e99a6::t_e92875bd062db2 28,30-32
+test/load/model.go
+  s_06cae7996e99a6::t_2c1ce2e72a100e 184-197,200,203-204,207,209-210,212-213,215-216,218,220-221,223,226-229,231,261-263,269,277,282,285,289-291,293,358-359,362-365,407-410,413
+internal/store/metagraph_test.go
+  s_06cae7996e99a6::t_c4407a1e13dea2 61-62,181
+  s_06cae7996e99a6::t_e92875bd062db2 152
+internal/store/read_test.go
+  s_06cae7996e99a6::t_c4407a1e13dea2 547
+internal/store/lifecycle_test.go
+  s_06cae7996e99a6::t_c4407a1e13dea2 314
+internal/graphapi/resources.go
+  s_06cae7996e99a6::t_56093f8860109a 218
+internal/store/catalog_test.go
+  s_06cae7996e99a6::t_c4407a1e13dea2 106,273
+  s_06cae7996e99a6::t_e92875bd062db2 21
+internal/collect/query_test.go
+  s_06cae7996e99a6::t_6e8fa5353104d9 63,69-71
+  s_06cae7996e99a6::t_21cdd82cdb2b72 79,105-107
+internal/pdbapi/queries_test.go
+  s_06cae7996e99a6::t_22edd62280e240 538,540,594-595,598,678,680,682,684,686,697-704
+  s_06cae7996e99a6::t_22107979836fd9 705
+internal/collect/index.go
+  s_06cae7996e99a6::t_56093f8860109a 340-341
+test/load/runner.go
+  s_06cae7996e99a6::t_2c1ce2e72a100e 547
+internal/collect/index_test.go
+  s_06cae7996e99a6::t_6e8fa5353104d9 20-35,97,267-268
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "482adbc5c5292b15c3319d003e01c8bb7368b176",
+  "prompts": {},
+  "sessions": {
+    "s_06cae7996e99a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9698260e-771b-44a7-a0f2-b45d8928d9fe",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
