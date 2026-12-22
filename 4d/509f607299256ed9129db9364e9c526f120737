@@ -1,0 +1,20 @@
+docs/user/operations.md
+  s_06cae7996e99a6::t_df5b41480824a0 720-723,725,727-729
+  s_06cae7996e99a6::t_433c33d0d5d783 724,726
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4d509f607299256ed9129db9364e9c526f120737",
+  "prompts": {},
+  "sessions": {
+    "s_06cae7996e99a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9698260e-771b-44a7-a0f2-b45d8928d9fe",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
