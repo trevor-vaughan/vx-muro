@@ -1,0 +1,54 @@
+internal/store/lifecycle.go
+  s_06cae7996e99a6::t_9c6522cd840c97 211,222-226,236,263,313-314,316,323-325,328
+  s_06cae7996e99a6::t_d0a87c04e2083f 113
+internal/store/store_test.go
+  s_06cae7996e99a6::t_07f81f68b7d0ad 106-123
+internal/store/catalog_test.go
+  s_06cae7996e99a6::t_515755d56f96c1 456-457,460-464
+  s_06cae7996e99a6::t_d0a87c04e2083f 54-56
+  s_06cae7996e99a6::t_da22ba6207e192 419-455,458-459,465
+  s_06cae7996e99a6::t_49059bf3e2658e 87-90
+internal/store/read.go
+  s_06cae7996e99a6::t_8f67820ad53a92 10,462,464,485,545-546,553,576-580,597-606,628,632-636
+  s_06cae7996e99a6::t_5f211cb3e1f380 372-373,396,405,409,423-424,431,438-442,444,447-449,452,455,459,468,473-481
+  s_06cae7996e99a6::t_bc462352ed5aca 397-404
+  s_06cae7996e99a6::t_2b93faccdda60f 292-293,328-332,377,379,381,383,385,387
+internal/store/read_test.go
+  s_06cae7996e99a6::t_5540e54404036e 42-48,65-69,435-439,448-449,451-462,479-481,483,485,487
+  s_06cae7996e99a6::t_b327e4a7e39ab2 469
+internal/store/schema.sql
+  s_06cae7996e99a6::t_354ddedd1ff39c 1,6-8,22-23,25,52-55,57-59,62-63,78-79,81-84,86-87,89-95,104-105,110
+internal/store/store.go
+  s_06cae7996e99a6::t_354ddedd1ff39c 29
+internal/store/known.go
+  s_06cae7996e99a6::t_e7a2c55d89ec90 16,27,30,57,62,71-72,87-88,90-91,93-94,97-98
+internal/store/catalog.go
+  s_06cae7996e99a6::t_eec840e1cc1be1 92-93,95,327,331,386,388-390,399,449-451,453,457,467-470,473-480,483-484,490-491,502-506,508,511-514,516-522,526,529-569,572-573,575,594-598,627,638-641,651
+  s_06cae7996e99a6::t_fedd329f91204f 578-579
+internal/server/server_test.go
+  s_06cae7996e99a6::t_06852a115d8e54 422
+internal/store/lifecycle_test.go
+  s_06cae7996e99a6::t_49059bf3e2658e 388
+  s_06cae7996e99a6::t_ec1ac14ed927f8 256-277
+  s_06cae7996e99a6::t_8282d96b26d361 560-566
+  s_06cae7996e99a6::t_d0a87c04e2083f 230,238,357,536
+internal/store/known_test.go
+  s_06cae7996e99a6::t_d7efd434573777 85
+  s_06cae7996e99a6::t_eec840e1cc1be1 60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2b0fb12ab1ba2dde4891df5e4c18f3705c5738e4",
+  "prompts": {},
+  "sessions": {
+    "s_06cae7996e99a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9698260e-771b-44a7-a0f2-b45d8928d9fe",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
