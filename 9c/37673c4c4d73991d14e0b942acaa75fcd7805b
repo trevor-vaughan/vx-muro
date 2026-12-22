@@ -1,0 +1,21 @@
+cmd/voxgraph/main_test.go
+  s_06cae7996e99a6::t_1f7144199553d9 53,346
+test/artifact/suites/01-archive.venom.yml
+  s_06cae7996e99a6::t_5857eada17d122 70
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9c37673c4c4d73991d14e0b942acaa75fcd7805b",
+  "prompts": {},
+  "sessions": {
+    "s_06cae7996e99a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9698260e-771b-44a7-a0f2-b45d8928d9fe",
+        "model": "unknown"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
