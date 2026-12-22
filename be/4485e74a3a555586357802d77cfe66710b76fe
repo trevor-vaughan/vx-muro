@@ -1,0 +1,26 @@
+internal/store/holders.go
+  s_06cae7996e99a6::t_cb022f06f8cb46 302-303,306,329-330,333,351,356-358,362-365,369-374,378-390
+  s_06cae7996e99a6::t_66afcb0d3719ae 29-36,47-49,53-58,84-86,140-141,143,154,170,181-182,184-185,188-190,195-202,204,391
+  s_06cae7996e99a6::t_e908e64c6175cd 215-216,223,232-234,236-237,239,242,249-251,255,269,276
+internal/store/holders_store_test.go
+  s_06cae7996e99a6::t_cb022f06f8cb46 41-43
+internal/store/holders_test.go
+  s_06cae7996e99a6::t_fc66579568330c 8,387-429
+  s_06cae7996e99a6::t_f61f8c79d4948d 430-431
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "be4485e74a3a555586357802d77cfe66710b76fe",
+  "prompts": {},
+  "sessions": {
+    "s_06cae7996e99a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9698260e-771b-44a7-a0f2-b45d8928d9fe",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
