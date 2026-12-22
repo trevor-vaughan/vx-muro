@@ -1,0 +1,27 @@
+test/load/proctree_test.go
+  s_06cae7996e99a6::t_ac2eb9f2d7ae88 26-30,45-54,104-129
+  s_06cae7996e99a6::t_ae92ac55ea77f6 130
+test/load/proctree.go
+  s_06cae7996e99a6::t_0f317e90fdc7fc 26-36,139-149,184-202
+  s_06cae7996e99a6::t_70a7d89ce762d9 203
+test/load/compare.go
+  s_06cae7996e99a6::t_ea218ebe84fe83 75-80,261-267,378-381,403-406,412
+test/load/summarize.go
+  s_06cae7996e99a6::t_ea218ebe84fe83 194
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "02aa7aeb88adab856ba754d84ccd56f079882b43",
+  "prompts": {},
+  "sessions": {
+    "s_06cae7996e99a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9698260e-771b-44a7-a0f2-b45d8928d9fe",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
