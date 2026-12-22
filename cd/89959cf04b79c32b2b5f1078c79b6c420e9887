@@ -1,0 +1,23 @@
+internal/store/store.go
+  s_06cae7996e99a6::t_aed7d5685fc924 161-176
+internal/store/store_test.go
+  s_06cae7996e99a6::t_d0070452091283 73-90
+internal/store/driver_ncruces.go
+  s_06cae7996e99a6::t_4668108a0b0afc 20-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "cd89959cf04b79c32b2b5f1078c79b6c420e9887",
+  "prompts": {},
+  "sessions": {
+    "s_06cae7996e99a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9698260e-771b-44a7-a0f2-b45d8928d9fe",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
