@@ -1,0 +1,25 @@
+internal/store/schema.sql
+  s_06cae7996e99a6::t_177ad9b4cc9123 54-58,60
+internal/store/read.go
+  s_06cae7996e99a6::t_177ad9b4cc9123 4,707
+internal/store/crosshost_test.go
+  s_06cae7996e99a6::t_76b05da1a522fd 9,194-208,302-337,407-409
+internal/store/lifecycle_test.go
+  s_06cae7996e99a6::t_391c3877be4312 538-560
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f53b9ce5889640bbe7b4d3ab8537da8cef69ad76",
+  "prompts": {},
+  "sessions": {
+    "s_06cae7996e99a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9698260e-771b-44a7-a0f2-b45d8928d9fe",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
