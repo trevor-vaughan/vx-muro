@@ -1,0 +1,21 @@
+internal/store/facts_lookup_test.go
+  s_06cae7996e99a6::t_a15e34203c1c89 73-84,233-240
+internal/store/read.go
+  s_06cae7996e99a6::t_19e2dac181c19e 162-165,169,190-191,202-206
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f1b2f3422a36e2e4d76c61ef63b20821e5704f0f",
+  "prompts": {},
+  "sessions": {
+    "s_06cae7996e99a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9698260e-771b-44a7-a0f2-b45d8928d9fe",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
