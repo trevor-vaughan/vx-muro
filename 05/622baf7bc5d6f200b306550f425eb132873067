@@ -1,0 +1,23 @@
+internal/store/holders_test.go
+  s_06cae7996e99a6::t_b9c6a9b46e2ff2 1-325
+internal/store/holders.go
+  s_06cae7996e99a6::t_caf09a2a3386d1 4,198-199,234-235
+  s_06cae7996e99a6::t_71ec942b8079c4 1-3,5-29,35-197,200-233,236-327
+  s_06cae7996e99a6::t_b22883f14e961e 30-34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "05622baf7bc5d6f200b306550f425eb132873067",
+  "prompts": {},
+  "sessions": {
+    "s_06cae7996e99a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9698260e-771b-44a7-a0f2-b45d8928d9fe",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
