@@ -1,0 +1,32 @@
+internal/store/catalog_test.go
+  s_06cae7996e99a6::t_466ff0ce0b85cc 422-426,441-454,467-470
+internal/store/lifecycle.go
+  s_06cae7996e99a6::t_36ac29717ac683 8,10,257-261
+  s_06cae7996e99a6::t_15b91557c5d1b2 256,265
+  s_06cae7996e99a6::t_466ff0ce0b85cc 235-237
+  s_06cae7996e99a6::t_db80d55eb0a62a 216-219
+internal/store/read.go
+  s_06cae7996e99a6::t_15b91557c5d1b2 423-424,693-697,724-726
+internal/store/lifecycle_test.go
+  s_06cae7996e99a6::t_6f3069060cd26b 538-572
+internal/store/read_test.go
+  s_06cae7996e99a6::t_6f3069060cd26b 540-561
+internal/store/crosshost_test.go
+  s_06cae7996e99a6::t_6f3069060cd26b 209-224
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a2c2f9a048bcc32085160004ca05498380b97726",
+  "prompts": {},
+  "sessions": {
+    "s_06cae7996e99a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9698260e-771b-44a7-a0f2-b45d8928d9fe",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
