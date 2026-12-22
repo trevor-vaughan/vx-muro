@@ -1,0 +1,21 @@
+test/load/proctree_test.go
+  s_06cae7996e99a6::t_50f074e0c1735e 35-39
+test/load/compare.go
+  s_06cae7996e99a6::t_5ce11650de262a 407,411
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c4715d5b7804504fbbd9a79e1484fbbaca853aed",
+  "prompts": {},
+  "sessions": {
+    "s_06cae7996e99a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9698260e-771b-44a7-a0f2-b45d8928d9fe",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
