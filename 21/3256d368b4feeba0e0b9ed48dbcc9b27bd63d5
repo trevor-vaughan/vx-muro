@@ -1,0 +1,19 @@
+docs/user/configuration.md
+  s_3c47db5fd6a4d9::t_0e9d920379c6a6 74-76
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "213256d368b4feeba0e0b9ed48dbcc9b27bd63d5",
+  "prompts": {},
+  "sessions": {
+    "s_3c47db5fd6a4d9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0f95b91a-0070-4acc-bc6a-a055ef2473d8",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
