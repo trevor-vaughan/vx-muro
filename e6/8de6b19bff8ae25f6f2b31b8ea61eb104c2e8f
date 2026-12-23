@@ -1,0 +1,30 @@
+docs/user/operations.md
+  s_06cae7996e99a6::t_3ba99e5fa7696b 841-855,863-868,877,894-901
+README.md
+  s_06cae7996e99a6::t_3ba99e5fa7696b 40-46,48-58,60-63
+test/load/probe.go
+  s_06cae7996e99a6::t_b42f3111262c54 23-24
+test/load/probe_test.go
+  s_06cae7996e99a6::t_b42f3111262c54 11-12
+docs/maintainer/performance.md
+  s_06cae7996e99a6::t_808e69e0726a61 3-8,12-20,22-28,34,51-53,166,168,177-178,200,208,210-215,217-218,220,222-252,254,256-260,262-263,265,267-273,275-282,289-293,295,297-300,304,309-310,312,316-318,320,322-325,345-349,351,353-356,358-386,388,390-437,474-475,494,556-633,641,696-697,699-746,752-774,780-802,808-827,925-928,969,1147,1202-1228,1230,1235-1240,1242
+  s_06cae7996e99a6::t_4448b0a987df0f 460,698,1241
+docs/maintainer/architecture.md
+  s_06cae7996e99a6::t_3ba99e5fa7696b 401,582,796
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e68de6b19bff8ae25f6f2b31b8ea61eb104c2e8f",
+  "prompts": {},
+  "sessions": {
+    "s_06cae7996e99a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9698260e-771b-44a7-a0f2-b45d8928d9fe",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
