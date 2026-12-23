@@ -1,0 +1,61 @@
+test/guard/check_test.go
+  s_3c47db5fd6a4d9::t_e6010302870e04 318-319
+internal/store/spool_test.go
+  s_3c47db5fd6a4d9::t_fdc7df51161619 38-39,91-92,127-128,152-154,171-173,192-194
+internal/store/lock_test.go
+  s_3c47db5fd6a4d9::t_fdc7df51161619 141-143,164-165
+docs/maintainer/performance.md
+  s_3c47db5fd6a4d9::t_fdc90fa7a06e4a 594-595,601
+internal/pdbapi/queue.go
+  s_3c47db5fd6a4d9::t_fdc90fa7a06e4a 40
+test/chart/chart_test.go
+  s_3c47db5fd6a4d9::t_e6010302870e04 352-354,363-364
+.goreleaser.yaml
+  s_3c47db5fd6a4d9::t_e6010302870e04 1-3
+internal/store/metagraph_test.go
+  s_3c47db5fd6a4d9::t_fdc7df51161619 89-92,120-122,167-169,212-214,239-241
+internal/store/store_test.go
+  s_3c47db5fd6a4d9::t_fdc7df51161619 333-335,361-363,415-417,463-465
+internal/store/known_test.go
+  s_3c47db5fd6a4d9::t_fdc7df51161619 28-30,47-48,74-75
+internal/store/read_test.go
+  s_3c47db5fd6a4d9::t_fdc7df51161619 350-352,421-422,441-444,584-586,636-637,661-662,678-679
+internal/store/lifecycle_test.go
+  s_3c47db5fd6a4d9::t_fdc7df51161619 147-151,340-342,378-379,437-439,468-471,594-596,662-663,680-683
+internal/store/store.go
+  s_3c47db5fd6a4d9::t_fdc90fa7a06e4a 678-679
+internal/store/catalog_test.go
+  s_3c47db5fd6a4d9::t_fdc7df51161619 326-328,359-360,394-396,467-470
+scripts/release-snapshot.sh
+  s_3c47db5fd6a4d9::t_fdc90fa7a06e4a 94
+internal/store/batch_test.go
+  s_3c47db5fd6a4d9::t_fdc7df51161619 185-188,233-235,292-293,315-317,365-366,421-422,454-456,527-529,577-578,590-593,676-679,723-725,754-757
+internal/collect/index.go
+  s_3c47db5fd6a4d9::t_fdc90fa7a06e4a 59-63
+internal/tlsauth/tlsauth_test.go
+  s_3c47db5fd6a4d9::t_fdc90fa7a06e4a 642
+test/load/client_test.go
+  s_3c47db5fd6a4d9::t_fdc90fa7a06e4a 43-44
+internal/pdbapi/queue_test.go
+  s_3c47db5fd6a4d9::t_fdc90fa7a06e4a 922-923
+cmd/voxgraph/fips140.go
+  s_3c47db5fd6a4d9::t_fdc90fa7a06e4a 1
+internal/store/wal_test.go
+  s_3c47db5fd6a4d9::t_fdc7df51161619 18-21,75-78,96-100
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b652db975256132b81fd930d7f019615fe657d74",
+  "prompts": {},
+  "sessions": {
+    "s_3c47db5fd6a4d9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0f95b91a-0070-4acc-bc6a-a055ef2473d8",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
