@@ -1,0 +1,19 @@
+docs/maintainer/cluster-test.md
+  s_3c47db5fd6a4d9::t_dfc61a91656264 3-4,14-16,43-46,58-94,112-113,130-138
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d9a6f9870a719b5e48c22355d839af0845e3600f",
+  "prompts": {},
+  "sessions": {
+    "s_3c47db5fd6a4d9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0f95b91a-0070-4acc-bc6a-a055ef2473d8",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
