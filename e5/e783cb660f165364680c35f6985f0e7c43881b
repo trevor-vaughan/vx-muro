@@ -1,0 +1,19 @@
+test/load/probe_test.go
+  s_3c47db5fd6a4d9::t_852265c854fef6 132,137
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e5e783cb660f165364680c35f6985f0e7c43881b",
+  "prompts": {},
+  "sessions": {
+    "s_3c47db5fd6a4d9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0f95b91a-0070-4acc-bc6a-a055ef2473d8",
+        "model": "unknown"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
