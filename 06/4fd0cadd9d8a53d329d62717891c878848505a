@@ -1,0 +1,30 @@
+internal/setup/setup_test.go
+  s_3c47db5fd6a4d9::t_16a3fcc8bfc51d 6
+  s_3c47db5fd6a4d9::t_6c3534b10379a5 296-297
+  s_3c47db5fd6a4d9::t_8c41f3cfe72073 302,306
+  s_3c47db5fd6a4d9::t_de42b6be48c819 271,273
+  s_3c47db5fd6a4d9::t_fb56e23e417464 25
+  s_3c47db5fd6a4d9::t_46f3ec4aaf8972 320-368
+  s_3c47db5fd6a4d9::t_f94d9e50fb7eea 170-184
+  s_3c47db5fd6a4d9::t_2903ecc0d3f644 17
+docs/user/install.md
+  s_3c47db5fd6a4d9::t_11993553b5c901 255-257,260-261
+internal/setup/setup.go
+  s_3c47db5fd6a4d9::t_9fc8240f782f5c 146-153
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "064fd0cadd9d8a53d329d62717891c878848505a",
+  "prompts": {},
+  "sessions": {
+    "s_3c47db5fd6a4d9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0f95b91a-0070-4acc-bc6a-a055ef2473d8",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
