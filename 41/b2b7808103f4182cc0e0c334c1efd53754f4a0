@@ -1,0 +1,43 @@
+docs/maintainer/architecture.md
+  s_06cae7996e99a6::t_afebae34618d8e 826
+scripts/delegated-cgroup.sh
+  s_06cae7996e99a6::t_859840d6beda82 13-19
+  s_06cae7996e99a6::t_daa60725165cda 10-12
+  s_06cae7996e99a6::t_091c1f8970d26d 20-22
+  s_06cae7996e99a6::t_e0ed8f4199f214 1-9,23-26
+docs/maintainer/release.md
+  s_06cae7996e99a6::t_afebae34618d8e 137,299,322,327-334,339-343,357-370,435
+.github/workflows/snapshot.yml
+  s_06cae7996e99a6::t_afebae34618d8e 42
+test/artifact/suites/lib/systemd-runtime.yml
+  s_06cae7996e99a6::t_aa6113e7fa704c 26-28,33,48
+  s_06cae7996e99a6::t_bae1f1c23cae9e 24-25
+  s_06cae7996e99a6::t_6e773b1ecc77a2 49-50
+  s_06cae7996e99a6::t_d80e683015d3c9 16,21,61-62,71
+.taskfiles/artifacts.yml
+  s_06cae7996e99a6::t_859840d6beda82 28-29
+  s_06cae7996e99a6::t_95a5c21811a007 25-27
+  s_06cae7996e99a6::t_00e5b1d54242df 23-24,35-36
+k8s/minikube-deploy.sh
+  s_06cae7996e99a6::t_dce807bb46b81a 66-69
+scripts/artifacts.sh
+  s_06cae7996e99a6::t_9014b99c98e3fa 6-8,47,52,130-139
+test/artifact/suites/05-systemd.venom.yml
+  s_06cae7996e99a6::t_1e89c8da71a42a 2-3,5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "41b2b7808103f4182cc0e0c334c1efd53754f4a0",
+  "prompts": {},
+  "sessions": {
+    "s_06cae7996e99a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9698260e-771b-44a7-a0f2-b45d8928d9fe",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
