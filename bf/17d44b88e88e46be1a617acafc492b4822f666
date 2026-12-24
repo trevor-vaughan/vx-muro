@@ -1,0 +1,29 @@
+charts/vx-muro/README.md
+  s_fa6c74f9b793c5::t_c9a26d826680da 69
+charts/vx-muro/values.schema.json
+  s_fa6c74f9b793c5::t_750ba51a8aa7fb 37
+test/chart/chart_test.go
+  s_fa6c74f9b793c5::t_bb8a05906f5614 188-190,380-388,390-397,399-406,409-421,423-426
+test/chart/testdata/bad-crl-query.yaml
+  s_fa6c74f9b793c5::t_cac8f989717175 1,6
+test/chart/testdata/bad-crl-userinfo.yaml
+  s_fa6c74f9b793c5::t_a928b4c4918c20 1,6
+test/chart/testdata/networkpolicy-no-peers.yaml
+  s_fa6c74f9b793c5::t_b46579776fbbd2 1,6,9-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "bf17d44b88e88e46be1a617acafc492b4822f666",
+  "prompts": {},
+  "sessions": {
+    "s_fa6c74f9b793c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "173baf36-cc7d-4953-9d0b-e0169d05a6e7",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
