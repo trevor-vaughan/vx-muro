@@ -1,0 +1,23 @@
+charts/vx-muro/README.md
+  s_fa6c74f9b793c5::t_0cc03624c176e4 70
+test/artifact/suites/04-chart.venom.yml
+  s_fa6c74f9b793c5::t_842e6ac8980388 19,33,64
+test/chart/chart_test.go
+  s_fa6c74f9b793c5::t_0b178bdcb11d5d 17,21,389-390,405,408-410,412-414
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "44ad1a4e73840213f2f303bcfca48326a051cead",
+  "prompts": {},
+  "sessions": {
+    "s_fa6c74f9b793c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "173baf36-cc7d-4953-9d0b-e0169d05a6e7",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
