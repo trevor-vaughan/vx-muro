@@ -1,0 +1,19 @@
+internal/pdbapi/queue_test.go
+  s_6f658444ce3fd1::t_de963c1ee25623 540-545
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "07aa36f3698fe5ba7c1a84ee79c84052d39e838d",
+  "prompts": {},
+  "sessions": {
+    "s_6f658444ce3fd1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-aa0472028ff5ba4fa",
+        "model": "unknown"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
