@@ -1,0 +1,21 @@
+scripts/compare.sh
+  s_fa6c74f9b793c5::t_95e3d0b0763dcd 173-175,379
+test/comparectl/unit_test.go
+  s_fa6c74f9b793c5::t_1bfd365a9b1550 12,325-346
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "743570598abf62f70541a4a0edbdc671c99dac15",
+  "prompts": {},
+  "sessions": {
+    "s_fa6c74f9b793c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "173baf36-cc7d-4953-9d0b-e0169d05a6e7",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
