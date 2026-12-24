@@ -1,0 +1,49 @@
+docs/maintainer/architecture.md
+  s_fa6c74f9b793c5::t_57ee2356e18e0b 85-86,248-255,266,296-300,302-313
+docs/user/configuration.md
+  s_fa6c74f9b793c5::t_cbfc53f7ea467c 156-158
+docs/user/operations.md
+  s_fa6c74f9b793c5::t_3552ea29a3c4bb 759-762,770,776-780,1127
+internal/pdbapi/commands.go
+  s_fa6c74f9b793c5::t_c0a1f74111629f 56-58,115,244,269,273,361,368-372,378,381,389,409-431
+internal/pdbapi/commands_test.go
+  s_fa6c74f9b793c5::t_9c337ad884894f 11,19,173-178,415-439
+internal/pdbapi/pdbapi.go
+  s_fa6c74f9b793c5::t_1da61bdcbd6a86 61
+internal/pdbapi/queue.go
+  s_fa6c74f9b793c5::t_3e964e73770937 52-54,65-67,87,204,218-219,224,409-410,412,421,565-580,584-587
+internal/store/facts.go
+  s_fa6c74f9b793c5::t_ba30816ffccdc9 16,22,24-27,33,75,82
+internal/store/facts_lookup_test.go
+  s_fa6c74f9b793c5::t_2076e2df7afe43 89
+internal/store/facts_test.go
+  s_fa6c74f9b793c5::t_9eebdda97643aa 50-55,100,247-249,253-254,257,268-271,274-282,284,286
+internal/wire/commands.go
+  s_fa6c74f9b793c5::t_445ab9f5976487 22-25
+internal/wire/facts_decode.go
+  s_fa6c74f9b793c5::t_0bb0d87fc582fe 1-241
+internal/wire/facts_decode_test.go
+  s_fa6c74f9b793c5::t_e431cbddf18053 1-217
+internal/wire/wire_test.go
+  s_fa6c74f9b793c5::t_4fb606c4e4e306 469-470
+test/load/model.go
+  s_fa6c74f9b793c5::t_54a98f221cc74a 307-313,315,328,441,443-444
+internal/pdbapi/queue_test.go
+  s_fa6c74f9b793c5::t_c74bf5c5157174 128-131,148,433,473,489-491,500-501,510-511,517-519,659-714,856,1068
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "fc721fb9e05efdffa402237195b8adfa42718bd9",
+  "prompts": {},
+  "sessions": {
+    "s_fa6c74f9b793c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "173baf36-cc7d-4953-9d0b-e0169d05a6e7",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
