@@ -1,0 +1,21 @@
+test/load/summarize.go
+  s_fa6c74f9b793c5::t_b3136784bb3910 510-517
+test/load/summarize_test.go
+  s_fa6c74f9b793c5::t_e653e21378cfa2 279-292
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6edcd85f419b32351864d904038d336253c8ec1a",
+  "prompts": {},
+  "sessions": {
+    "s_fa6c74f9b793c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "173baf36-cc7d-4953-9d0b-e0169d05a6e7",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
