@@ -1,0 +1,19 @@
+test/comparectl/unit_test.go
+  s_716a03b6fb3222::t_270bcd1b164948 1-244
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1f3c0313846ddd98488e21450e768dbce6ed65b8",
+  "prompts": {},
+  "sessions": {
+    "s_716a03b6fb3222": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a8f97f2fffde712ef",
+        "model": "unknown"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
