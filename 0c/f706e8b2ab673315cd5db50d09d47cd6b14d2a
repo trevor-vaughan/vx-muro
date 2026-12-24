@@ -10,6 +10,14 @@ test/chart/testdata/bad-crl-userinfo.yaml
   s_fa6c74f9b793c5::t_a928b4c4918c20 1,6
 test/chart/testdata/networkpolicy-no-peers.yaml
   s_fa6c74f9b793c5::t_b46579776fbbd2 1,6,9-10
+test/release/release-bump.venom.yml
+  s_fa6c74f9b793c5::t_b79fc611777148 80-152,322-323
+cliff.toml
+  s_fa6c74f9b793c5::t_b79fc611777148 76-80
+docs/maintainer/release.md
+  s_fa6c74f9b793c5::t_b79fc611777148 27-30,55-56
+scripts/release-bump.sh
+  s_fa6c74f9b793c5::t_b79fc611777148 116-121
 ---
 {
   "schema_version": "authorship/3.0.0",
