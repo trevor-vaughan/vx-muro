@@ -1,0 +1,23 @@
+Taskfile.yml
+  s_fa6c74f9b793c5::t_c470d5d30cc28e 241-244,246-247
+test/artifactsh/artifacts_test.go
+  s_fa6c74f9b793c5::t_0707c8644862fc 172-174
+test/artifactsh/repo_test.go
+  s_fa6c74f9b793c5::t_3d55e59ce87b47 80-82,85,88-89,99-111,113-115,117-119,121-122,124-129,131-138
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "28721133f5cd57f73d2fd336ae80e5d151c46cc0",
+  "prompts": {},
+  "sessions": {
+    "s_fa6c74f9b793c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "173baf36-cc7d-4953-9d0b-e0169d05a6e7",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
