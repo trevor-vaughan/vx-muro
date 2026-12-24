@@ -1,0 +1,27 @@
+charts/vx-muro/values.yaml
+  s_36a0cd79793bb5::t_49edab2a00d355 10,13
+docs/maintainer/performance.md
+  s_36a0cd79793bb5::t_49edab2a00d355 657
+test/integration/parity/main.go
+  s_36a0cd79793bb5::t_49edab2a00d355 52,269,277,281,284,286,292,305,307,325,328,330,337,347,356,454,468,470,481,484,487,490-491,505,509
+test/integration/suites/04-beside-openvoxdb.venom.yml
+  s_36a0cd79793bb5::t_49edab2a00d355 29,63
+scripts/compare.sh
+  s_36a0cd79793bb5::t_49edab2a00d355 638-640,644
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6e23c5a0e03cac0347a04207ef51d77d2435bcfd",
+  "prompts": {},
+  "sessions": {
+    "s_36a0cd79793bb5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c5d1f81d-4847-42cb-a295-4756a215e94d",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
