@@ -1,0 +1,19 @@
+test/guard/check_test.go
+  s_fbd22ec4e64be7::t_b03af826c4a33b 390-391
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5b26ea30cb01bfb0ca5ca916ad22ee149f8b8554",
+  "prompts": {},
+  "sessions": {
+    "s_fbd22ec4e64be7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a3eaed2ed510331e2",
+        "model": "unknown"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
