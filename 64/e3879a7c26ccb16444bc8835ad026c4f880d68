@@ -1,7 +1,9 @@
 docs/user/operations.md
   s_fa6c74f9b793c5::t_aae1805f209a7c 189,292
+  s_fa6c74f9b793c5::t_81aad6f65724e2 189,292
 internal/server/server.go
   s_fa6c74f9b793c5::t_e3b2b7634c8bf1 378
+  s_fa6c74f9b793c5::t_75c229716765b1 378
 internal/server/server_test.go
   s_fa6c74f9b793c5::t_b9c97fb6cb0e38 659-661
 ---
