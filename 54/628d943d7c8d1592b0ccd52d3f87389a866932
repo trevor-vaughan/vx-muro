@@ -1,0 +1,25 @@
+.taskfiles/perf.yml
+  s_fa6c74f9b793c5::t_51fe0f7c048182 73-74,84-86
+docs/maintainer/performance.md
+  s_fa6c74f9b793c5::t_0a0ddad192aa63 958-960,962-969
+scripts/compare-ctl.sh
+  s_fa6c74f9b793c5::t_041d0a3cdcb879 26-27,83-85,98-102,115-125,142,486,492,495,500-508,530-531,533-539,581-584,680-681
+test/comparectl/settings_test.go
+  s_fa6c74f9b793c5::t_f3af09c0153113 10,209-373
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "54628d943d7c8d1592b0ccd52d3f87389a866932",
+  "prompts": {},
+  "sessions": {
+    "s_fa6c74f9b793c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "173baf36-cc7d-4953-9d0b-e0169d05a6e7",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
