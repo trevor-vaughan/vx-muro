@@ -1,0 +1,49 @@
+internal/store/store.go
+  s_fa6c74f9b793c5::t_9ba9e0aba9a0e0 166-168,171
+internal/testpki/testpki.go
+  s_fa6c74f9b793c5::t_787622d1887a71 44-45,48-63,69-71,100,105,115-117,124-126,133-134,139
+test/load/ceiling.go
+  s_fa6c74f9b793c5::t_e9b94b010a6977 335-338,490-497,500,503-505,521,827-838,951-952
+test/load/ceiling_test.go
+  s_fa6c74f9b793c5::t_cb625940ba6f7a 203-231
+test/load/ceilingrun_test.go
+  s_fa6c74f9b793c5::t_1c93614a6c291a 11,16-17,125-252
+test/load/model_test.go
+  s_fa6c74f9b793c5::t_06a6a3158032fc 5,248-274
+test/load/noise.go
+  s_fa6c74f9b793c5::t_8d9a6c16aae3c7 115-116
+test/load/noise_test.go
+  s_fa6c74f9b793c5::t_5297c8e80674ba 34-38,40-42
+test/load/purge_test.go
+  s_fa6c74f9b793c5::t_9c67b5d52a571e 4-12,15-16,61-164
+test/load/report.go
+  s_fa6c74f9b793c5::t_d3e757bd1ab839 134-137
+test/load/report_test.go
+  s_fa6c74f9b793c5::t_8be97ee08e883a 104,146-150
+test/load/setup.go
+  s_fa6c74f9b793c5::t_3b3cf35dbb5ac3 27-30,43,46,49
+test/load/setup_test.go
+  s_fa6c74f9b793c5::t_7cbd85a79bc5cc 1-50
+test/load/stats.go
+  s_fa6c74f9b793c5::t_cd09d9146b9117 5,15-16,100,114,120,175,189-190,195-201,208,211-216,218,220-224,226
+test/load/stats_test.go
+  s_fa6c74f9b793c5::t_2439c8613d3ffe 1-160
+test/load/summarize_test.go
+  s_fa6c74f9b793c5::t_a799b4f8cf80bc 158-159
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "dd4258492ac63d3426adaf16abf045be5960d9a9",
+  "prompts": {},
+  "sessions": {
+    "s_fa6c74f9b793c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "173baf36-cc7d-4953-9d0b-e0169d05a6e7",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
