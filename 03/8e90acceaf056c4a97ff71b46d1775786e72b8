@@ -1,0 +1,31 @@
+.taskfiles/integration.yml
+  s_fa6c74f9b793c5::t_ba3480a103b358 14
+.taskfiles/release.yml
+  s_fa6c74f9b793c5::t_62904329b632b7 60-61
+k8s/minikube-deploy.sh
+  s_fa6c74f9b793c5::t_10690ff2de02e0 263
+scripts/unit-check.sh
+  s_fa6c74f9b793c5::t_8336b8e0b92f9f 24-26
+scripts/venom-quiet.sh
+  s_fa6c74f9b793c5::t_77fc5c0916b7f5 2-4
+test/artifact/suites/lib/systemd-runtime.yml
+  s_fa6c74f9b793c5::t_8d491def2a4b94 34,111
+test/artifactsh/repo_test.go
+  s_fa6c74f9b793c5::t_f9cd0218c617b5 15,142-144,152,156-162,247,257-258,293-306,345-408
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "038e90acceaf056c4a97ff71b46d1775786e72b8",
+  "prompts": {},
+  "sessions": {
+    "s_fa6c74f9b793c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "173baf36-cc7d-4953-9d0b-e0169d05a6e7",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
