@@ -1,0 +1,29 @@
+docs/maintainer/performance.md
+  s_fa6c74f9b793c5::t_f87802c8d2dc15 1337-1338
+test/load/ceiling.go
+  s_fa6c74f9b793c5::t_22714446f84074 47-51,64-66,68,83,86,230-231,241,249-259,262-263,269,277,281-284,344-345,409-410,607,613-614,616,649,655,728,965
+test/load/ceiling_test.go
+  s_fa6c74f9b793c5::t_a37729e55d5a41 95-98,100-106,159-167
+test/load/ceilingrun_test.go
+  s_fa6c74f9b793c5::t_f9945fbc1f0da7 70-71,105-138,215-243
+test/load/summarize.go
+  s_fa6c74f9b793c5::t_f5e5fddb98029e 427-428,508,510-512,516,521-522
+test/load/summarize_test.go
+  s_fa6c74f9b793c5::t_12a06faf18fa21 289-290,301-313
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "298b35a5d2d31c6a9ffbc2c8abbbf3cf9e4e0d15",
+  "prompts": {},
+  "sessions": {
+    "s_fa6c74f9b793c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "173baf36-cc7d-4953-9d0b-e0169d05a6e7",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
