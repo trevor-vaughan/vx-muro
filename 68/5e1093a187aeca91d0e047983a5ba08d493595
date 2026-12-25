@@ -1,0 +1,23 @@
+scripts/compare-fingerprint.sh
+  s_fa6c74f9b793c5::t_025d21a9783090 42-43
+scripts/compare.sh
+  s_fa6c74f9b793c5::t_a0c6c8caca7c61 669-671
+test/comparectl/unit_test.go
+  s_fa6c74f9b793c5::t_afb6a4376819de 285,287,304-305,486-491
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "685e1093a187aeca91d0e047983a5ba08d493595",
+  "prompts": {},
+  "sessions": {
+    "s_fa6c74f9b793c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "173baf36-cc7d-4953-9d0b-e0169d05a6e7",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
