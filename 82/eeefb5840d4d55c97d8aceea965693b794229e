@@ -1,0 +1,23 @@
+docs/user/operations.md
+  s_fa6c74f9b793c5::t_971cb3273f8e11 178-179
+internal/pdbapi/queue.go
+  s_fa6c74f9b793c5::t_95beb2a726c499 83-88,136-137,726-727,745-748,751-754
+internal/pdbapi/queue_test.go
+  s_fa6c74f9b793c5::t_bec92fee4a602d 962-1106
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "82eeefb5840d4d55c97d8aceea965693b794229e",
+  "prompts": {},
+  "sessions": {
+    "s_fa6c74f9b793c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "173baf36-cc7d-4953-9d0b-e0169d05a6e7",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
