@@ -1,0 +1,59 @@
+docs/maintainer/architecture.md
+  s_fa6c74f9b793c5::t_679e687151bb19 274-275,304-308,313-326,328-330,338-342,346-353,356-358,361-365,367-370,503,939-941
+docs/maintainer/performance.md
+  s_fa6c74f9b793c5::t_173a8c4a4dee77 648
+docs/user/configuration.md
+  s_fa6c74f9b793c5::t_e0f4e2ff777668 174-180
+docs/user/operations.md
+  s_fa6c74f9b793c5::t_55a5f80b28f911 79-81,154-155,781-783,953,955-960,966-976,1180-1182
+internal/collect/index.go
+  s_fa6c74f9b793c5::t_eacd567966aa47 6,29-31,367-370
+internal/collect/staging.go
+  s_fa6c74f9b793c5::t_293dfab88ec0e1 19-20,22-26,37,40-65,68,72-73,75,77-80,83,87,91-93,95-97,100,103-119,123-124
+internal/collect/staging_test.go
+  s_fa6c74f9b793c5::t_3dc13a6224a104 31,53,57,60,70,81,87,99-100,125-127,146,150,181-182,199,234-235,263,293,299-364
+internal/collect/tags_test.go
+  s_fa6c74f9b793c5::t_57bd2e2d10de8c 122,384,435,447
+internal/graphapi/bench_test.go
+  s_fa6c74f9b793c5::t_34cd3b289549e3 65-66,73
+internal/graphapi/graphapi_test.go
+  s_fa6c74f9b793c5::t_ce5be886e4a407 78-79,81
+internal/metrics/metrics.go
+  s_fa6c74f9b793c5::t_d00658a124b4d9 23,26,132,136,142
+internal/pdbapi/commands.go
+  s_fa6c74f9b793c5::t_69173d37f2063d 12,18,119-121,124,126,160-161,168-216,228-231,238-242,244-247,257-264,268,282,335,364-366,368,374-377,384,394-408,413,468,491,510
+internal/pdbapi/commands_test.go
+  s_fa6c74f9b793c5::t_3f4df92d7ece7c 48-49,68-74,603-605,616,666
+internal/pdbapi/memory.go
+  s_fa6c74f9b793c5::t_801bb15e4cc139 16-18,22-23,28,79-94,96,151,203-209,296-324
+internal/pdbapi/memory_test.go
+  s_fa6c74f9b793c5::t_0a803b72a85838 4,11,14,26,38-42,246-255,299-535,579-600
+internal/pdbapi/pdbapi.go
+  s_fa6c74f9b793c5::t_829e79fc8edf13 30-32,34-35,41
+internal/pdbapi/queries.go
+  s_fa6c74f9b793c5::t_0d8bc3dc9102e6 48
+internal/pdbapi/queue_test.go
+  s_fa6c74f9b793c5::t_2d5e203b679b4e 233,241
+internal/server/server_test.go
+  s_fa6c74f9b793c5::t_3464fc3074cf61 491
+internal/store/spool.go
+  s_fa6c74f9b793c5::t_582c13a23a7122 78,82-87,287-289
+internal/store/spool_test.go
+  s_fa6c74f9b793c5::t_764d56c9f63f6d 8,252-278
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e921522f25ff4d4c580fd6c7852a1f537d4490ee",
+  "prompts": {},
+  "sessions": {
+    "s_fa6c74f9b793c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "173baf36-cc7d-4953-9d0b-e0169d05a6e7",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}

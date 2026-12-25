@@ -1,0 +1,31 @@
+docs/maintainer/architecture.md
+  s_fa6c74f9b793c5::t_98b8f3f5ef9a8d 308-310,360-368,402-411,952-956
+docs/user/configuration.md
+  s_fa6c74f9b793c5::t_2f2d61abc7bb44 169-175
+docs/user/operations.md
+  s_fa6c74f9b793c5::t_66defb0eaf81e3 79,155,782-785,969-971,979-982,1183-1184,1187
+internal/collect/staging.go
+  s_fa6c74f9b793c5::t_48b8cb188bc9e1 43-45,59-60,109-110,115-116,120-121,123,131-134
+internal/pdbapi/commands.go
+  s_fa6c74f9b793c5::t_67b5980c71b5c6 57-65,184-185,193-202,217-218,220,276-280,428-430,441-460
+internal/pdbapi/memory_test.go
+  s_fa6c74f9b793c5::t_df43060f657097 311-320,360-363,388,399-437,522-537
+internal/pdbapi/pdbapi.go
+  s_fa6c74f9b793c5::t_94b641bd524aa6 42-48,59
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "72a24e4ee17a3c0a52ee24d965f1d9f329c958da",
+  "prompts": {},
+  "sessions": {
+    "s_fa6c74f9b793c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "173baf36-cc7d-4953-9d0b-e0169d05a6e7",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}

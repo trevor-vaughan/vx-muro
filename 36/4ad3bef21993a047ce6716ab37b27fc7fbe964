@@ -1,0 +1,39 @@
+docs/maintainer/architecture.md
+  s_fa6c74f9b793c5::t_1174e0833c953a 80,97,272,303-340,389,909
+docs/user/configuration.md
+  s_fa6c74f9b793c5::t_ea702bf619e4e8 172-177
+docs/user/operations.md
+  s_fa6c74f9b793c5::t_9c6e548ba3605f 80-81,128,154,793-794,951-967,1159,1167
+internal/metrics/metrics.go
+  s_fa6c74f9b793c5::t_c1ccdf5474e813 25-30,134-143
+internal/metrics/metrics_test.go
+  s_fa6c74f9b793c5::t_8f217ecc245ae8 54
+internal/pdbapi/bench_test.go
+  s_fa6c74f9b793c5::t_a883dbf62addbb 4,8-10,14-15,79-167
+internal/pdbapi/commands.go
+  s_fa6c74f9b793c5::t_3e561fb138c78a 55-58,119-121,126-134,149,291,320-324,329-379,409-411,413-415,417,420-421,489-495,497-504,506,508,510,514-517,520-522
+internal/pdbapi/memory.go
+  s_fa6c74f9b793c5::t_20f2b0766068d3 1-297
+internal/pdbapi/memory_test.go
+  s_fa6c74f9b793c5::t_dc7b47b1bae145 1-413
+internal/pdbapi/pdbapi.go
+  s_fa6c74f9b793c5::t_e18e74a2ed4bfa 40-41,57
+internal/wire/size.go
+  s_fa6c74f9b793c5::t_6c351e92c9e222 9,11-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "364ad3bef21993a047ce6716ab37b27fc7fbe964",
+  "prompts": {},
+  "sessions": {
+    "s_fa6c74f9b793c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "173baf36-cc7d-4953-9d0b-e0169d05a6e7",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}

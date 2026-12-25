@@ -1,0 +1,19 @@
+internal/pdbapi/memory_test.go
+  s_39cd71f8e4a8f6::t_b70df0cd658104 472,477,479,511,524,537,563,581
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e94727ad6f6190484320f5c27809332a4ff3af9e",
+  "prompts": {},
+  "sessions": {
+    "s_39cd71f8e4a8f6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a084bc8bfad5e2d97",
+        "model": "unknown"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
