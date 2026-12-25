@@ -1,0 +1,31 @@
+internal/graphapi/hosts.go
+  s_fa6c74f9b793c5::t_02ccad1f0af7ca 84
+internal/graphapi/resources.go
+  s_fa6c74f9b793c5::t_8c64f1f8457630 30,133-139,141,143,264-265,268,272-275
+internal/store/bench_test.go
+  s_fa6c74f9b793c5::t_5293d5cdfc74cb 73,298
+internal/store/crosshost_test.go
+  s_fa6c74f9b793c5::t_30513c15728c7d 118-119,123,125-131,134,203,218,287,289-290,307,315,337,340,349,497,501,505,522,536
+internal/store/early_bodies_test.go
+  s_fa6c74f9b793c5::t_b5aca0b5ba0fb6 252
+internal/store/read.go
+  s_fa6c74f9b793c5::t_70f80cc48d630a 483,510,563-564,570,573,577,582,584,586,590
+internal/store/read_test.go
+  s_fa6c74f9b793c5::t_1c0304e92fbe52 282-283,289,292,295-298,329-332,341,391-392,400,403,406-408
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4a18368d2a96376dbde69504ea23c7ebaea6f525",
+  "prompts": {},
+  "sessions": {
+    "s_fa6c74f9b793c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "173baf36-cc7d-4953-9d0b-e0169d05a6e7",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}

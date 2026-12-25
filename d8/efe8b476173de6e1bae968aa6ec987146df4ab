@@ -1,0 +1,27 @@
+docs/api/openapi.yaml
+  s_fa6c74f9b793c5::t_e1015bda545830 61-62
+docs/user/operations.md
+  s_fa6c74f9b793c5::t_938f42c7303660 1179
+internal/graphapi/graphapi.go
+  s_fa6c74f9b793c5::t_4c24e713297cd0 87-88,90
+internal/graphapi/graphapi_test.go
+  s_fa6c74f9b793c5::t_ea9d7de79af4b8 710-715,1005,1010-1011,1015-1072
+internal/graphapi/openapi_test.go
+  s_fa6c74f9b793c5::t_b40552e7f336cc 229-230
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d8efe8b476173de6e1bae968aa6ec987146df4ab",
+  "prompts": {},
+  "sessions": {
+    "s_fa6c74f9b793c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "173baf36-cc7d-4953-9d0b-e0169d05a6e7",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}

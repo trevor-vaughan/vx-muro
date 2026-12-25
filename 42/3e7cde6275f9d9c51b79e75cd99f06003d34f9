@@ -1,0 +1,21 @@
+docs/user/operations.md
+  s_fa6c74f9b793c5::t_85c2ecbbab80c5 1189
+internal/graphapi/graphapi_test.go
+  s_fa6c74f9b793c5::t_9bbb1ac0452d14 1018,1023-1024
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "423e7cde6275f9d9c51b79e75cd99f06003d34f9",
+  "prompts": {},
+  "sessions": {
+    "s_fa6c74f9b793c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "173baf36-cc7d-4953-9d0b-e0169d05a6e7",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
