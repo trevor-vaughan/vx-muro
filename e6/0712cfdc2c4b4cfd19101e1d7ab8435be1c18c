@@ -1,0 +1,37 @@
+docs/maintainer/release.md
+  s_fa6c74f9b793c5::t_c7b75918465b03 151-154,156-159,162-168
+scripts/compare-fingerprint.sh
+  s_fa6c74f9b793c5::t_27e1bfc2ae5dbf 33
+scripts/unit-check.sh
+  s_fa6c74f9b793c5::t_a57af1d2052268 26
+test/artifact/suites/02-packages.venom.yml
+  s_fa6c74f9b793c5::t_bbab56f99287a0 20-23
+test/artifact/suites/03-image.venom.yml
+  s_fa6c74f9b793c5::t_dd110244085f67 26
+test/artifact/suites/05-systemd.venom.yml
+  s_fa6c74f9b793c5::t_21944899e6f1f6 23-24
+test/artifactsh/pins_test.go
+  s_fa6c74f9b793c5::t_2152758e362687 1-71
+test/integration/Containerfile.agent
+  s_fa6c74f9b793c5::t_29a770202fa7f3 4,7-11
+test/integration/Containerfile.openvoxdb
+  s_fa6c74f9b793c5::t_6e1db556bfde8c 4,7-11
+test/integration/Containerfile.server
+  s_fa6c74f9b793c5::t_f41c688d74b07e 10,13-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e60712cfdc2c4b4cfd19101e1d7ab8435be1c18c",
+  "prompts": {},
+  "sessions": {
+    "s_fa6c74f9b793c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "173baf36-cc7d-4953-9d0b-e0169d05a6e7",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
