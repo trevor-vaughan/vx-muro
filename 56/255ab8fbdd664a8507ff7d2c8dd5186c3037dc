@@ -1,0 +1,19 @@
+internal/wire/wire_test.go
+  s_fa6c74f9b793c5::t_3145cf52589267 297,299,301,305,307,309-327,331,333,335-338,417,419,421-424,474,483,485-503,516,518,520-526
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "56255ab8fbdd664a8507ff7d2c8dd5186c3037dc",
+  "prompts": {},
+  "sessions": {
+    "s_fa6c74f9b793c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "173baf36-cc7d-4953-9d0b-e0169d05a6e7",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
