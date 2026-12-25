@@ -1,0 +1,45 @@
+docs/maintainer/architecture.md
+  s_fa6c74f9b793c5::t_303433348d07cb 317-320,373-374,417-419,430-452,592-593,632-635,648-650,817,820,838,988-993
+docs/user/operations.md
+  s_fa6c74f9b793c5::t_5b4ed32bf9126f 87,155,988-996,1186-1187,1202-1203
+internal/collect/query.go
+  s_fa6c74f9b793c5::t_f190d6f9b19404 50-51,168-169,194-196,214-260
+internal/collect/query_test.go
+  s_fa6c74f9b793c5::t_3bc9548bf8ddc1 62-131
+internal/collect/staging.go
+  s_fa6c74f9b793c5::t_c433dd8b874ac0 16,32-33,39-50,93-95,103-114,120-127,160,202-206,210
+internal/collect/staging_test.go
+  s_fa6c74f9b793c5::t_fb62ade4ad602a 6,301-409
+internal/pdbapi/commands.go
+  s_fa6c74f9b793c5::t_232ad8b34aca8a 70-74,77-79
+internal/pdbapi/commands_test.go
+  s_fa6c74f9b793c5::t_f2e3cc839f41d5 50,54
+internal/pdbapi/errors.go
+  s_fa6c74f9b793c5::t_d47c8f82916425 20-21
+internal/pdbapi/pdbapi.go
+  s_fa6c74f9b793c5::t_8034dfb0e84297 3-7,34-36,38
+internal/pdbapi/queries.go
+  s_fa6c74f9b793c5::t_8e141509b40f72 48-58,148-150,154,280-284,306-308
+internal/pdbapi/queries_test.go
+  s_fa6c74f9b793c5::t_1a2df362e098fd 6,196-233,290-301,329-390
+internal/server/server.go
+  s_fa6c74f9b793c5::t_c30f386dea92a7 4,198,390-410,426-427
+internal/server/server_test.go
+  s_fa6c74f9b793c5::t_930077bc1de4b1 516-541
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6ae9ca49df5b6f80bf3b0b92cee306c5290eef9a",
+  "prompts": {},
+  "sessions": {
+    "s_fa6c74f9b793c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "173baf36-cc7d-4953-9d0b-e0169d05a6e7",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
