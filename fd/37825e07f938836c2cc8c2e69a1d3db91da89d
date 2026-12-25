@@ -1,0 +1,29 @@
+README.md
+  s_fa6c74f9b793c5::t_c6ec740cfa66d4 3,35-37
+charts/vx-muro/README.md
+  s_fa6c74f9b793c5::t_3739132696d265 10-11
+docs/api/openapi.yaml
+  s_fa6c74f9b793c5::t_3baa38c2ee54af 5
+docs/maintainer/performance.md
+  s_fa6c74f9b793c5::t_5d13e3fb5dfaf9 1259
+docs/user/configuration.md
+  s_fa6c74f9b793c5::t_7e39f955618cea 82-83
+docs/user/operations.md
+  s_fa6c74f9b793c5::t_c86044b20ea709 1070
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "fd37825e07f938836c2cc8c2e69a1d3db91da89d",
+  "prompts": {},
+  "sessions": {
+    "s_fa6c74f9b793c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "173baf36-cc7d-4953-9d0b-e0169d05a6e7",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
