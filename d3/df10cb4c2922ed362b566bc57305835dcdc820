@@ -1,0 +1,25 @@
+docs/user/operations.md
+  s_fa6c74f9b793c5::t_ec18acfe8aa23e 83,150
+internal/metrics/metrics.go
+  s_fa6c74f9b793c5::t_5de5b86d144442 11-12,35-36,128,269-272
+internal/metrics/metrics_test.go
+  s_fa6c74f9b793c5::t_6e0f4f0da4e3a2 12,40,67-76
+internal/tlsauth/tlsauth_test.go
+  s_fa6c74f9b793c5::t_cd76a21cd73a12 493,495
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d3df10cb4c2922ed362b566bc57305835dcdc820",
+  "prompts": {},
+  "sessions": {
+    "s_fa6c74f9b793c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "173baf36-cc7d-4953-9d0b-e0169d05a6e7",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
