@@ -1,0 +1,25 @@
+docs/maintainer/architecture.md
+  s_fa6c74f9b793c5::t_2497ae5e662aab 1042-1057,1093,1097
+test/guard/check.go
+  s_fa6c74f9b793c5::t_4af18e4180c756 216-218,221,223-225,703
+test/guard/check_test.go
+  s_fa6c74f9b793c5::t_9457a3acab5f57 599-618,625-652,1361-1384
+test/guard/shell.go
+  s_fa6c74f9b793c5::t_fb01a6fdd79052 29-30,32-38,44,57-61,79-93,114,129,132-148,150-152,163-166,188-192,210-211,217-223,225,231,233,243,245,248-255,263-268,270-274,282-283,296-298,309-310,322,348,355-362,385-388,390-394,426-427,429-443,445-446,448-452,455-459,461,464-490,493-495,515-516,522,864-865
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "62b6697282b77826f92ca4b8a332e58d9d966823",
+  "prompts": {},
+  "sessions": {
+    "s_fa6c74f9b793c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "173baf36-cc7d-4953-9d0b-e0169d05a6e7",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
