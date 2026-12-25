@@ -1,0 +1,21 @@
+.mega-linter.local.yml
+  s_fa6c74f9b793c5::t_b1f4a809f8e454 13
+.taskfiles/go.yml
+  s_fa6c74f9b793c5::t_8e3ffe23482c64 30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a5ead82cb0de2b3faff06eebd20acd372e91151c",
+  "prompts": {},
+  "sessions": {
+    "s_fa6c74f9b793c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "173baf36-cc7d-4953-9d0b-e0169d05a6e7",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
