@@ -1,0 +1,23 @@
+Taskfile.yml
+  s_fa6c74f9b793c5::t_b432fea6f6fadb 116-118,124,130
+cmd/vx-muro/main_test.go
+  s_fa6c74f9b793c5::t_e05ee2ad573d6c 17,26,349
+internal/tlsauth/tlsauth_test.go
+  s_fa6c74f9b793c5::t_4d4e14e4424ec9 17,31,57,112-114,493
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "bdfc71111f88d8fcf001deea22603cc07b2897df",
+  "prompts": {},
+  "sessions": {
+    "s_fa6c74f9b793c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "173baf36-cc7d-4953-9d0b-e0169d05a6e7",
+        "model": "unknown"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
