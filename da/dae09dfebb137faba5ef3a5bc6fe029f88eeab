@@ -1,0 +1,23 @@
+test/integration/parity/main.go
+  s_fa6c74f9b793c5::t_26ec8622feb011 44-46,91,95,97-111,445,460-464
+test/integration/parity/verdict/verdict.go
+  s_fa6c74f9b793c5::t_f0ac2f27652a40 18-19,37-40
+test/integration/parity/verdict/verdict_test.go
+  s_fa6c74f9b793c5::t_8ebb2a40226104 34-35,49-52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "dadae09dfebb137faba5ef3a5bc6fe029f88eeab",
+  "prompts": {},
+  "sessions": {
+    "s_fa6c74f9b793c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "173baf36-cc7d-4953-9d0b-e0169d05a6e7",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
