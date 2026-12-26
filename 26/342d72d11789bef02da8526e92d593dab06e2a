@@ -1,9 +1,13 @@
 internal/store/read.go
   s_0180893e55f814::t_7d8160d948998a 728
+  s_0180893e55f814::t_49e2930827113a 728
 internal/store/read_test.go
   s_0180893e55f814::t_f3815723ee7800 221-243
+  s_0180893e55f814::t_31eed638152485 221-243
 internal/store/store.go
   s_0180893e55f814::t_298a19748c859a 22-23,1186
+  s_0180893e55f814::t_1c03dc4aac813b 1186
+  s_0180893e55f814::t_6af76c592adf41 22-23
 ---
 {
   "schema_version": "authorship/3.0.0",
