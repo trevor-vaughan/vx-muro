@@ -1,0 +1,21 @@
+docs/maintainer/architecture.md
+  s_0180893e55f814::t_ebe6d38fe293a0 201
+internal/collect/index_test.go
+  s_0180893e55f814::t_96a73809ff7ab9 56
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6974d5ed320478781e1b8f2c296886e7db5a2d02",
+  "prompts": {},
+  "sessions": {
+    "s_0180893e55f814": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "cca702a6-b122-44b5-80bf-12d9b2b8434d",
+        "model": "unknown"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
