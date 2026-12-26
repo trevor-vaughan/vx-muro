@@ -1,0 +1,25 @@
+README.md
+  s_0180893e55f814::t_3f070238c7bd24 14-15,51,94,119,133-136,155
+docs/user/install.md
+  s_0180893e55f814::t_2803cb9a9758e6 72,80,435,607
+docs/user/operations.md
+  s_0180893e55f814::t_ff883d6776ccba 1032,1056,1097,1112,1176
+test/artifact/suites/lib/archive.yml
+  s_0180893e55f814::t_c6a9493a1d0f41 29-56
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "518fe90aa06283f06b4d4ea672354e4413b521a2",
+  "prompts": {},
+  "sessions": {
+    "s_0180893e55f814": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "cca702a6-b122-44b5-80bf-12d9b2b8434d",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
