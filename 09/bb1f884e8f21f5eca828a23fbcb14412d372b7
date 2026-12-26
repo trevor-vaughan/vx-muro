@@ -1,0 +1,343 @@
+.gitignore
+  s_fdb49590d0654e::t_c91d81a461dcb9 1-9
+.golangci.yml
+  s_fdb49590d0654e::t_a8df81306d895a 1-53
+.taskfiles/artifacts.yml
+  s_36a0cd79793bb5::t_1bbb2edfbe3d4f 1-43
+.taskfiles/chart.yml
+  s_36a0cd79793bb5::t_a1b2d468fb967c 1-51
+.taskfiles/deps.yml
+  s_36a0cd79793bb5::t_195adb483f0984 1-22
+.taskfiles/docs.yml
+  s_36a0cd79793bb5::t_413714b78d686c 1-18
+.taskfiles/go.yml
+  s_fa6c74f9b793c5::t_01ad67b012bcff 1-65
+.taskfiles/integration.yml
+  s_fa6c74f9b793c5::t_922325ed22cd0d 1-56
+.taskfiles/lint.yml
+  s_fa6c74f9b793c5::t_96293bcb48a955 1-42
+.taskfiles/perf.yml
+  s_fa6c74f9b793c5::t_7adce3e9a05c13 1-110
+.taskfiles/release.yml
+  s_fa6c74f9b793c5::t_791f80522560b7 1-64
+.taskfiles/tools.yml
+  s_fa6c74f9b793c5::t_a517f4941fa72f 1-86
+LICENSE
+  s_fa6c74f9b793c5::t_6b3dd622124424 1-203
+Taskfile.yml
+  s_fa6c74f9b793c5::t_7a292fb74f5057 1-250
+cmd/vx-muro/fips.go
+  s_36a0cd79793bb5::t_bf6ff207b0ab98 1-42
+cmd/vx-muro/fips140.go
+  s_36a0cd79793bb5::t_191507e97148db 1-6
+cmd/vx-muro/main.go
+  s_fa6c74f9b793c5::t_6930227c2c2511 1-266
+cmd/vx-muro/main_suite_test.go
+  s_36a0cd79793bb5::t_3891b902eba163 1-17
+cmd/vx-muro/main_test.go
+  s_fa6c74f9b793c5::t_2f13fac5cf46dd 1-494
+cmd/vx-muro/version.go
+  s_fa6c74f9b793c5::t_f15c4ae34492b1 1-81
+docs/api/openapi.yaml
+  s_fa6c74f9b793c5::t_0657743c88e936 1-600
+go.mod
+  s_36a0cd79793bb5::t_02527f70627285 1-49
+go.sum
+  s_fdb49590d0654e::t_8603c69db14def 1-170
+internal/collect/bench_test.go
+  s_fa6c74f9b793c5::t_8fe61946740f89 1-215
+internal/collect/chunks.go
+  s_fdb49590d0654e::t_be06542ae5f56a 1-132
+internal/collect/chunks_test.go
+  s_36a0cd79793bb5::t_dfd6686faa8165 1-188
+internal/collect/collect_suite_test.go
+  s_36a0cd79793bb5::t_279ab351138b82 1-17
+internal/collect/encode.go
+  s_36a0cd79793bb5::t_830f7e4463ca7d 1-50
+internal/collect/encode_test.go
+  s_fa6c74f9b793c5::t_b26c36a3ef3141 1-119
+internal/collect/index.go
+  s_fa6c74f9b793c5::t_ea29f8695e3af4 1-423
+internal/collect/index_test.go
+  s_fa6c74f9b793c5::t_1ffc42c18b6bf8 1-821
+internal/collect/query.go
+  s_fa6c74f9b793c5::t_376242c3753c6c 1-301
+internal/collect/query_test.go
+  s_fa6c74f9b793c5::t_472883f0e96070 1-242
+internal/collect/staging.go
+  s_fa6c74f9b793c5::t_ec6892edd9118a 1-232
+internal/collect/staging_test.go
+  s_fa6c74f9b793c5::t_4fb1121638d011 1-508
+internal/collect/tags.go
+  s_fdb49590d0654e::t_c02a9e71a0c9b4 1-120
+internal/collect/tags_test.go
+  s_fa6c74f9b793c5::t_2403cf8c88e322 1-565
+internal/config/config_suite_test.go
+  s_36a0cd79793bb5::t_f20c592d18fdc5 1-17
+internal/config/config_test.go
+  s_fa6c74f9b793c5::t_1b5e55ccb67d54 1-590
+internal/config/load.go
+  s_fa6c74f9b793c5::t_2ca13ece3fcd6e 1-236
+internal/config/puppet.go
+  s_36a0cd79793bb5::t_ac0ec4c06f8b5a 1-54
+internal/config/settings.go
+  s_fa6c74f9b793c5::t_dbb43eb62a98da 1-571
+internal/config/settings_test.go
+  s_fdb49590d0654e::t_0badde1fb056cc 1-170
+internal/graphapi/bench_test.go
+  s_fa6c74f9b793c5::t_d97919d35d3850 1-109
+internal/graphapi/crosshost_test.go
+  s_fa6c74f9b793c5::t_56c68ebc0da0fc 1-347
+internal/graphapi/graphapi.go
+  s_fa6c74f9b793c5::t_ae18723f25ff91 1-277
+internal/graphapi/graphapi_suite_test.go
+  s_36a0cd79793bb5::t_a683c727242a6d 1-17
+internal/graphapi/graphapi_test.go
+  s_fa6c74f9b793c5::t_fb4e93fafdc046 1-1185
+internal/graphapi/hosts.go
+  s_fa6c74f9b793c5::t_19c7ddf22dc58a 1-339
+internal/graphapi/metagraph.go
+  s_fa6c74f9b793c5::t_cad4e710a47e9e 1-444
+internal/graphapi/metagraph_test.go
+  s_fa6c74f9b793c5::t_3a1cb09158f6f4 1-361
+internal/graphapi/openapi_test.go
+  s_fa6c74f9b793c5::t_46db3915dd2c03 1-432
+internal/graphapi/resources.go
+  s_fa6c74f9b793c5::t_10101ce7c43d3f 1-325
+internal/httperr/httperr.go
+  s_36a0cd79793bb5::t_2f650d9c9d8251 1-18
+internal/httperr/httperr_suite_test.go
+  s_36a0cd79793bb5::t_94ff3637f1122f 1-17
+internal/httperr/httperr_test.go
+  s_fdb49590d0654e::t_45316d726c9d8a 1-19
+internal/metrics/metrics.go
+  s_fa6c74f9b793c5::t_25cab8a174887f 1-273
+internal/metrics/metrics_suite_test.go
+  s_36a0cd79793bb5::t_98c16acabd5737 1-17
+internal/metrics/metrics_test.go
+  s_fa6c74f9b793c5::t_1f1d9a4f878b6c 1-112
+internal/pdbapi/bench_test.go
+  s_fa6c74f9b793c5::t_cc1bdc45963958 1-167
+internal/pdbapi/commands.go
+  s_fa6c74f9b793c5::t_696be1e8bf407c 1-654
+internal/pdbapi/commands_test.go
+  s_fa6c74f9b793c5::t_3fd548f4be1fd3 1-724
+internal/pdbapi/errors.go
+  s_fa6c74f9b793c5::t_94e446da8d8a9e 1-33
+internal/pdbapi/memory.go
+  s_fa6c74f9b793c5::t_2d0ef04c1b1db3 1-350
+internal/pdbapi/memory_test.go
+  s_fa6c74f9b793c5::t_851eabf5f955ea 1-777
+internal/pdbapi/pdbapi.go
+  s_fa6c74f9b793c5::t_c40281353a19c7 1-123
+internal/pdbapi/pdbapi_suite_test.go
+  s_36a0cd79793bb5::t_6538e54d6ba53e 1-17
+internal/pdbapi/queries.go
+  s_fa6c74f9b793c5::t_44c14b2b39bd7a 1-433
+internal/pdbapi/queries_test.go
+  s_fa6c74f9b793c5::t_6298fbaf6c7397 1-848
+internal/pdbapi/queue.go
+  s_fa6c74f9b793c5::t_6d8d5b56136598 1-801
+internal/pdbapi/queue_test.go
+  s_fa6c74f9b793c5::t_c4c93dbdd2ee39 1-1467
+internal/preflight/preflight.go
+  s_fa6c74f9b793c5::t_a2ed60be12c048 1-144
+internal/preflight/preflight_suite_test.go
+  s_36a0cd79793bb5::t_fb694c3798dbb0 1-17
+internal/preflight/preflight_test.go
+  s_fdb49590d0654e::t_e46c2820581258 1-144
+internal/server/loadtrace.go
+  s_36a0cd79793bb5::t_926357d394aebc 1-186
+internal/server/loadtrace_test.go
+  s_fa6c74f9b793c5::t_871c9aa7c544b0 1-166
+internal/server/server.go
+  s_fa6c74f9b793c5::t_080e18eb3db48c 1-505
+internal/server/server_suite_test.go
+  s_36a0cd79793bb5::t_65574373564106 1-17
+internal/server/server_test.go
+  s_fa6c74f9b793c5::t_9a9b56483b1f9c 1-1039
+internal/setup/caurl.go
+  s_36a0cd79793bb5::t_a6d3805b009bac 1-36
+internal/setup/caurl_test.go
+  s_fa6c74f9b793c5::t_1d56983b03293c 1-49
+internal/setup/setup.go
+  s_fa6c74f9b793c5::t_a4811a3e53f4ff 1-601
+internal/setup/setup_suite_test.go
+  s_36a0cd79793bb5::t_a0acab6883588a 1-17
+internal/setup/setup_test.go
+  s_fa6c74f9b793c5::t_84112c58615adb 1-1086
+internal/store/batch_test.go
+  s_fa6c74f9b793c5::t_2abe9b88b602ad 1-1088
+internal/store/bench_test.go
+  s_fa6c74f9b793c5::t_c1e4d32b341eeb 1-355
+internal/store/catalog.go
+  s_fa6c74f9b793c5::t_88ad9263261ce4 1-832
+internal/store/catalog_test.go
+  s_fa6c74f9b793c5::t_b9435a5e06ced0 1-533
+internal/store/collections.go
+  s_fa6c74f9b793c5::t_7e0bb40bab5213 1-184
+internal/store/collections_test.go
+  s_fa6c74f9b793c5::t_7a2deb7eadedd0 1-162
+internal/store/crosshost_test.go
+  s_fa6c74f9b793c5::t_b4660c551c1ab6 1-541
+internal/store/driver_mattn.go
+  s_fa6c74f9b793c5::t_dfc6e32eec38af 1-32
+internal/store/driver_modernc.go
+  s_fa6c74f9b793c5::t_ba97a64b253485 1-37
+internal/store/driver_ncruces.go
+  s_fa6c74f9b793c5::t_30fbd236598fcc 1-35
+internal/store/early_bodies_test.go
+  s_fa6c74f9b793c5::t_e6a78830e5c7cb 1-272
+internal/store/facts.go
+  s_fa6c74f9b793c5::t_087e48dfdd7394 1-286
+internal/store/facts_lookup_test.go
+  s_fa6c74f9b793c5::t_6a1c1b0f1fc84c 1-341
+internal/store/facts_test.go
+  s_fa6c74f9b793c5::t_a9383083821b76 1-402
+internal/store/holders.go
+  s_fa6c74f9b793c5::t_2d1f19f1a82a2b 1-368
+internal/store/holders_store_test.go
+  s_fa6c74f9b793c5::t_45cf3b392387e0 1-540
+internal/store/holders_test.go
+  s_fa6c74f9b793c5::t_c959d352d5dd16 1-599
+internal/store/known.go
+  s_36a0cd79793bb5::t_3f7d83e9e8a947 1-98
+internal/store/known_test.go
+  s_fa6c74f9b793c5::t_1ff1671d3dacf7 1-96
+internal/store/lifecycle.go
+  s_fa6c74f9b793c5::t_aef2c61402d581 1-541
+internal/store/lifecycle_test.go
+  s_fa6c74f9b793c5::t_7bbf5eb0678b37 1-751
+internal/store/lock.go
+  s_fa6c74f9b793c5::t_9d9c641a093c4b 1-47
+internal/store/lock_test.go
+  s_36a0cd79793bb5::t_2aa2bc870fee63 1-181
+internal/store/metagraph.go
+  s_36a0cd79793bb5::t_8a27f18def863f 1-256
+internal/store/metagraph_test.go
+  s_fa6c74f9b793c5::t_8e6c442a559780 1-258
+internal/store/prepare_test.go
+  s_fa6c74f9b793c5::t_0675b4fd28d401 1-227
+internal/store/read.go
+  s_fa6c74f9b793c5::t_8a799a3a30aa71 1-886
+internal/store/read_test.go
+  s_fa6c74f9b793c5::t_2874cc84464576 1-694
+internal/store/schema.sql
+  s_fa6c74f9b793c5::t_804d01869c9e09 1-145
+internal/store/spool.go
+  s_fa6c74f9b793c5::t_602b2140ff8bad 1-316
+internal/store/spool_test.go
+  s_fa6c74f9b793c5::t_43d9adec22875a 1-312
+internal/store/store.go
+  s_fa6c74f9b793c5::t_fb8cac2f100ed3 1-1187
+internal/store/store_suite_test.go
+  s_36a0cd79793bb5::t_aaccbf20e4957c 1-17
+internal/store/store_test.go
+  s_fa6c74f9b793c5::t_7ce9e89aaca214 1-492
+internal/store/wal_test.go
+  s_fa6c74f9b793c5::t_ecd01206fa5a08 1-160
+internal/testenv/testenv.go
+  s_fa6c74f9b793c5::t_5bbea51c8eca35 1-154
+internal/testenv/testenv_suite_test.go
+  s_fdb49590d0654e::t_ad76827fbbe617 1-15
+internal/testenv/testenv_test.go
+  s_fa6c74f9b793c5::t_754a5ea4da77f3 1-126
+internal/testpki/testpki.go
+  s_fa6c74f9b793c5::t_fd32c8fefa22b2 1-194
+internal/tlsauth/crl.go
+  s_fa6c74f9b793c5::t_78486d55027e58 1-453
+internal/tlsauth/crl_test.go
+  s_fa6c74f9b793c5::t_d1b192cc1eb6b6 1-866
+internal/tlsauth/identity.go
+  s_fa6c74f9b793c5::t_aab672bdc8718b 1-51
+internal/tlsauth/testdata/mldsa-ca.pem
+  s_36a0cd79793bb5::t_69db320a317f94 1-117
+internal/tlsauth/tls.go
+  s_fa6c74f9b793c5::t_74ea90d5c10a29 1-277
+internal/tlsauth/tlsauth_suite_test.go
+  s_36a0cd79793bb5::t_e54f1e4c72125f 1-17
+internal/tlsauth/tlsauth_test.go
+  s_fa6c74f9b793c5::t_bedcc2dac7ede9 1-928
+internal/wire/bench_test.go
+  s_fdb49590d0654e::t_2f3afcdaac0519 1-26
+internal/wire/canon.go
+  s_fa6c74f9b793c5::t_f915652a17bdf2 1-246
+internal/wire/catalog_bench_test.go
+  s_fdb49590d0654e::t_6149eb49549286 1-99
+internal/wire/catalog_decode.go
+  s_fa6c74f9b793c5::t_4fdfd4eff9a318 1-874
+internal/wire/catalog_decode_reuse_test.go
+  s_fa6c74f9b793c5::t_3af05b3fe0bc80 1-158
+internal/wire/catalog_decode_test.go
+  s_fa6c74f9b793c5::t_2443fbcccaec04 1-354
+internal/wire/catalog_fuzz_test.go
+  s_fa6c74f9b793c5::t_a2655a3dd74fb3 1-107
+internal/wire/clip.go
+  s_fa6c74f9b793c5::t_8a30880826910e 1-35
+internal/wire/clip_test.go
+  s_fa6c74f9b793c5::t_8d7d98922cfdeb 1-77
+internal/wire/commands.go
+  s_fa6c74f9b793c5::t_d743d08a882233 1-296
+internal/wire/facts_decode.go
+  s_fa6c74f9b793c5::t_cb14e434d1863e 1-231
+internal/wire/facts_decode_test.go
+  s_fa6c74f9b793c5::t_438702589ee422 1-269
+internal/wire/params.go
+  s_fdb49590d0654e::t_55b6fe10b18006 1-226
+internal/wire/params_test.go
+  s_fa6c74f9b793c5::t_b09dea6760f63f 1-300
+internal/wire/size.go
+  s_fa6c74f9b793c5::t_3f1efd727c57e5 1-147
+internal/wire/size_test.go
+  s_fa6c74f9b793c5::t_b6432f696c71b8 1-280
+internal/wire/testdata/catalog_decode_golden.json
+  s_36a0cd79793bb5::t_ae70d8cebe9832 1-20058
+internal/wire/testdata/catalog_v9.json
+  s_fdb49590d0654e::t_de31309514c294 1-23
+internal/wire/testdata/catalog_v9_openvox8_web1.json
+  s_36a0cd79793bb5::t_db724c42af80e4 1-401
+internal/wire/testdata/deactivate_v3.json
+  s_fdb49590d0654e::t_7db1fc5572e02c 1
+internal/wire/testdata/facts_v5.json
+  s_fdb49590d0654e::t_2a990e310b5585 1-14
+internal/wire/testdata/fuzz/FuzzDecodeCatalog/9ab44052789132da
+  s_fdb49590d0654e::t_853e7cb9a9f160 1-2
+internal/wire/wire_suite_test.go
+  s_36a0cd79793bb5::t_6d68179b678aa5 1-17
+internal/wire/wire_test.go
+  s_fa6c74f9b793c5::t_899b338eace869 1-574
+packaging/vx-muro.yaml.example
+  s_36a0cd79793bb5::t_2fae39452f40ad 1-14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "09bb1f884e8f21f5eca828a23fbcb14412d372b7",
+  "prompts": {},
+  "sessions": {
+    "s_36a0cd79793bb5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c5d1f81d-4847-42cb-a295-4756a215e94d",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    },
+    "s_fa6c74f9b793c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "173baf36-cc7d-4953-9d0b-e0169d05a6e7",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    },
+    "s_fdb49590d0654e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3eb498b8-d4ef-48d3-a19a-8af71b60100a",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
