@@ -1,0 +1,21 @@
+docs/maintainer/release.md
+  s_0180893e55f814::t_54590efbf6038f 203-212
+test/artifactsh/pins_test.go
+  s_0180893e55f814::t_42763dd78d1e33 9,76-117
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "69c88d4e348213c29a515fe6468c511f5f8ca2e6",
+  "prompts": {},
+  "sessions": {
+    "s_0180893e55f814": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "cca702a6-b122-44b5-80bf-12d9b2b8434d",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
