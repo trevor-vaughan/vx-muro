@@ -1,0 +1,45 @@
+docs/user/operations.md
+  s_0180893e55f814::t_7054a1b0e872fe 8-9
+test/artifact/suites/03-image.venom.yml
+  s_0180893e55f814::t_7054a1b0e872fe 125-138,140-141,143
+  s_0180893e55f814::t_d655251a3555b9 139,142
+scripts/third-party-licenses.sh
+  s_0180893e55f814::t_d695f1ec779228 2-64
+  s_0180893e55f814::t_8553d3603bdcf8 1
+docs/user/install.md
+  s_0180893e55f814::t_7054a1b0e872fe 8-9,115
+docs/maintainer/release.md
+  s_0180893e55f814::t_7054a1b0e872fe 102-116
+packaging/container/Containerfile
+  s_0180893e55f814::t_d695f1ec779228 9
+README.md
+  s_0180893e55f814::t_7054a1b0e872fe 12-14
+  s_0180893e55f814::t_6c18a12165e81e 15
+.goreleaser.yaml
+  s_0180893e55f814::t_d695f1ec779228 13-14,70-72,151-153,198,214
+test/artifact/suites/lib/package-lifecycle.yml
+  s_0180893e55f814::t_7054a1b0e872fe 106
+test/artifact/suites/lib/archive.yml
+  s_0180893e55f814::t_7054a1b0e872fe 13,21,77-92
+  s_0180893e55f814::t_7d8745be904984 93
+test/artifactsh/repo_test.go
+  s_0180893e55f814::t_8553d3603bdcf8 529-536,538,541,543-544,546-558,561-580,582-606
+  s_0180893e55f814::t_d695f1ec779228 15,537,539-540,542,545,559-560,581
+  s_0180893e55f814::t_4faa1894a85ee5 607-608
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4f7755dfabc6e6f12db17bd95611cd47fa7aeea1",
+  "prompts": {},
+  "sessions": {
+    "s_0180893e55f814": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "cca702a6-b122-44b5-80bf-12d9b2b8434d",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
