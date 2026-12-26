@@ -1,0 +1,21 @@
+test/load/ceiling.go
+  s_0180893e55f814::t_ff92b6d77cd77e 351-354,364-366,516,600,613,708,769,1003
+test/load/ceilingrun_test.go
+  s_0180893e55f814::t_fb2dd03a31f312 68,71-72,161-176,367,444-509
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2022f405f6c60ef93f20b9b7f9656da76321458c",
+  "prompts": {},
+  "sessions": {
+    "s_0180893e55f814": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "cca702a6-b122-44b5-80bf-12d9b2b8434d",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
