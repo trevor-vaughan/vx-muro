@@ -1,0 +1,23 @@
+internal/store/read.go
+  s_0180893e55f814::t_7d8160d948998a 728
+internal/store/read_test.go
+  s_0180893e55f814::t_f3815723ee7800 221-243
+internal/store/store.go
+  s_0180893e55f814::t_298a19748c859a 22-23,1186
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "26342d72d11789bef02da8526e92d593dab06e2a",
+  "prompts": {},
+  "sessions": {
+    "s_0180893e55f814": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "cca702a6-b122-44b5-80bf-12d9b2b8434d",
+        "model": "unknown"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
