@@ -1,0 +1,321 @@
+charts/vx-muro/values.yaml
+  s_0180893e55f814::t_9c8664297824a4 42-44
+charts/vx-muro/templates/NOTES.txt
+  s_0180893e55f814::t_9c8664297824a4 46-51
+docs/user/operations.md
+  s_0180893e55f814::t_9c8664297824a4 83,111,166,572-576,671
+  s_0180893e55f814::t_7054a1b0e872fe 8-9,741-742
+  s_0180893e55f814::t_b501ec27060db3 743
+  s_0180893e55f814::t_3dcd12d2e449b3 578-581
+  s_0180893e55f814::t_e76b2c6875858c 577
+  s_0180893e55f814::t_ff883d6776ccba 1034,1058,1099,1113,1177
+  s_0180893e55f814::t_e877c1930eff52 286-290,1257-1258
+  s_0180893e55f814::t_9e8cc2782a3d8b 1105-1107
+test/chart/chart_test.go
+  s_0180893e55f814::t_78a83a906ea643 437-445
+  s_0180893e55f814::t_d7b6a9f7816e2c 221
+charts/vx-muro/README.md
+  s_0180893e55f814::t_7641a8fd894a4a 83
+charts/vx-muro/templates/pvc.yaml
+  s_0180893e55f814::t_9c8664297824a4 8-10
+internal/pdbapi/pdbapi.go
+  s_0180893e55f814::t_9c8664297824a4 65-71,123,125-127,129
+internal/pdbapi/commands.go
+  s_0180893e55f814::t_9c8664297824a4 11,94-96,98-104,113,116,124,128,133,137,161,166,293
+  s_0180893e55f814::t_2130ff959179af 334-339,397
+internal/pdbapi/commands_test.go
+  s_0180893e55f814::t_78a83a906ea643 713-768,770-771
+  s_0180893e55f814::t_9c8664297824a4 769
+  s_0180893e55f814::t_c7e2e91150b301 645-656
+  s_0180893e55f814::t_88f4ece4743abb 663,689
+test/artifact/suites/lib/systemd-runtime.yml
+  s_0180893e55f814::t_9c8664297824a4 45
+test/artifact/suites/lib/image-config.yml
+  s_0180893e55f814::t_9c8664297824a4 21
+test/artifactsh/artifacts_test.go
+  s_0180893e55f814::t_78a83a906ea643 184-208
+test/artifact/suites/03-image.venom.yml
+  s_0180893e55f814::t_9c8664297824a4 392
+  s_0180893e55f814::t_7054a1b0e872fe 125-138,140-141,143
+  s_0180893e55f814::t_d655251a3555b9 139,142
+scripts/artifacts.sh
+  s_0180893e55f814::t_9c8664297824a4 32-40
+test/artifact/suites/06-fips.venom.yml
+  s_0180893e55f814::t_9c8664297824a4 142
+test/artifactsh/repo_test.go
+  s_0180893e55f814::t_7641a8fd894a4a 634,756-896,898,901-902,904-907,909-952,970-988
+  s_0180893e55f814::t_8553d3603bdcf8 665-667,670-673,675,679,681-682,684-686,688-696,699-707,709-718,720-724,733-735,738-741,745-753
+  s_0180893e55f814::t_d695f1ec779228 15,674,677-678,680,683,697-698,719
+  s_0180893e55f814::t_4faa1894a85ee5 754-755
+  s_0180893e55f814::t_e76b2c6875858c 668-669,676,687,708,725-732,736-737,742-744
+  s_0180893e55f814::t_376eac8ef71658 429-471
+  s_0180893e55f814::t_4f406451936289 429-471
+  s_0180893e55f814::t_f80c87d805d6b5 366-428,635-664,897,899-900,903,908,953-969
+docs/maintainer/release.md
+  s_0180893e55f814::t_bc0ad01ca1a383 332
+  s_0180893e55f814::t_7054a1b0e872fe 102-113,118
+  s_0180893e55f814::t_3dcd12d2e449b3 116-117
+  s_0180893e55f814::t_e76b2c6875858c 114-115,329-331
+  s_0180893e55f814::t_c8858964734f43 463
+  s_0180893e55f814::t_4b03dd3c9e9b6f 480-482
+  s_0180893e55f814::t_0023c1b2985eb8 607-608
+  s_0180893e55f814::t_872694c11f9a74 508
+  s_0180893e55f814::t_450a8339176350 134-147,321-323,653-654
+  s_0180893e55f814::t_840cf89b253953 134-147,321-323,653-654
+  s_0180893e55f814::t_54590efbf6038f 203-212
+test/integration/suites/03-negative.venom.yml
+  s_0180893e55f814::t_9c8664297824a4 196,198-203
+internal/testenv/testenv.go
+  s_0180893e55f814::t_d695f1ec779228 71-80,82,131-135
+  s_0180893e55f814::t_624ef436acae1c 136
+internal/testenv/testenv_test.go
+  s_0180893e55f814::t_8553d3603bdcf8 7,100-114
+  s_0180893e55f814::t_082c3e7ba9b755 115-116
+test/guard/shell.go
+  s_0180893e55f814::t_d695f1ec779228 769-778,783-784,1012-1013
+docs/maintainer/architecture.md
+  s_0180893e55f814::t_7054a1b0e872fe 1228-1230,1325,1335
+  s_0180893e55f814::t_ebe6d38fe293a0 201
+  s_0180893e55f814::t_739de7d9ff05b4 1186
+  s_0180893e55f814::t_eb8a0b1ae51008 1186
+  s_0180893e55f814::t_f978bd0095ff46 1187-1188
+test/guard/check_test.go
+  s_0180893e55f814::t_8553d3603bdcf8 369-373,535-536
+  s_0180893e55f814::t_908a495edaddbb 204-206,208,215-220
+  s_0180893e55f814::t_4b5a6cc3487f82 199-201,1422-1424,1448-1449
+  s_0180893e55f814::t_3f420f6b8051b2 199-201,1422-1424,1448-1449
+  s_0180893e55f814::t_d0fe6b92674113 1184,1192-1194,1219,1229,1250-1262
+  s_0180893e55f814::t_821d2000eab2c5 16-17,770-772,915,1061-1063,1543-1562
+test/load/ceiling_test.go
+  s_0180893e55f814::t_8553d3603bdcf8 135-137
+  s_0180893e55f814::t_e76b2c6875858c 133-134
+test/load/ceiling.go
+  s_0180893e55f814::t_d695f1ec779228 195-205,225-226,233-238,255-257,330,542,607
+  s_0180893e55f814::t_e76b2c6875858c 37-38
+  s_0180893e55f814::t_3dcd12d2e449b3 39-42
+  s_0180893e55f814::t_5fe2e7daffbe4b 272,396-410,764-766,791,794
+  s_0180893e55f814::t_ff92b6d77cd77e 351-354,364-366,516,600,613,708,769,1003
+test/load/ceilingrun_test.go
+  s_0180893e55f814::t_8553d3603bdcf8 359-362,365-366,368-371,373
+  s_0180893e55f814::t_e76b2c6875858c 363-364,372
+  s_0180893e55f814::t_b50c44951cd71f 6,180-215
+  s_0180893e55f814::t_fb2dd03a31f312 68,71-72,161-176,367,444-509
+docs/maintainer/performance.md
+  s_0180893e55f814::t_7054a1b0e872fe 1343-1345,1349-1350
+  s_0180893e55f814::t_fced78a876fa82 1365-1366
+  s_0180893e55f814::t_1f5ced6957f290 681-684
+  s_0180893e55f814::t_ecff8d7c8012ee 699-701
+  s_0180893e55f814::t_f5f5f969e75143 720-722
+  s_0180893e55f814::t_b61978d0ccd1d0 685-686,1228-1230
+scripts/third-party-licenses.sh
+  s_0180893e55f814::t_d695f1ec779228 2-7,11-41,43-49,51-52,63-65,67-74
+  s_0180893e55f814::t_8553d3603bdcf8 1
+  s_0180893e55f814::t_e76b2c6875858c 53-62,66
+  s_0180893e55f814::t_3dcd12d2e449b3 8-10,42,50
+docs/user/install.md
+  s_0180893e55f814::t_7054a1b0e872fe 8-9,115
+  s_0180893e55f814::t_2803cb9a9758e6 72,80,435,607
+packaging/container/Containerfile
+  s_0180893e55f814::t_d695f1ec779228 9
+README.md
+  s_0180893e55f814::t_7054a1b0e872fe 12-13
+  s_0180893e55f814::t_3f070238c7bd24 14-15,51,94,119,133-136,155
+.goreleaser.yaml
+  s_0180893e55f814::t_d695f1ec779228 13-14,70-72,151-153,198,214
+test/artifact/suites/lib/package-lifecycle.yml
+  s_0180893e55f814::t_7054a1b0e872fe 106
+test/artifact/suites/lib/archive.yml
+  s_0180893e55f814::t_7054a1b0e872fe 13,21,105-120
+  s_0180893e55f814::t_7d8745be904984 121
+  s_0180893e55f814::t_c6a9493a1d0f41 29-56
+test/artifact/suites/02-packages.venom.yml
+  s_0180893e55f814::t_edb724bd699d5e 88,92-95,124,128-131,166,170-173,208,212-215
+test/artifact/suites/lib/package-switch-deb.yml
+  s_0180893e55f814::t_4feb24c8341323 1-61
+test/artifact/suites/lib/package-switch-rpm.yml
+  s_0180893e55f814::t_f956391ac6ba2a 1-38
+test/chart/testdata/bad-write-timeout-zero.yaml
+  s_0180893e55f814::t_1f3f9ac8d417c6 1-9
+test/integration/parity/verdict/normalise.go
+  s_0180893e55f814::t_bfc135ae0d6c88 6,8,14-15,20-26
+test/integration/parity/verdict/normalise_test.go
+  s_0180893e55f814::t_36852c0b659cf2 150-151
+test/integration/parity/verdict/verdict_test.go
+  s_0180893e55f814::t_59fc88687e97ff 97-99
+test/integration/images/server/vxm-ctl
+  s_0180893e55f814::t_82e43add58ea97 18-23,26,42-45
+  s_0180893e55f814::t_9cbde525fe2b16 25,41
+docs/maintainer/cluster-test.md
+  s_0180893e55f814::t_eb2963e101f6cb 14-16,57-60
+k8s/minikube-deploy.sh
+  s_0180893e55f814::t_8e2826452a8ffd 35-36,133-134
+docs/user/configuration.md
+  s_0180893e55f814::t_3f920937222299 15-22
+internal/config/config_test.go
+  s_0180893e55f814::t_6997caf0659e30 194-225
+internal/config/load.go
+  s_0180893e55f814::t_8ae2acf6036b26 11,156-161,164-166,215-218
+  s_0180893e55f814::t_ec45d4c25692de 116-117
+internal/tlsauth/crl.go
+  s_0180893e55f814::t_12ca907ea990d2 299,309,336-341
+internal/tlsauth/crl_test.go
+  s_0180893e55f814::t_fc58b123baa694 406-469
+  s_0180893e55f814::t_0c790aa62d74bc 17,715-738
+internal/config/puppet.go
+  s_0180893e55f814::t_dc9bd36c8d2db6 18-28,31,34,38,40
+internal/setup/caurl.go
+  s_0180893e55f814::t_584436701b850c 10,12,14
+cmd/vx-muro/main_test.go
+  h_df0b3bca5e796d 42-47,266-271
+internal/graphapi/graphapi_test.go
+  s_0180893e55f814::t_a466b72e1e8b1a 636-637,967-969,1044-1055
+internal/graphapi/metagraph_test.go
+  s_0180893e55f814::t_c7c69d5a12897e 192-197
+internal/setup/setup_test.go
+  s_0180893e55f814::t_68746bc5cd3157 554-567,570-571,578-579,590-595,598-605,980,982-983
+internal/preflight/preflight_test.go
+  s_0180893e55f814::t_b31d880bb66060 124-143
+internal/pdbapi/memory_test.go
+  s_0180893e55f814::t_a0c3c998d65b8a 81-83,89-91,190
+internal/pdbapi/queue_test.go
+  s_0180893e55f814::t_c846794e1d9ded 1414-1428
+internal/store/store_test.go
+  s_0180893e55f814::t_7b9e031eb68ddf 7,176
+internal/store/metagraph_test.go
+  s_0180893e55f814::t_f5176e5a39dd05 212-249
+internal/metrics/metrics_test.go
+  s_0180893e55f814::t_7b7929d818b59f 59
+internal/server/server_test.go
+  s_0180893e55f814::t_f54ff3e6f6575f 509-512,517-518
+  s_0180893e55f814::t_5919ed5faa91e6 503
+internal/store/spool.go
+  s_0180893e55f814::t_e8e08c03c3237f 27
+internal/store/read.go
+  s_0180893e55f814::t_7d8160d948998a 728
+  s_0180893e55f814::t_49e2930827113a 728
+internal/store/read_test.go
+  s_0180893e55f814::t_f3815723ee7800 221-243
+  s_0180893e55f814::t_31eed638152485 221-243
+internal/store/store.go
+  s_0180893e55f814::t_298a19748c859a 22-23,1186
+  s_0180893e55f814::t_1c03dc4aac813b 1186
+  s_0180893e55f814::t_6af76c592adf41 22-23
+internal/collect/bench_test.go
+  s_0180893e55f814::t_bf0752478279d9 36,41,97,102
+internal/collect/index_test.go
+  s_0180893e55f814::t_d2ddcbfeef561f 59,616
+  s_0180893e55f814::t_96a73809ff7ab9 56
+internal/graphapi/crosshost_test.go
+  s_0180893e55f814::t_c403394a4298d0 42
+internal/pdbapi/queries_test.go
+  s_0180893e55f814::t_e1c7663754d935 698
+internal/store/collections_test.go
+  s_0180893e55f814::t_99582106dce245 22
+.github/workflows/snapshot.yml
+  s_0180893e55f814::t_04916a4fee964f 43
+  s_0180893e55f814::t_fd51bd1196d293 31
+  s_0180893e55f814::t_2958c1524acbb9 31
+.taskfiles/artifacts.yml
+  s_0180893e55f814::t_2679419158e4ba 27,36
+test/guard/check.go
+  s_0180893e55f814::t_b760688268f084 669
+  s_0180893e55f814::t_8d54ca66630156 62-63,690-693,768
+  s_0180893e55f814::t_ea2c69a4845367 62-63,690-693,768
+  s_0180893e55f814::t_387ac10db835cc 64
+  s_0180893e55f814::t_006c2e1ebb3112 7,371,390
+.github/workflows/integration.yml
+  s_0180893e55f814::t_5d09bcb0516052 34
+  s_0180893e55f814::t_dc4c8122339712 34
+.taskfiles/podman-compose-requirements.txt
+  s_0180893e55f814::t_a48255744242fd 1-84
+  s_0180893e55f814::t_ada3e5aee953b5 1-84
+.taskfiles/tools.yml
+  s_0180893e55f814::t_fcaeee6b294edb 51-67
+  s_0180893e55f814::t_6d2ace179607fa 51-67
+Taskfile.yml
+  s_0180893e55f814::t_1096839e875928 38
+  s_0180893e55f814::t_30bca38f8dd486 38
+test/guard/fixtures/ok.yml
+  s_0180893e55f814::t_41400ed1181619 35
+test/integrationlock/lock_test.go
+  s_0180893e55f814::t_4cb84abb6c0807 5-7,411-430
+test/release/lib/release-test-helpers.sh
+  s_0180893e55f814::t_28513fa974dc18 17-18
+test/release/release-bump.venom.yml
+  s_0180893e55f814::t_e811b207026950 382-422
+test/artifactsh/pins_test.go
+  s_0180893e55f814::t_42763dd78d1e33 9,76-117
+test/load/client.go
+  s_0180893e55f814::t_05c61c5d35cbdc 188,203
+test/load/client_test.go
+  s_0180893e55f814::t_66769c4fccdf14 4,11,78-89
+test/load/summarize.go
+  s_0180893e55f814::t_4b5694c1441d2b 520-522
+  s_0180893e55f814::t_2133eb8220d39d 394-397
+test/load/summarize_test.go
+  s_0180893e55f814::t_ad5b7ff33e7671 307-315
+  s_0180893e55f814::t_93e9223fa4c160 8,483,497-506,518
+  s_0180893e55f814::t_d72171697857a2 507-517
+  s_0180893e55f814::t_2b5c7c7947ff39 483-495
+test/load/compare.go
+  s_0180893e55f814::t_d7a109b10f8a44 446,449
+test/load/orchestration_test.go
+  s_0180893e55f814::t_f36a43af3f7894 181-186
+  s_0180893e55f814::t_3923c9cfc4b535 5,85-92,264-309
+test/load/report.go
+  s_0180893e55f814::t_eb27841b3455df 66-67,70-71,76-84
+test/load/provenance.go
+  s_0180893e55f814::t_d41667de35ca1e 14,39
+test/load/runner.go
+  s_0180893e55f814::t_bbaed1d1df3124 758
+test/load/wire_test.go
+  s_0180893e55f814::t_396885e3ec61f1 7,10,20,130-208
+test/load/commandline_test.go
+  s_0180893e55f814::t_ec2596fab21759 1-54
+test/load/flags_test.go
+  s_0180893e55f814::t_7d4991cd9009a5 4-5,85-86,136-161
+test/compareeta/main.go
+  s_0180893e55f814::t_11128d89f38610 164-179,181-184
+test/compareeta/main_test.go
+  s_0180893e55f814::t_9cf8a6feffb060 320-338
+  s_0180893e55f814::t_46786aecf73d10 107-108,113-117
+  s_0180893e55f814::t_baa9a726697717 4,40-49
+test/comparectl/ctl_test.go
+  s_0180893e55f814::t_4849641006f035 1050-1066
+test/comparectl/settings_test.go
+  s_0180893e55f814::t_d9e1f76070fbbc 516-528
+test/comparectl/unit_test.go
+  s_0180893e55f814::t_fc74cdb7952e50 38-48,58-64,106-108,118-122,127-129,595-678
+  s_0180893e55f814::t_56041b318f5714 266-278,348,473,494
+  s_0180893e55f814::t_a3f4afdfb3d1a1 123-126,942-952
+  s_0180893e55f814::t_ed1bd2e6bd6a78 953-978
+  s_0180893e55f814::t_afcb1de6f7db4d 50-54,100,979-1007
+scripts/compare.sh
+  s_0180893e55f814::t_88fda35a8070b0 142,151-157
+  s_0180893e55f814::t_32a8976a832bc0 279-280,282,289-299,448,468,485,510,565,579
+test/compareeta/testdata/compare.json
+  s_0180893e55f814::t_8ffd67c50106f3 1-5
+test/integration/suites/06-second-instance.venom.yml
+  h_df0b3bca5e796d 24-29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2e6271cb23a0f9e36b15664bc6b06a71e08fda1e",
+  "prompts": {},
+  "humans": {
+    "h_df0b3bca5e796d": {
+      "author": "LLM (riotbox) <llm@riotbox>"
+    }
+  },
+  "sessions": {
+    "s_0180893e55f814": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "cca702a6-b122-44b5-80bf-12d9b2b8434d",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
