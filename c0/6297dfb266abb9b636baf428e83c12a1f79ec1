@@ -1,0 +1,23 @@
+test/load/commandline_test.go
+  s_0180893e55f814::t_ec2596fab21759 1-54
+test/load/flags_test.go
+  s_0180893e55f814::t_7d4991cd9009a5 4-5,85-86,136-161
+test/load/summarize_test.go
+  s_0180893e55f814::t_d72171697857a2 494-504
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c06297dfb266abb9b636baf428e83c12a1f79ec1",
+  "prompts": {},
+  "sessions": {
+    "s_0180893e55f814": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "cca702a6-b122-44b5-80bf-12d9b2b8434d",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
