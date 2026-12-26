@@ -1,0 +1,37 @@
+.github/workflows/integration.yml
+  s_0180893e55f814::t_5d09bcb0516052 34
+.github/workflows/snapshot.yml
+  s_0180893e55f814::t_fd51bd1196d293 31
+.taskfiles/podman-compose-requirements.txt
+  s_0180893e55f814::t_a48255744242fd 1-84
+.taskfiles/tools.yml
+  s_0180893e55f814::t_fcaeee6b294edb 51-67
+Taskfile.yml
+  s_0180893e55f814::t_1096839e875928 38
+docs/maintainer/architecture.md
+  s_0180893e55f814::t_739de7d9ff05b4 1186
+docs/maintainer/release.md
+  s_0180893e55f814::t_450a8339176350 134-147,311-313,643-644
+test/artifactsh/repo_test.go
+  s_0180893e55f814::t_376eac8ef71658 366-408
+test/guard/check.go
+  s_0180893e55f814::t_8d54ca66630156 61-62,691-694,769
+test/guard/check_test.go
+  s_0180893e55f814::t_4b5a6cc3487f82 204-206,1406-1408,1432-1433
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c8b6202890c1b98f67d50c49ee421e9b6446b24c",
+  "prompts": {},
+  "sessions": {
+    "s_0180893e55f814": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "cca702a6-b122-44b5-80bf-12d9b2b8434d",
+        "model": "unknown"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
