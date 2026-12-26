@@ -1,0 +1,26 @@
+internal/pdbapi/pdbapi.go
+  s_0180893e55f814::t_9c8664297824a4 65-71,123,125-127,129
+internal/pdbapi/commands.go
+  s_0180893e55f814::t_9c8664297824a4 11,94-96,98-104,113,116,124,128,133,137,161,166,293
+docs/user/operations.md
+  s_0180893e55f814::t_9c8664297824a4 82,110,165,667
+internal/pdbapi/commands_test.go
+  s_0180893e55f814::t_78a83a906ea643 701-756,758-759
+  s_0180893e55f814::t_9c8664297824a4 757
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "dfd44999fe5608b185dbe7e9c0f7d4a70dc4d416",
+  "prompts": {},
+  "sessions": {
+    "s_0180893e55f814": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "cca702a6-b122-44b5-80bf-12d9b2b8434d",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
