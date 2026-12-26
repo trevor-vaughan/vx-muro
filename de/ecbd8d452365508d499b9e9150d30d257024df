@@ -1,0 +1,23 @@
+docs/maintainer/performance.md
+  s_0180893e55f814::t_f5f5f969e75143 720-722
+scripts/compare.sh
+  s_0180893e55f814::t_32a8976a832bc0 279-280,282,289-299,448,468,485,510,565,579
+test/comparectl/unit_test.go
+  s_0180893e55f814::t_afcb1de6f7db4d 50-54,100,979-1007
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "deecbd8d452365508d499b9e9150d30d257024df",
+  "prompts": {},
+  "sessions": {
+    "s_0180893e55f814": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "cca702a6-b122-44b5-80bf-12d9b2b8434d",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}

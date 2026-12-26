@@ -1,0 +1,23 @@
+test/compareeta/main_test.go
+  s_0180893e55f814::t_baa9a726697717 4,40-49
+test/compareeta/testdata/compare.json
+  s_0180893e55f814::t_8ffd67c50106f3 1-5
+test/load/summarize_test.go
+  s_0180893e55f814::t_2b5c7c7947ff39 483-495
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "acecf69126ba10b299c14ba2391f8c42da1bda8d",
+  "prompts": {},
+  "sessions": {
+    "s_0180893e55f814": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "cca702a6-b122-44b5-80bf-12d9b2b8434d",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
