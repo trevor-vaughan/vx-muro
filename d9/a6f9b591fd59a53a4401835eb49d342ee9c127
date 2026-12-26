@@ -1,0 +1,39 @@
+test/load/runner.go
+  s_0180893e55f814::t_bc940a7661ca94 43-44,58-59,694,696
+test/load/ceiling_test.go
+  s_0180893e55f814::t_bc940a7661ca94 243
+test/load/ceilingrun_test.go
+  s_0180893e55f814::t_bc940a7661ca94 19,76-91,159-160,162,205,207-218,220-231,234
+  s_0180893e55f814::t_426e50503bc931 206,232-233
+test/load/orchestration_test.go
+  s_0180893e55f814::t_426e50503bc931 264-271
+  s_0180893e55f814::t_bc940a7661ca94 288
+  s_0180893e55f814::t_727107c0cf9605 273
+test/load/ceiling.go
+  s_0180893e55f814::t_426e50503bc931 786-790,792
+docs/user/install.md
+  s_0180893e55f814::t_fd525cab24761b 77-79
+docs/maintainer/release.md
+  s_0180893e55f814::t_fd525cab24761b 183-187
+test/artifact/suites/03-image.venom.yml
+  s_0180893e55f814::t_fd525cab24761b 135-136,138-141
+internal/pdbapi/memory_test.go
+  s_0180893e55f814::t_2f8e42015da4be 98-130,133
+  s_0180893e55f814::t_28951513d8c0fe 131-132,134-135
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d9a6f9b591fd59a53a4401835eb49d342ee9c127",
+  "prompts": {},
+  "sessions": {
+    "s_0180893e55f814": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "cca702a6-b122-44b5-80bf-12d9b2b8434d",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
