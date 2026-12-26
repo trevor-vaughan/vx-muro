@@ -1,0 +1,23 @@
+test/artifact/suites/02-packages.venom.yml
+  s_0180893e55f814::t_edb724bd699d5e 88,92-95,124,128-131,166,170-173,208,212-215
+test/artifact/suites/lib/package-switch-deb.yml
+  s_0180893e55f814::t_4feb24c8341323 1-61
+test/artifact/suites/lib/package-switch-rpm.yml
+  s_0180893e55f814::t_f956391ac6ba2a 1-38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "48eec482d8cbee2d13b6b1a4d850deceec908e35",
+  "prompts": {},
+  "sessions": {
+    "s_0180893e55f814": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "cca702a6-b122-44b5-80bf-12d9b2b8434d",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
