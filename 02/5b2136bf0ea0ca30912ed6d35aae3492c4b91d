@@ -1,0 +1,14 @@
+cmd/vx-muro/main_test.go
+  h_df0b3bca5e796d 42-47,266-271
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "025b2136bf0ea0ca30912ed6d35aae3492c4b91d",
+  "prompts": {},
+  "humans": {
+    "h_df0b3bca5e796d": {
+      "author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
