@@ -1,0 +1,39 @@
+README.md
+  s_8216614d1da665::t_653647de13d558 69-70,82-90
+SECURITY.md
+  s_8216614d1da665::t_3e76a3573ed539 45-46
+cmd/vx-muro/main.go
+  s_8216614d1da665::t_46d3870ae8b54e 255-256,270-271
+cmd/vx-muro/main_test.go
+  s_8216614d1da665::t_bc30b727283bc9 630
+docs/user/install.md
+  s_8216614d1da665::t_f677711bce04f1 258-260,296,302-303,325-330
+docs/user/reference.md
+  s_8216614d1da665::t_cde7b1c71796ae 178
+internal/server/server.go
+  s_8216614d1da665::t_fc59cc5e8f314e 127-129
+internal/server/server_test.go
+  s_8216614d1da665::t_c7f7d161c599e7 541-565
+internal/setup/setup.go
+  s_8216614d1da665::t_91303372fc98ee 29,146-150,220-227,232-236,429-431,446-449
+internal/setup/setup_test.go
+  s_8216614d1da665::t_4d5014da944732 463-547,1015
+internal/tlsauth/tls.go
+  s_8216614d1da665::t_78ceedc5b96d06 131-143
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ccb4a94f5a4c74f811526ad0e07917244fa0b097",
+  "prompts": {},
+  "sessions": {
+    "s_8216614d1da665": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2bc1ac08-3511-4f27-95b8-61b68723d8c6",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
