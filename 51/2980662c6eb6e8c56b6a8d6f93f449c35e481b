@@ -1,0 +1,27 @@
+.goreleaser.yaml
+  s_8216614d1da665::t_1738cfe41ad0b0 178-184
+docs/maintainer/release.md
+  s_8216614d1da665::t_69d6f546814ca5 619
+docs/user/install.md
+  s_8216614d1da665::t_fb7b14aa4f0438 170
+packaging/systemd/unit_test.go
+  s_8216614d1da665::t_1cd5f89d51423b 46
+packaging/systemd/vx-muro.service
+  s_8216614d1da665::t_fff4722f9a4b79 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "512980662c6eb6e8c56b6a8d6f93f449c35e481b",
+  "prompts": {},
+  "sessions": {
+    "s_8216614d1da665": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2bc1ac08-3511-4f27-95b8-61b68723d8c6",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
