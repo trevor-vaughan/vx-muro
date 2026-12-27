@@ -1,0 +1,31 @@
+internal/setup/setup_test.go
+  s_3fc85e849c7142::t_bccd76ff09ec1f 426-429
+docs/maintainer/architecture.md
+  s_3fc85e849c7142::t_d05ef63014d841 928-929
+README.md
+  s_3fc85e849c7142::t_0bfce2753496c6 63-68
+charts/vx-muro/templates/NOTES.txt
+  s_3fc85e849c7142::t_0bfce2753496c6 13
+packaging/scripts/postinstall.sh
+  s_3fc85e849c7142::t_0bfce2753496c6 51
+docs/user/install.md
+  s_3fc85e849c7142::t_0bfce2753496c6 261,263,272-273,305,638
+internal/setup/setup.go
+  s_3fc85e849c7142::t_0bfce2753496c6 201-203
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "66155f092ea92f07936b24105a73a0c11e29f43c",
+  "prompts": {},
+  "sessions": {
+    "s_3fc85e849c7142": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a7f1f75c-83eb-4d12-9083-8a13a9a6ebf2",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
