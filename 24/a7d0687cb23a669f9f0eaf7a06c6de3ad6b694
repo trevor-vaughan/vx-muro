@@ -1,0 +1,33 @@
+internal/preflight/preflight.go
+  s_3fc85e849c7142::t_79c04fb1633b62 42,44-45,47,81-84,86,89,100
+docs/maintainer/architecture.md
+  s_3fc85e849c7142::t_79c04fb1633b62 970-971
+internal/preflight/preflight_test.go
+  s_3fc85e849c7142::t_dcd7aac970351f 30,61,70,82,95,113,129
+  s_3fc85e849c7142::t_7728504365640d 42-57,136,153,167,176
+docs/user/install.md
+  s_3fc85e849c7142::t_79c04fb1633b62 43-47,188-189
+cmd/vx-muro/main_test.go
+  s_3fc85e849c7142::t_7728504365640d 267-287,289-299,301-304,306-310,313-326,328-330,332,336-345,472-493,560-571
+  s_3fc85e849c7142::t_aa33aa87f0162a 572
+test/integration/suites/03-negative.venom.yml
+  s_3fc85e849c7142::t_d4afb1fa6138d0 297,303
+cmd/vx-muro/main.go
+  s_3fc85e849c7142::t_79c04fb1633b62 12,30-60,62-63,89-92,94-97,109-112,143-146,188-196,198,207-217,263-264
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "24a7d0687cb23a669f9f0eaf7a06c6de3ad6b694",
+  "prompts": {},
+  "sessions": {
+    "s_3fc85e849c7142": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a7f1f75c-83eb-4d12-9083-8a13a9a6ebf2",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
