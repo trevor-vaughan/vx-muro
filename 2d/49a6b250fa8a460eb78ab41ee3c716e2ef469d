@@ -1,0 +1,53 @@
+docs/user/operations.md
+  s_3fc85e849c7142::t_2c0271eeb06798 130-133,264-279,709-715,721-724,779-782,923
+internal/graphapi/graphapi.go
+  s_3fc85e849c7142::t_340c349154089f 86
+internal/graphapi/graphapi_test.go
+  s_3fc85e849c7142::t_67eb27ff92ea93 16,1133-1142
+internal/metrics/metrics.go
+  s_3fc85e849c7142::t_30ab8750c34cb3 45-47,169-172,279-281
+internal/metrics/metrics_test.go
+  s_3fc85e849c7142::t_95a525443fc322 40,55,77-87
+internal/pdbapi/commands.go
+  s_3fc85e849c7142::t_7370a3347832f0 190,332-334
+internal/pdbapi/damage_test.go
+  s_3fc85e849c7142::t_5c42d3528cb738 1-162
+internal/pdbapi/pdbapi.go
+  s_3fc85e849c7142::t_a1b1c912e4f6ec 73,77-78
+internal/pdbapi/queries.go
+  s_3fc85e849c7142::t_7a650bd31359c5 158
+internal/pdbapi/queue.go
+  s_3fc85e849c7142::t_a018aa8fe936bd 73-76,231,236,306,608,612,625,654,754,803,811
+internal/pdbapi/queue_test.go
+  s_3fc85e849c7142::t_ecf9534370d6d8 100,156,161,174,511,520,543,566,613,632,895,916,1048,1086,1171,1212,1223,1402,1436,1460,1477,1576,1587
+internal/server/server.go
+  s_3fc85e849c7142::t_368c98c56d32d5 101,453,458,504
+internal/store/damage_serving_test.go
+  s_3fc85e849c7142::t_f2f44bf94ccf46 1-259
+internal/store/damaged_test.go
+  s_3fc85e849c7142::t_a17ed180b89bc7 170
+internal/store/lock_test.go
+  s_3fc85e849c7142::t_4eafc4a8a1ed37 28,83,85,88,102,159,175
+internal/store/spool.go
+  s_3fc85e849c7142::t_aad3725063aa23 9,44-48,109-111,150,159,183,217-228
+internal/store/spool_test.go
+  s_3fc85e849c7142::t_57185698bbb274 30,46,149,154,159,214,246,297,302,317
+internal/testenv/testenv.go
+  s_3fc85e849c7142::t_afee4cf4bb2b7a 16-17,21,39-81
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2d49a6b250fa8a460eb78ab41ee3c716e2ef469d",
+  "prompts": {},
+  "sessions": {
+    "s_3fc85e849c7142": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a7f1f75c-83eb-4d12-9083-8a13a9a6ebf2",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
