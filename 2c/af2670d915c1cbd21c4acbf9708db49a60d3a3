@@ -1,0 +1,14 @@
+docs/user/operations.md
+  h_df0b3bca5e796d 588,595-619,621-626
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2caf2670d915c1cbd21c4acbf9708db49a60d3a3",
+  "prompts": {},
+  "humans": {
+    "h_df0b3bca5e796d": {
+      "author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
