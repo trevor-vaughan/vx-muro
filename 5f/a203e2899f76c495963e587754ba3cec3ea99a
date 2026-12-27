@@ -1,0 +1,39 @@
+docs/api/openapi.yaml
+  s_8216614d1da665::t_bce7d77e5dc406 137
+docs/maintainer/architecture.md
+  s_8216614d1da665::t_ffa0ca2835cc1a 33,989-990
+docs/user/install.md
+  s_8216614d1da665::t_ab18acfecebf79 44-46,49-51,273-275
+internal/graphapi/graphapi_test.go
+  s_8216614d1da665::t_9a697008ddc4c5 1132-1133
+internal/graphapi/hosts.go
+  s_8216614d1da665::t_003078c27e7943 145,148-149
+internal/preflight/preflight.go
+  s_8216614d1da665::t_a230f052c5f3a6 139-140,153,176-177
+internal/preflight/preflight_test.go
+  s_8216614d1da665::t_bd9d32b8d3fdd6 76-92
+internal/server/server.go
+  s_8216614d1da665::t_f5c2cc3d773fb4 95-97,99,246
+internal/server/server_test.go
+  s_8216614d1da665::t_e3626ad805960f 502-516
+internal/setup/setup.go
+  s_8216614d1da665::t_a31cd887bbae8e 195-200
+internal/setup/setup_test.go
+  s_8216614d1da665::t_50a45736fae691 836-852
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5fa203e2899f76c495963e587754ba3cec3ea99a",
+  "prompts": {},
+  "sessions": {
+    "s_8216614d1da665": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2bc1ac08-3511-4f27-95b8-61b68723d8c6",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
