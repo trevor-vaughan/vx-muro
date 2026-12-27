@@ -1,0 +1,27 @@
+docs/user/configuration.md
+  s_3fc85e849c7142::t_edebf2d7fc25a1 90-91
+internal/config/config_test.go
+  s_3fc85e849c7142::t_4a02c8df91cf15 484-494
+internal/config/load.go
+  s_3fc85e849c7142::t_d107903b6d20d7 87,89,94-97
+internal/config/settings.go
+  s_3fc85e849c7142::t_69c93b4b86cba8 47-54
+internal/tlsauth/crlmarks.go
+  s_3fc85e849c7142::t_876a569a10177f 18-19,23,197
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "481244df1c0dbf391e338ac3a507c7f7adae31d4",
+  "prompts": {},
+  "sessions": {
+    "s_3fc85e849c7142": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a7f1f75c-83eb-4d12-9083-8a13a9a6ebf2",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
