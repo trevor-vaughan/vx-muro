@@ -1,0 +1,23 @@
+docs/user/reference.md
+  s_8216614d1da665::t_a25784892176e0 178
+internal/server/server.go
+  s_8216614d1da665::t_6c5b4ace898416 94-100
+internal/server/server_test.go
+  s_8216614d1da665::t_f8234b8420b75f 70-73,472,478-501
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "13a01b764d22555787dd50c07948dcccdae1322e",
+  "prompts": {},
+  "sessions": {
+    "s_8216614d1da665": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2bc1ac08-3511-4f27-95b8-61b68723d8c6",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
