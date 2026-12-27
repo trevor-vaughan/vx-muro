@@ -1,0 +1,23 @@
+internal/setup/setup.go
+  s_3fc85e849c7142::t_33aa1d3a7c2da7 153-154,204,322,339
+internal/setup/setup_test.go
+  s_3fc85e849c7142::t_7af01a23fbf49d 329,429,513,642
+packaging/scripts/postinstall.sh
+  s_3fc85e849c7142::t_737feb5ebc52f6 52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e43c6ba6e9da60a47577fa86f7821859e5244285",
+  "prompts": {},
+  "sessions": {
+    "s_3fc85e849c7142": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a7f1f75c-83eb-4d12-9083-8a13a9a6ebf2",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
