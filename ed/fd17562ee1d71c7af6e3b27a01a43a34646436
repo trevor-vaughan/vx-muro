@@ -1,0 +1,14 @@
+test/integration/suites/05-store-loss.venom.yml
+  h_df0b3bca5e796d 14,17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "edfd17562ee1d71c7af6e3b27a01a43a34646436",
+  "prompts": {},
+  "humans": {
+    "h_df0b3bca5e796d": {
+      "author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
