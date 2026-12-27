@@ -1,0 +1,29 @@
+docs/maintainer/architecture.md
+  s_3fc85e849c7142::t_d17c8f823c4e0e 248-250
+docs/user/operations.md
+  s_3fc85e849c7142::t_40937c3818a346 122-127
+internal/pdbapi/queue.go
+  s_3fc85e849c7142::t_c5470e88b621e8 53-55
+internal/pdbapi/queue_test.go
+  s_3fc85e849c7142::t_a390924a9005f4 1640-1684
+internal/store/spool.go
+  s_3fc85e849c7142::t_52c63bb8edbebb 33-35,175,182-186,192-204
+internal/store/spool_test.go
+  s_3fc85e849c7142::t_31f9e339831585 151,156-157,187-189,204-206,228-230,232,234-239
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0d526d5c46daf41620f7e3b17f5a28bbf0ae3d9d",
+  "prompts": {},
+  "sessions": {
+    "s_3fc85e849c7142": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a7f1f75c-83eb-4d12-9083-8a13a9a6ebf2",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
