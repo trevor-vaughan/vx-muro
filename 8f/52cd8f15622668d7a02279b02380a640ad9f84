@@ -1,0 +1,27 @@
+charts/vx-muro/README.md
+  s_8216614d1da665::t_da20c98502b42d 144-145
+cmd/vx-muro/main_test.go
+  s_8216614d1da665::t_a75f3fb9eede46 428,566
+docs/user/operations.md
+  s_8216614d1da665::t_4ffb9026fa04a1 1003-1005
+internal/config/config_test.go
+  s_8216614d1da665::t_1cd79ae529fa7a 507-508,510-511,520
+internal/config/load.go
+  s_8216614d1da665::t_346e013d1ece25 118
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8f52cd8f15622668d7a02279b02380a640ad9f84",
+  "prompts": {},
+  "sessions": {
+    "s_8216614d1da665": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2bc1ac08-3511-4f27-95b8-61b68723d8c6",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
