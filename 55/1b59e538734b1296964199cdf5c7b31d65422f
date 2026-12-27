@@ -1,0 +1,43 @@
+docs/maintainer/architecture.md
+  s_3fc85e849c7142::t_c75cc273797c94 1010-1013
+  s_3fc85e849c7142::t_df2059893dbc34 1014
+internal/server/server.go
+  s_3fc85e849c7142::t_c75cc273797c94 325-326,339
+docs/api/openapi.yaml
+  s_3fc85e849c7142::t_c75cc273797c94 56-59,70-83,438,445-457
+  s_3fc85e849c7142::t_1724a1e0add0e1 458
+internal/graphapi/openapi_test.go
+  s_3fc85e849c7142::t_0c271ae0bf365c 230,311,314-317
+internal/graphapi/graphapi_test.go
+  s_3fc85e849c7142::t_0c271ae0bf365c 1203-1250
+  s_3fc85e849c7142::t_e8744638b50f78 975-976
+internal/server/server_test.go
+  s_3fc85e849c7142::t_af1e7e19555941 393-394
+  s_3fc85e849c7142::t_0c271ae0bf365c 364,376-380
+internal/graphapi/graphapi.go
+  s_3fc85e849c7142::t_c75cc273797c94 4,47-49,74-78,118,122-123,167-177
+  s_3fc85e849c7142::t_823e2e5d9388ea 178-179
+docs/user/operations.md
+  s_3fc85e849c7142::t_8a6a0e7f8c294c 47-49,52
+  s_3fc85e849c7142::t_c75cc273797c94 1247-1248
+internal/server/loadtrace.go
+  s_3fc85e849c7142::t_c75cc273797c94 164,182
+internal/server/loadtrace_test.go
+  s_3fc85e849c7142::t_0c271ae0bf365c 165
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "551b59e538734b1296964199cdf5c7b31d65422f",
+  "prompts": {},
+  "sessions": {
+    "s_3fc85e849c7142": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a7f1f75c-83eb-4d12-9083-8a13a9a6ebf2",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
