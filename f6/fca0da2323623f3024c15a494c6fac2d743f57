@@ -1,0 +1,34 @@
+README.md
+  s_3fc85e849c7142::t_8436312b1fa10e 122,138-139
+k8s/vx-muro-values.yaml
+  s_3fc85e849c7142::t_8436312b1fa10e 38
+docs/user/configuration.md
+  s_3fc85e849c7142::t_8436312b1fa10e 87,166,207,215,220
+docs/maintainer/architecture.md
+  s_3fc85e849c7142::t_8436312b1fa10e 371,1452
+charts/vx-muro/README.md
+  s_3fc85e849c7142::t_8436312b1fa10e 81,84
+docs/user/operations.md
+  s_3fc85e849c7142::t_f765077908b322 6-8,99,108,400-550,582,602-603,678,791,794-796
+  s_3fc85e849c7142::t_62b277ca3a69c8 584-586
+charts/vx-muro/values.yaml
+  s_3fc85e849c7142::t_8436312b1fa10e 48
+docs/user/reference.md
+  s_3fc85e849c7142::t_f765077908b322 1-546
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f6fca0da2323623f3024c15a494c6fac2d743f57",
+  "prompts": {},
+  "sessions": {
+    "s_3fc85e849c7142": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a7f1f75c-83eb-4d12-9083-8a13a9a6ebf2",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
