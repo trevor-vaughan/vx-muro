@@ -1,0 +1,21 @@
+README.md
+  s_3fc85e849c7142::t_2f6185f88f030d 20-21
+docs/user/operations.md
+  s_3fc85e849c7142::t_2f6185f88f030d 184,192-193,216
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e0230a8f40e13f48880ebb576232572ccd44373c",
+  "prompts": {},
+  "sessions": {
+    "s_3fc85e849c7142": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a7f1f75c-83eb-4d12-9083-8a13a9a6ebf2",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
