@@ -1,0 +1,35 @@
+.github/workflows/ci.yml
+  s_3fc85e849c7142::t_88706f7c5e99e4 83-96
+.gitignore
+  s_3fc85e849c7142::t_a1dba8c226658d 9
+Taskfile.yml
+  s_3fc85e849c7142::t_20f2d05286e58c 133-145
+docs/maintainer/architecture.md
+  s_3fc85e849c7142::t_abd33c92074b66 1140,1461-1469,1486-1487
+docs/maintainer/release.md
+  s_3fc85e849c7142::t_a3a76e5bd6cb3e 237-238
+scripts/run-ginkgo.sh
+  s_3fc85e849c7142::t_b7eb20ce7386cb 21-22,34
+scripts/test-drivers.sh
+  s_3fc85e849c7142::t_d7e0c94920e70d 1-62
+test/artifactsh/repo_test.go
+  s_3fc85e849c7142::t_613fc450261c3e 213-230,544-556,656-746
+test/guard/check.go
+  s_3fc85e849c7142::t_24ddc1b0683dc8 58-59
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e88397e7837946ffb6b24c3f2d4196dc62d81c08",
+  "prompts": {},
+  "sessions": {
+    "s_3fc85e849c7142": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a7f1f75c-83eb-4d12-9083-8a13a9a6ebf2",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
