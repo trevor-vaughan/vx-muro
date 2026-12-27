@@ -1,0 +1,40 @@
+internal/config/config_test.go
+  s_3fc85e849c7142::t_13e7d8258e70d4 561-562
+  s_3fc85e849c7142::t_bea1791255abb9 363,366-426,519-525,527-528,533-535
+internal/config/puppet.go
+  s_3fc85e849c7142::t_76c7eaefe19501 21-23,25-26
+  s_3fc85e849c7142::t_e9f9a08afa5156 67
+  s_3fc85e849c7142::t_13e7d8258e70d4 14-15
+internal/config/settings.go
+  s_3fc85e849c7142::t_76c7eaefe19501 355-367,369
+docs/user/configuration.md
+  s_3fc85e849c7142::t_8da7ccf30cbf75 94-95
+  s_3fc85e849c7142::t_ced02bc628f0f5 96-97,107-108
+  s_3fc85e849c7142::t_74146049f921d3 109
+cmd/vx-muro/main_test.go
+  s_3fc85e849c7142::t_7295428e2dc112 52,92,162,176
+  s_3fc85e849c7142::t_ced02bc628f0f5 220
+internal/server/server_test.go
+  s_3fc85e849c7142::t_7295428e2dc112 121,472
+  s_3fc85e849c7142::t_ced02bc628f0f5 112-113
+internal/config/load.go
+  s_3fc85e849c7142::t_8da7ccf30cbf75 133
+  s_3fc85e849c7142::t_76c7eaefe19501 9,13,64-68,101-104,114-132
+  s_3fc85e849c7142::t_3edd4c899e6303 134-135
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "848b5269077bac32f10ffd3b4baef7161970e3f8",
+  "prompts": {},
+  "sessions": {
+    "s_3fc85e849c7142": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a7f1f75c-83eb-4d12-9083-8a13a9a6ebf2",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
