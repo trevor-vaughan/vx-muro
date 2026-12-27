@@ -1,0 +1,53 @@
+docs/maintainer/architecture.md
+  s_8216614d1da665::t_724fc324b4a9d2 492-499
+docs/user/reference.md
+  s_8216614d1da665::t_10c8824f927692 22,131-133,167-169,180-182,215-247,252-253,257-258
+internal/graphapi/graphapi_test.go
+  s_8216614d1da665::t_f3d286f0fdb38e 106-107
+internal/metrics/metrics.go
+  s_8216614d1da665::t_e820b42b7615a6 24-27,147-150,287-289
+internal/metrics/metrics_test.go
+  s_8216614d1da665::t_3738e8f1fe8c75 54,77-86
+internal/pdbapi/commands.go
+  s_8216614d1da665::t_625ed3a309443a 21,88-90,115-135,212,220,609,611,623,628,636,644-646
+internal/pdbapi/ignored_test.go
+  s_8216614d1da665::t_50d3bbc49205b1 1-105
+internal/pdbapi/queue.go
+  s_8216614d1da665::t_f9799073bb2257 469,477-478,652-654,703-704,719
+internal/pdbapi/queue_test.go
+  s_8216614d1da665::t_2d56656648d637 145-151,166,487-492,496-499,530,572,576,608-610,635,642,1187,1191,1195,1235,1422,1424,1459,1484,1489,1596,1598
+internal/server/server.go
+  s_8216614d1da665::t_4bbb005ac300c7 253
+internal/server/server_test.go
+  s_8216614d1da665::t_dcf53581389c2a 587-588,1027
+internal/store/batch_test.go
+  s_8216614d1da665::t_7997f234fde90a 560,562,793-800,802-808,819,821-822
+internal/store/catalog.go
+  s_8216614d1da665::t_9cbec921e81a71 39-40,415-416,426,434
+internal/store/facts.go
+  s_8216614d1da665::t_d014b63d6ea7b0 16-34,37,41,48-52,61,69,113,124,126
+internal/store/facts_test.go
+  s_8216614d1da665::t_61df8eba28fb3c 60,62
+internal/store/ignored_test.go
+  s_8216614d1da665::t_c048e669c00b60 1-78
+internal/store/lifecycle.go
+  s_8216614d1da665::t_abb531d461bfea 49-51,56-58,60-63,70,78-88,95,102-105
+internal/store/lifecycle_test.go
+  s_8216614d1da665::t_9d39abb180ea9b 21,297-299
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "84cbb6cd80a99476b241ff7e45c2fee827d06d90",
+  "prompts": {},
+  "sessions": {
+    "s_8216614d1da665": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2bc1ac08-3511-4f27-95b8-61b68723d8c6",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
