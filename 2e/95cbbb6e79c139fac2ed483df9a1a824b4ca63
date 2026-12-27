@@ -1,0 +1,23 @@
+internal/pdbapi/ignored_test.go
+  s_8216614d1da665::t_165a8827513399 5,76-110
+test/artifact/suites/lib/package-lifecycle.yml
+  s_8216614d1da665::t_7b728c07d8f166 169-174
+test/artifact/suites/lib/package-swap.yml
+  s_8216614d1da665::t_0b1fff4c2ec698 63-76
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2e95cbbb6e79c139fac2ed483df9a1a824b4ca63",
+  "prompts": {},
+  "sessions": {
+    "s_8216614d1da665": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2bc1ac08-3511-4f27-95b8-61b68723d8c6",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
