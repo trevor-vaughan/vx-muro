@@ -1,0 +1,14 @@
+README.md
+  h_df0b3bca5e796d 176
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "13e262e3161bd011a4fe1970ac44f93569a4cbe4",
+  "prompts": {},
+  "humans": {
+    "h_df0b3bca5e796d": {
+      "author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
