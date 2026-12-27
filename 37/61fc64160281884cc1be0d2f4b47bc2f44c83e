@@ -1,0 +1,21 @@
+docs/user/install.md
+  s_8216614d1da665::t_6362b94bcf7c05 451-453
+docs/user/operations.md
+  s_8216614d1da665::t_e659592c92b5c7 58-59,71-114
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3761fc64160281884cc1be0d2f4b47bc2f44c83e",
+  "prompts": {},
+  "sessions": {
+    "s_8216614d1da665": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2bc1ac08-3511-4f27-95b8-61b68723d8c6",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
