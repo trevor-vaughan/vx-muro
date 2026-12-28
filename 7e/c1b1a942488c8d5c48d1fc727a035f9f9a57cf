@@ -1,0 +1,35 @@
+test/comparectl/settings_test.go
+  s_9d673f09e5b0e0::t_79b1c90a76c521 394
+  s_9d673f09e5b0e0::t_ed122195cfc099 288-331
+docs/maintainer/performance.md
+  s_9d673f09e5b0e0::t_79b1c90a76c521 887,889,1010
+  s_9d673f09e5b0e0::t_ed122195cfc099 1001-1003
+  s_9d673f09e5b0e0::t_8b7556cf9cffe8 895,929-933,944-948,1059
+.taskfiles/perf.yml
+  s_9d673f09e5b0e0::t_79b1c90a76c521 69-71,74-75,79
+  s_9d673f09e5b0e0::t_8b7556cf9cffe8 72-73
+test/comparectl/ctl_test.go
+  s_9d673f09e5b0e0::t_8b7556cf9cffe8 1041-1043,1051,1054-1056,1058-1059,1061,1079
+  s_9d673f09e5b0e0::t_78ac7507e661fb 1013-1015,1031-1032,1034,1036-1040,1044-1050,1052-1053,1057,1060,1062-1078,1080-1107
+scripts/compare-ctl.sh
+  s_9d673f09e5b0e0::t_ed122195cfc099 95-97,141-153,169,178-181
+  s_9d673f09e5b0e0::t_8b7556cf9cffe8 7,34-36,557-562,567-573,581,585,596-607,615-617,667,828
+  s_9d673f09e5b0e0::t_a6dd41bfb87181 829-831
+  s_9d673f09e5b0e0::t_79b1c90a76c521 2,4-5,86,393-409,555,563-566,574-580,582,614,618-620,914
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7ec1b1a942488c8d5c48d1fc727a035f9f9a57cf",
+  "prompts": {},
+  "sessions": {
+    "s_9d673f09e5b0e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9cd7a3b1-3e05-4023-a93d-aace5d7d0c73",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
