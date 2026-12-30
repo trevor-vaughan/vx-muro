@@ -1,0 +1,19 @@
+README.md
+  s_9d673f09e5b0e0::t_87e14408058cd8 33-38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ac80b5ec24875141333c466d54a1c8a6f31f2904",
+  "prompts": {},
+  "sessions": {
+    "s_9d673f09e5b0e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9cd7a3b1-3e05-4023-a93d-aace5d7d0c73",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
