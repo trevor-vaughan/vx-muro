@@ -1,0 +1,66 @@
+#!/bin/bash
+# vxm-mode MODE: switch the vx-muro server's Puppet-side configuration, then
+# reload puppetserver.
+#   normal    what `vx-muro setup` printed (installed by the entrypoint)
+#   negative  normal + a second server_urls entry (a connection logger on
+#             127.0.0.1:8999, log /var/log/vx-muro/second-url.log) and
+#             `puppetdb` in reports
+#   beside    vx-muro in server_urls, OpenVoxDB in submit_only_server_urls,
+#             command_broadcast = true, `puppetdb` in reports
+#   timeout   the second instance (127.0.0.1:8082, 1ns write_timeout) first
+#             in server_urls, vx-muro second: every command gets 503
+#             from the first and fails over to the second
+#   san-off   the CA's allow-subject-alt-names false
+#   san-on    the CA's allow-subject-alt-names true
+set -euo pipefail
+# shellcheck source-path=SCRIPTDIR source=vxm-lib.sh
+. /usr/local/bin/vxm-lib.sh
+conf=/etc/puppetlabs/puppet
+logger_pid=/run/conn-logger.pid
+
+stop_logger() {
+    if [ -s "$logger_pid" ]; then
+        kill "$(<"$logger_pid")" 2>/dev/null || [ ! -e "/proc/$(<"$logger_pid")" ]
+        rm -f "$logger_pid"
+    fi
+}
+
+case "${1:-}" in
+    normal)
+        stop_logger
+        cp /etc/vx-muro/puppetdb.conf.setup "$conf/puppetdb.conf"
+        cp /etc/vx-muro/puppet.conf.setup "$conf/puppet.conf"
+        ;;
+    negative)
+        stop_logger
+        : >/var/log/vx-muro/second-url.log
+        python3 /usr/local/bin/conn-logger.py 8999 /var/log/vx-muro/second-url.log &
+        echo $! >"$logger_pid"
+        sed 's|^server_urls = .*|&,https://localhost:8999|' /etc/vx-muro/puppetdb.conf.setup >"$conf/puppetdb.conf"
+        { cat /etc/vx-muro/puppet.conf.setup; echo 'reports = store,puppetdb'; } >"$conf/puppet.conf"
+        ;;
+    beside)
+        stop_logger
+        { cat /etc/vx-muro/puppetdb.conf.setup
+          echo 'submit_only_server_urls = https://openvoxdb:8081'
+          echo 'command_broadcast = true'; } >"$conf/puppetdb.conf"
+        { cat /etc/vx-muro/puppet.conf.setup; echo 'reports = store,puppetdb'; } >"$conf/puppet.conf"
+        ;;
+    timeout)
+        stop_logger
+        sed 's|^server_urls = |&https://localhost:8082,|' /etc/vx-muro/puppetdb.conf.setup >"$conf/puppetdb.conf"
+        cp /etc/vx-muro/puppet.conf.setup "$conf/puppet.conf"
+        ;;
+    san-off)
+        sed -i 's/^ *allow-subject-alt-names: .*/    allow-subject-alt-names: false/' "$CA_CONF"
+        ;;
+    san-on)
+        sed -i 's/^ *allow-subject-alt-names: .*/    allow-subject-alt-names: true/' "$CA_CONF"
+        ;;
+    *)
+        echo "usage: vxm-mode normal|negative|beside|timeout|san-off|san-on" >&2
+        exit 1
+        ;;
+esac
+ps-reload
+echo "mode $1 active"

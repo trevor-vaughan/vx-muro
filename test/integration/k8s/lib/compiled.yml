@@ -1,0 +1,19 @@
+executor: compiled
+# How many catalogs a compiler replica (pod) has compiled for host, from its
+# puppetserver log: proof of which replica served a run.
+input:
+  pod: ""
+  host: ""
+steps:
+  - type: exec
+    script: >-
+      kubectl exec {{.input.pod}} -- grep -c -F -e 'Compiled catalog for {{.input.host}} '
+      /var/log/puppetlabs/puppetserver/foreground.log || [ $? -eq 1 ]
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout ShouldMatchRegex "^[0-9]+$"
+    vars:
+      value:
+        from: result.systemout
+output:
+  value: "{{.value}}"

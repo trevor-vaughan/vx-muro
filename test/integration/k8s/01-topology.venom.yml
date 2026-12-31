@@ -1,0 +1,98 @@
+name: 01 topology - certificates, Service names, the Secret on disk, who may read /v1
+# Runs against the stack k8s/minikube-deploy.sh deploys (task integration:k8s).
+# kubectl is test/integration/k8s/bin/kubectl: the test profile, namespace vx-muro.
+vars:
+  ssl: "/etc/puppetlabs/puppet/ssl"
+  vxm_url: "https://vx-muro.vx-muro.svc:8081"
+
+testcases:
+  # The chart mounts the Secret 0400; fsGroup adds group read. Distroless has
+  # no shell, so this looks from an ephemeral container (lib/debug-stat.yml).
+  - name: vx-muro's TLS files are mode 0440, owned by root with group 65532, in the running pod
+    steps:
+      - type: debug-stat
+        selector: app.kubernetes.io/name=vx-muro
+        container: vx-muro
+        paths: /etc/vx-muro/tls/tls.key /etc/vx-muro/tls/tls.crt /etc/vx-muro/tls/ca.crt
+        assertions:
+          - result.value ShouldContainSubstring "440 0 65532 /etc/vx-muro/tls/tls.key"
+          - result.value ShouldContainSubstring "440 0 65532 /etc/vx-muro/tls/tls.crt"
+          - result.value ShouldContainSubstring "440 0 65532 /etc/vx-muro/tls/ca.crt"
+
+  - name: the CA's certificate carries the CA Service names that vx-muro's crl.source and the compilers use
+    steps:
+      - type: exec
+        script: kubectl exec deployment/openvox-ca -- openssl x509 -in {{.ssl}}/certs/openvox-ca.pem -noout -ext subjectAltName
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring "DNS:openvox-ca.vx-muro.svc,"
+          - result.systemout ShouldContainSubstring "DNS:openvox-ca.vx-muro.svc.cluster.local"
+      # vx-muro fetches the CRL from https://openvox-ca.vx-muro.svc:8140 every 2s.
+      - type: metric
+        metric: vx_muro_crl_last_refresh_success_timestamp_seconds
+        vars:
+          refreshed_at:
+            from: result.value
+      - type: exec
+        script: echo $(( $(date +%s) - {{.refreshed_at}} ))
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldBeLessThan 30
+      - type: metric
+        metric: vx_muro_crl_refresh_failures_total
+        assertions:
+          - result.value ShouldEqual 0
+      # Each compiler bootstrapped from the CA Service: certificate and CRL.
+      - type: exec
+        script: kubectl exec puppet-compiler-0 -- sh -c 'echo "$(puppet config print ca_server) $(test -s {{.ssl}}/crl.pem && echo crl)"'
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldEqual "openvox-ca.vx-muro.svc crl"
+      - type: exec
+        script: kubectl exec puppet-compiler-1 -- sh -c 'echo "$(puppet config print ca_server) $(test -s {{.ssl}}/crl.pem && echo crl)"'
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldEqual "openvox-ca.vx-muro.svc crl"
+
+  - name: vx-muro's certificate carries its Service names, and a client verifying that name connects
+    steps:
+      - type: exec
+        script: kubectl exec deployment/openvox-ca -- openssl x509 -in {{.ssl}}/certs/vx-muro.pem -noout -ext subjectAltName
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring "DNS:vx-muro.vx-muro.svc,"
+          - result.systemout ShouldContainSubstring "DNS:vx-muro.vx-muro.svc.cluster.local"
+      - type: exec
+        script: >-
+          kubectl exec deployment/openvox-ca -- openssl s_client -connect vx-muro.vx-muro.svc:8081 -brief
+          -verify_return_error -verify_hostname vx-muro.vx-muro.svc -CAfile {{.ssl}}/certs/ca.pem
+          -cert {{.ssl}}/certs/reader.pem -key {{.ssl}}/private_keys/reader.pem </dev/null
+        assertions:
+          - result.code ShouldEqual 0
+          - 'result.systemerr ShouldContainSubstring "Verification: OK"'
+          - 'result.systemerr ShouldContainSubstring "Protocol version: TLSv1.3"'
+
+  - name: /v1 answers the reader certificate
+    steps:
+      - type: exec
+        script: kubectl exec deployment/openvox-ca -- vxm-curl reader {{.vxm_url}}/v1/hosts
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldStartWith "HTTP 200"
+
+  - name: a compiler certificate gets 403 on /v1
+    steps:
+      - type: exec
+        script: kubectl exec puppet-compiler-0 -- vxm-curl puppet-compiler-0 {{.vxm_url}}/v1/hosts
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldStartWith "HTTP 403"
+
+  - name: a certificate of the same CA in no identity_map is refused in the handshake
+    steps:
+      - type: exec
+        script: kubectl exec deployment/openvox-ca -- vxm-curl stranger {{.vxm_url}}/v1/hosts
+        assertions:
+          - result.code ShouldNotEqual 0
+          - result.systemout ShouldStartWith "HTTP 000"
+          - result.systemerr ShouldContainSubstring "alert bad certificate"

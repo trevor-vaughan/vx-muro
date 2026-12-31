@@ -1,0 +1,207 @@
+name: 07 TLS interop - negotiated version and key exchange, and an agent's revoked certificate
+# Runs in both legs of `task integration`: fips is 1 in the FIPS leg
+# (FIPS=1), where vx-muro is built against fips_module (the Taskfile's
+# FIPS_MODULE) and leaves X25519 out of its groups. Clients: the
+# distribution's OpenSSL 3.5, Puppet's bundled OpenSSL 3.0, and the
+# terminus inside OpenVox Server (JDK 21 JSSE, classical groups only).
+# The last test case revokes a throwaway agent certificate (revokeagent),
+# which it cleans and reissues first, so the suite can run again on the same
+# stack and in any order.
+vars:
+  fips: "0"
+  fips_module: ""
+  ssl: "/etc/puppetlabs/puppet/ssl"
+  openssl35: "/usr/bin/openssl"
+  openssl30: "/opt/puppetlabs/puppet/bin/openssl"
+
+testcases:
+  - name: the standard build reports no FIPS module
+    skip:
+      - fips ShouldEqual 0
+    steps:
+      - type: exec
+        script: podman exec vxmi-server vx-muro --version
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldEndWith "fips140 none off)"
+
+  - name: the FIPS build reports its module in FIPS 140-3 mode
+    skip:
+      - fips ShouldEqual 1
+    steps:
+      - type: exec
+        script: podman exec vxmi-server vx-muro --version
+        assertions:
+          - result.code ShouldEqual 0
+          # Go records the module as its version plus a snapshot hash (<version>-<hash>).
+          - 'result.systemout ShouldMatchRegex "fips140\s\Q{{.fips_module}}\E(-[0-9a-f]+)?\son\)\s*$"'
+
+  - name: OpenSSL 3.5 negotiates TLS 1.3 with X25519MLKEM768, and the handshake is counted
+    steps:
+      - type: handshakes
+        group: X25519MLKEM768
+        vars:
+          hybrid_before:
+            from: result.value
+      - type: exec
+        script: >-
+          podman exec vxmi-server {{.openssl35}} s_client -connect 127.0.0.1:8081 -brief -verify_return_error
+          -CAfile {{.ssl}}/certs/ca.pem -cert {{.ssl}}/certs/reader.pem -key {{.ssl}}/private_keys/reader.pem </dev/null
+        assertions:
+          - result.code ShouldEqual 0
+          - 'result.systemerr ShouldContainSubstring "Protocol version: TLSv1.3"'
+          - 'result.systemerr ShouldContainSubstring "Negotiated TLS1.3 group: X25519MLKEM768"'
+      - type: handshakes
+        group: X25519MLKEM768
+        assertions:
+          - result.value ShouldBeGreaterThan {{.hybrid_before}}
+
+  - name: the standard build accepts OpenSSL 3.5 offering only X25519
+    skip:
+      - fips ShouldEqual 0
+    steps:
+      - type: exec
+        script: >-
+          podman exec vxmi-server {{.openssl35}} s_client -connect 127.0.0.1:8081 -brief -groups X25519 -verify_return_error
+          -CAfile {{.ssl}}/certs/ca.pem -cert {{.ssl}}/certs/reader.pem -key {{.ssl}}/private_keys/reader.pem </dev/null
+        assertions:
+          - result.code ShouldEqual 0
+          - 'result.systemerr ShouldContainSubstring "Protocol version: TLSv1.3"'
+          # OpenSSL 3.5 names a classical group as the peer's temporary key.
+          - 'result.systemerr ShouldContainSubstring "Peer Temp Key: X25519, 253 bits"'
+
+  - name: the FIPS build refuses OpenSSL 3.5 offering only X25519 with a handshake failure
+    skip:
+      - fips ShouldEqual 1
+    steps:
+      - type: exec
+        script: >-
+          podman exec vxmi-server {{.openssl35}} s_client -connect 127.0.0.1:8081 -brief -groups X25519 -verify_return_error
+          -CAfile {{.ssl}}/certs/ca.pem -cert {{.ssl}}/certs/reader.pem -key {{.ssl}}/private_keys/reader.pem </dev/null
+        assertions:
+          - result.code ShouldNotEqual 0
+          - result.systemerr ShouldContainSubstring "alert handshake failure"
+          - result.systemerr ShouldContainSubstring "SSL alert number 40"
+
+  - name: Puppet's OpenSSL 3.0 gets X25519 from the standard build
+    skip:
+      - fips ShouldEqual 0
+    steps:
+      - type: exec
+        script: >-
+          podman exec vxmi-server {{.openssl30}} s_client -connect 127.0.0.1:8081 -verify_return_error
+          -CAfile {{.ssl}}/certs/ca.pem -cert {{.ssl}}/certs/reader.pem -key {{.ssl}}/private_keys/reader.pem </dev/null
+        assertions:
+          - result.code ShouldEqual 0
+          - 'result.systemout ShouldContainSubstring "New, TLSv1.3, Cipher is"'
+          - 'result.systemout ShouldContainSubstring "Server Temp Key: X25519, 253 bits"'
+
+  # It sends only an X25519 key share, which FIPS refuses, so vx-muro sends a
+  # HelloRetryRequest and Go 1.27.5 asks for P-384, its first classical group.
+  - name: Puppet's OpenSSL 3.0 gets P-384 from the FIPS build
+    skip:
+      - fips ShouldEqual 1
+    steps:
+      - type: exec
+        script: >-
+          podman exec vxmi-server {{.openssl30}} s_client -connect 127.0.0.1:8081 -verify_return_error
+          -CAfile {{.ssl}}/certs/ca.pem -cert {{.ssl}}/certs/reader.pem -key {{.ssl}}/private_keys/reader.pem </dev/null
+        assertions:
+          - result.code ShouldEqual 0
+          - 'result.systemout ShouldContainSubstring "New, TLSv1.3, Cipher is"'
+          - 'result.systemout ShouldContainSubstring "Server Temp Key: ECDH, secp384r1, 384 bits"'
+
+  # The terminus (JDK 21 JSSE) offers no post-quantum group.
+  - name: an agent run through the terminus is counted under TLS 1.3 and X25519 by the standard build
+    skip:
+      - fips ShouldEqual 0
+    steps:
+      - type: handshakes
+        group: X25519
+        vars:
+          classical_before:
+            from: result.value
+      - type: exec
+        script: podman exec vxmi-web1 vxm-agent-run server
+        assertions:
+          - result.code ShouldEqual 0
+      - type: handshakes
+        group: X25519
+        assertions:
+          - result.value ShouldBeGreaterThan {{.classical_before}}
+
+  - name: an agent run through the terminus is counted under TLS 1.3 and secp256r1 by the FIPS build, never X25519
+    skip:
+      - fips ShouldEqual 1
+    steps:
+      - type: handshakes
+        group: secp256r1
+        vars:
+          classical_before:
+            from: result.value
+      - type: exec
+        script: podman exec vxmi-web1 vxm-agent-run server
+        assertions:
+          - result.code ShouldEqual 0
+      - type: handshakes
+        group: secp256r1
+        assertions:
+          - result.value ShouldBeGreaterThan {{.classical_before}}
+      - type: handshakes
+        group: X25519
+        assertions:
+          - result.value ShouldEqual 0
+
+  # Two refusals by two components. vx-muro sees the compiler's
+  # certificate on the compile path, never an agent's, so its refusal of a
+  # revoked compiler identity is suites 03 and 06; here the stack maps the
+  # throwaway agent revokeagent as a reader, and vx-muro refuses it on its
+  # own API. The failed compile is OpenVox Server refusing the agent.
+  # revokeagent gets its certificate with `puppet ssl bootstrap` (no
+  # compile, so it exports nothing for the collectors).
+  - name: after a CA revocation OpenVox Server refuses the agent's compile and vx-muro refuses its identity on the API
+    steps:
+      - type: exec
+        script: |
+          set -euo pipefail
+          if podman exec vxmi-server puppetserver ca list --all | grep -w revokeagent >/dev/null; then
+            podman exec vxmi-server puppetserver ca clean --certname revokeagent
+          fi
+          podman exec vxmi-web2 puppet ssl clean --certname revokeagent
+          podman exec vxmi-web2 puppet ssl bootstrap --certname revokeagent --server server
+          podman exec vxmi-web2 cat {{.ssl}}/certs/revokeagent.pem |
+            podman exec -i vxmi-server sh -c 'cat >{{.ssl}}/certs/revokeagent.pem'
+          podman exec vxmi-web2 cat {{.ssl}}/private_keys/revokeagent.pem |
+            podman exec -i vxmi-server sh -c 'umask 077 && cat >{{.ssl}}/private_keys/revokeagent.pem'
+        assertions:
+          - result.code ShouldEqual 0
+      - type: exec
+        script: podman exec vxmi-server vxm-curl revokeagent /v1/hosts
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldStartWith "HTTP 200"
+      - type: exec
+        script: podman exec vxmi-server puppetserver ca revoke --certname revokeagent
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring "has been revoked"
+      # vx-muro rereads the CA's CRL every crl_refresh_interval (2s here).
+      - type: exec
+        script: podman exec vxmi-server vxm-curl revokeagent /v1/hosts
+        retry: 15
+        delay: 1
+        assertions:
+          - result.code ShouldNotEqual 0
+          - result.systemout ShouldStartWith "HTTP 000"
+          - result.systemerr ShouldContainSubstring "alert bad certificate"
+      - type: exec
+        script: podman exec vxmi-web2 puppet agent -t --server server --certname revokeagent
+        assertions:
+          - result.code ShouldNotEqual 0
+          - result.systemerr ShouldContainSubstring "Could not retrieve catalog from remote server"
+          - result.systemerr ShouldContainSubstring "alert certificate unknown"
+      # Control: another node still compiles against vx-muro.
+      - type: exec
+        script: podman exec vxmi-web2 vxm-agent-run server
+        assertions:
+          - result.code ShouldEqual 0

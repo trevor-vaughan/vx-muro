@@ -1,0 +1,145 @@
+name: 06 fips - the FIPS tarball's binary pins FIPS 140-3 mode and refuses what it would drop
+# The amd64 binaries of both tarballs, side by side: the FIPS build names its
+# module and mode, refuses GODEBUG=fips140=off, and refuses settings and keys
+# FIPS 140-3 mode does not allow, each naming the cause; the standard build,
+# given the same, runs (it warns of the insecure settings). Suites 01, 02, 03
+# and 05 cover the FIPS tarballs, packages and image as artifacts (their
+# "# variants: fips" runs).
+vars:
+  root: "."
+  dist: "./dist"
+  out: ".test-output/artifacts"
+  version: ""
+  fips_module: ""
+
+testcases:
+  - name: both amd64 binaries, a test PKI, a valid config and an RSA-1024 service certificate
+    steps:
+      - type: exec
+        script: |
+          #!/bin/bash
+          set -euo pipefail
+          [ -n "{{.fips_module}}" ] || { echo "fips_module is not set (run through task artifacts:test)" >&2; exit 1; }
+          d={{.out}}/fips
+          rm -rf "$d"
+          mkdir -p "$d/fips" "$d/standard" "$d/data"
+          for v in fips standard; do
+            p=vx-muro-$v; [ $v = fips ] || p=vx-muro
+            tar -xzf {{.dist}}/${p}_{{.version}}_linux_amd64.tar.gz -O ${p}_{{.version}}_linux_amd64/vx-muro >"$d/$v/vx-muro"
+            chmod 0755 "$d/$v/vx-muro"
+          done
+          bash {{.root}}/test/artifact/pki.sh "$d/pki" localhost 127.0.0.1
+          # A CA-signed RSA-1024 service certificate, as pki.sh makes them but with a weak key.
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          (umask 077
+            openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj "/CN=weak test CA" -keyout "$work/ca.key" -out "$d/weak-ca.pem" \
+              -addext "basicConstraints=critical,CA:TRUE" -addext "keyUsage=critical,keyCertSign,cRLSign"
+            openssl req -newkey rsa:1024 -nodes -subj /CN=localhost -keyout "$d/weak.key" -out "$work/weak.csr"
+            openssl x509 -req -in "$work/weak.csr" -CA "$d/weak-ca.pem" -CAkey "$work/ca.key" -days 2 -out "$d/weak.pem" \
+              -extfile <(printf '%s\n' "basicConstraints=critical,CA:FALSE" "keyUsage=critical,digitalSignature" \
+                "extendedKeyUsage=serverAuth" "subjectAltName=DNS:localhost")) 2>"$work/openssl.log" ||
+            { cat "$work/openssl.log" >&2; exit 1; }
+          openssl x509 -in "$d/weak.pem" -noout -text | grep -o 'Public-Key: ([0-9]* bit)'
+          # Every Puppet-derived key set: no puppet runs here. Ports no other suite uses.
+          base() {
+            printf '%s\n' "site: vx-muro.test" "data_dir: $d/data" "listen: 127.0.0.1:18481" "metrics_listen: 127.0.0.1:19481" \
+              "cert: ${1:-$d/pki/server.pem}" "key: ${2:-$d/pki/server.key}" "trust_bundle: $d/pki/ca.pem" \
+              "crl_source: $d/pki/crl.pem" "identity_map:" "  compiler: compiler" "  reader: reader"
+          }
+          (umask 077
+            base >"$d/ok.yaml"
+            { base; echo "tls_groups: [X25519]"; } >"$d/x25519.yaml"
+            { base; echo 'tls_min_version: "1.0"'; } >"$d/tls10.yaml"
+            base "$d/weak.pem" "$d/weak.key" >"$d/rsa1024.yaml")
+          echo ready
+        assertions:
+          - result.code ShouldEqual 0
+          - 'result.systemout ShouldContainSubstring "Public-Key: (1024 bit)"'
+          - result.systemout ShouldEndWith "ready"
+
+  - name: the FIPS binary names its module and FIPS 140-3 mode on; the standard binary none and off
+    steps:
+      - type: exec
+        script: "{{.out}}/fips/fips/vx-muro --version"
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldStartWith "vx-muro {{.version}} (commit "
+          # Go records the module as its version plus a snapshot hash (<version>-<hash>).
+          - 'result.systemout ShouldMatchRegex ", fips140\s\Q{{.fips_module}}\E(-[0-9a-f]+)?\son\)\s*$"'
+      - type: exec
+        script: "{{.out}}/fips/standard/vx-muro --version"
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldEndWith ", fips140 none off)"
+
+  - name: both binaries accept the valid config
+    steps:
+      - type: exec
+        script: "{{.out}}/fips/fips/vx-muro config check {{.out}}/fips/ok.yaml"
+        assertions:
+          - result.code ShouldEqual 0
+          # The FIPS default leaves out X25519, which FIPS does not approve.
+          - 'result.systemout ShouldContainSubstring "tls_groups: X25519MLKEM768,SecP256r1MLKEM768,SecP384r1MLKEM1024,secp256r1,secp384r1,secp521r1"'
+      - type: exec
+        script: "{{.out}}/fips/standard/vx-muro config check {{.out}}/fips/ok.yaml"
+        assertions:
+          - result.code ShouldEqual 0
+          - 'result.systemout ShouldContainSubstring "tls_groups: X25519MLKEM768,SecP256r1MLKEM768,SecP384r1MLKEM1024,X25519,secp256r1,secp384r1,secp521r1"'
+
+  - name: with GODEBUG=fips140=off the FIPS binary exits 1 naming FIPS; the standard binary runs
+    steps:
+      - type: exec
+        script: GODEBUG=fips140=off {{.out}}/fips/fips/vx-muro config check {{.out}}/fips/ok.yaml
+        assertions:
+          - result.code ShouldEqual 1
+          - 'result.systemerr ShouldMatchRegex "this is a FIPS build \(FIPS 140-3 Go Cryptographic Module \Q{{.fips_module}}\E(-[0-9a-f]+)?\) but FIPS 140-3 mode is off"'
+      - type: exec
+        script: GODEBUG=fips140=off {{.out}}/fips/standard/vx-muro config check {{.out}}/fips/ok.yaml
+        assertions:
+          - result.code ShouldEqual 0
+
+  - name: tls_groups [X25519] is refused by the FIPS binary, naming the group
+    steps:
+      - type: exec
+        script: "{{.out}}/fips/fips/vx-muro config check {{.out}}/fips/x25519.yaml"
+        assertions:
+          - result.code ShouldNotEqual 0
+          - "result.systemerr ShouldContainSubstring 'config key \"tls_groups\": \"X25519\" is not FIPS-approved'"
+      - type: exec
+        script: "{{.out}}/fips/standard/vx-muro config check {{.out}}/fips/x25519.yaml"
+        assertions:
+          - result.code ShouldEqual 0
+          - 'result.systemerr ShouldContainSubstring "insecure setting: tls_groups"'
+
+  - name: tls_min_version 1.0 is refused by the FIPS binary, naming the version
+    steps:
+      - type: exec
+        script: "{{.out}}/fips/fips/vx-muro config check {{.out}}/fips/tls10.yaml"
+        assertions:
+          - result.code ShouldNotEqual 0
+          - "result.systemerr ShouldContainSubstring 'config key \"tls_min_version\": \"1.0\" is below 1.2'"
+      - type: exec
+        script: "{{.out}}/fips/standard/vx-muro config check {{.out}}/fips/tls10.yaml"
+        assertions:
+          - result.code ShouldEqual 0
+          - 'result.systemerr ShouldContainSubstring "insecure setting: tls_min_version"'
+
+  # The key is read when serve starts, not by config check. A FIPS binary
+  # that started serving anyway is stopped by the timeout (exit 124).
+  - name: an RSA-1024 service key stops the FIPS binary's serve before it listens, naming the key
+    steps:
+      - type: exec
+        script: timeout 30 {{.out}}/fips/fips/vx-muro serve --config {{.out}}/fips/rsa1024.yaml
+        timeout: 40
+        assertions:
+          - result.code ShouldEqual 1
+          - result.systemerr ShouldContainSubstring "has an RSA-1024 key, which FIPS 140-3 mode does not approve"
+
+  - name: remove the scratch directory
+    steps:
+      - type: exec
+        script: rm -rf "{{.out}}/fips" && echo removed
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldEqual removed

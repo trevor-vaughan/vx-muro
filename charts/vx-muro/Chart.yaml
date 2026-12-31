@@ -1,0 +1,16 @@
+apiVersion: v2
+name: vx-muro
+description: vx-muro, a PuppetDB replacement for the Puppet server's storeconfigs, as a single-writer Deployment
+type: application
+# The chart's own version, independent of vx-muro's. task chart:package
+# stamps both (helm package --version --app-version); "dev" is the in-tree
+# placeholder and names no published image.
+version: 0.1.0
+appVersion: dev
+home: https://github.com/voxpupuli/vx-muro
+sources:
+  - https://github.com/voxpupuli/vx-muro
+keywords:
+  - puppet
+  - openvox
+  - puppetdb

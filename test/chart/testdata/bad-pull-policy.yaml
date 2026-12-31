@@ -1,0 +1,11 @@
+# Invalid: a pull policy Kubernetes does not have.
+site: puppet.example.com
+identityMap:
+  compiler.example.com: compiler
+  reader.example.com: reader
+crl:
+  source: https://puppetserver-ca.puppet.svc:8140/puppet-ca/v1/certificate_revocation_list/ca
+tls:
+  existingSecret: vx-muro-tls
+image:
+  pullPolicy: Sometimes

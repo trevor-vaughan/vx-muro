@@ -1,0 +1,117 @@
+executor: package-systemd
+input:
+  name: ""       # running container from package-lifecycle, package removed
+  kind: ""       # rpm or deb
+  dist: ""
+  version: ""
+  pkg: ""
+  prefix: ""
+
+# With systemd looking like it runs (a logging systemctl, /run/systemd/system
+# present): what the package scripts ask systemd to do. Install reloads and
+# never enables or starts; an upgrade reloads, never restarts or stops, and
+# says so when the old version keeps running; remove disables and stops.
+# "other" calls name no unit. EL's systemd package adds its own on every
+# package that ships a unit (a file trigger: daemon-reload and
+# "reload-or-restart --marked", which restarts only units a package script
+# marked for restart; these scripts mark none).
+steps:
+  - type: exec
+    script: |
+      #!/bin/bash
+      set -euo pipefail
+      podman exec {{.input.name}} pkgtool {{.input.kind}} install systemd >/dev/null 2>&1
+      podman exec {{.input.name}} pkgtool {{.input.kind}} fake-systemd
+      podman exec {{.input.name}} pkgtool {{.input.kind}} has {{.input.pkg}}
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout ShouldEqual absent
+
+  # A first install on EL; on Debian the package was removed but not purged,
+  # which dpkg reports to the script as an upgrade. Either way the script asks
+  # whether the service is active or enabled, finds neither, and prints the
+  # next steps.
+  - type: exec
+    script: |
+      #!/bin/bash
+      set -euo pipefail
+      podman exec {{.input.name}} pkgtool {{.input.kind}} install /dist/{{.input.prefix}}_{{.input.version}}_linux_amd64.{{.input.kind}} 2>&1
+      podman exec {{.input.name}} pkgtool {{.input.kind}} calls
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout ShouldContainSubstring "vx-muro setup --write-config /etc/vx-muro/vx-muro.yaml"
+      - 'result.systemout ShouldMatchRegex "\nvx-muro: is-active --quiet vx-muro,is-enabled --quiet vx-muro\nother: daemon-reload(,reload-or-restart --marked)?$"'
+
+  # Enabled and running: the upgrade leaves it alone and tells the operator.
+  - type: exec
+    script: |
+      #!/bin/bash
+      set -euo pipefail
+      podman exec {{.input.name}} touch /run/vxmtest/enabled /run/vxmtest/active
+      podman exec {{.input.name}} pkgtool {{.input.kind}} reinstall /dist/{{.input.prefix}}_{{.input.version}}_linux_amd64.{{.input.kind}} 2>&1
+      podman exec {{.input.name}} pkgtool {{.input.kind}} calls
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout ShouldContainSubstring "was not restarted"
+      - result.systemout ShouldContainSubstring "systemctl restart vx-muro"
+      - result.systemout ShouldNotContainSubstring "vx-muro setup --write-config"
+      - 'result.systemout ShouldMatchRegex "\nvx-muro: is-active --quiet vx-muro\nother: daemon-reload(,reload-or-restart --marked)?$"'
+
+  # Enabled, not running: an upgrade only reloads and prints nothing.
+  - type: exec
+    script: |
+      #!/bin/bash
+      set -euo pipefail
+      podman exec {{.input.name}} rm /run/vxmtest/active
+      podman exec {{.input.name}} pkgtool {{.input.kind}} reinstall /dist/{{.input.prefix}}_{{.input.version}}_linux_amd64.{{.input.kind}} 2>&1
+      podman exec {{.input.name}} pkgtool {{.input.kind}} calls
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout ShouldNotContainSubstring "restart vx-muro"
+      - result.systemout ShouldNotContainSubstring "was not restarted"
+      - result.systemout ShouldNotContainSubstring "vx-muro setup --write-config"
+      - 'result.systemout ShouldMatchRegex "\nvx-muro: is-active --quiet vx-muro,is-enabled --quiet vx-muro\nother: daemon-reload(,reload-or-restart --marked)?$"'
+
+  # Neither enabled nor running (never set up): an upgrade repeats the next steps.
+  - type: exec
+    script: |
+      #!/bin/bash
+      set -euo pipefail
+      podman exec {{.input.name}} rm /run/vxmtest/enabled
+      podman exec {{.input.name}} pkgtool {{.input.kind}} reinstall /dist/{{.input.prefix}}_{{.input.version}}_linux_amd64.{{.input.kind}} 2>&1
+      podman exec {{.input.name}} pkgtool {{.input.kind}} calls
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout ShouldContainSubstring "vx-muro setup --write-config /etc/vx-muro/vx-muro.yaml"
+      - result.systemout ShouldNotContainSubstring "was not restarted"
+      - 'result.systemout ShouldMatchRegex "\nvx-muro: is-active --quiet vx-muro,is-enabled --quiet vx-muro\nother: daemon-reload(,reload-or-restart --marked)?$"'
+
+  # systemctl failing (a broken bus, a stop that times out) never blocks the
+  # package manager: the scripts warn on stderr and carry on.
+  - type: exec
+    script: |
+      #!/bin/bash
+      set -euo pipefail
+      podman exec {{.input.name}} touch /run/vxmtest/fail
+      podman exec {{.input.name}} pkgtool {{.input.kind}} reinstall /dist/{{.input.prefix}}_{{.input.version}}_linux_amd64.{{.input.kind}} 2>&1
+      podman exec {{.input.name}} pkgtool {{.input.kind}} calls
+    assertions:
+      - result.code ShouldEqual 0
+      - 'result.systemout ShouldContainSubstring "vx-muro: warning: systemctl daemon-reload failed"'
+
+  # Remove disables and stops, also when that fails, and keeps the data.
+  - type: exec
+    script: |
+      #!/bin/bash
+      set -euo pipefail
+      podman exec {{.input.name}} pkgtool {{.input.kind}} remove {{.input.pkg}} 2>&1
+      podman exec {{.input.name}} rm /run/vxmtest/fail
+      podman exec {{.input.name}} pkgtool {{.input.kind}} calls
+      podman exec {{.input.name}} pkgtool {{.input.kind}} has {{.input.pkg}}
+      podman exec {{.input.name}} pkgtool {{.input.kind}} state
+    assertions:
+      - result.code ShouldEqual 0
+      - 'result.systemout ShouldContainSubstring "vx-muro: warning: systemctl disable --now vx-muro failed"'
+      - 'result.systemout ShouldContainSubstring "vx-muro: warning: systemctl daemon-reload failed"'
+      - 'result.systemout ShouldMatchRegex "\nvx-muro: disable --now vx-muro\nother: daemon-reload(,reload-or-restart --marked)?\nabsent\n"'
+      - result.systemout ShouldMatchRegex "/etc/vx-muro present\n/etc/vx-muro/vx-muro\.yaml present\n/var/lib/private/vx-muro/vx-muro\.db present\n/var/lib/vx-muro present$"

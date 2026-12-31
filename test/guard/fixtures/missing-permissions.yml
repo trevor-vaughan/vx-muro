@@ -1,0 +1,8 @@
+name: missing-permissions
+on:
+  pull_request:
+jobs:
+  j:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: task lint

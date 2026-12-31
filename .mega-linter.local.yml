@@ -1,0 +1,29 @@
+# This repository's changes to the shared MegaLinter configuration of
+# https://github.com/trevor-vaughan/megalint-config, which the megalinter job in
+# .github/workflows/ci.yml runs. The runner stages the shared file under the
+# name below. docs/maintainer/release.md says how to run it locally.
+EXTENDS: .mega-linter.shared.yml
+
+# Lists replace the shared ones, except those named here.
+CONFIG_PROPERTIES_TO_APPEND:
+  - DISABLE_LINTERS
+  - MARKDOWN_MARKDOWNLINT_ARGUMENTS
+
+DISABLE_LINTERS:
+  # Cannot type-check: its Go lacks the FIPS module's tag set. task lint runs it
+  # with this repository's configuration.
+  - GO_GOLANGCI_LINT
+  # task lint runs it over the tree and the history. The image has 1.x, which
+  # .betterleaks.toml (2.x: the accepted fixtures, one by one) is not written for.
+  - REPOSITORY_BETTERLEAKS
+  # Formatters whose style differs from this repository's.
+  - BASH_SHFMT
+  - MARKDOWN_MARKDOWN_TABLE_FORMATTER
+  - YAML_PRETTIER
+
+MARKDOWN_MARKDOWNLINT_ARGUMENTS:
+  - "MD060" # table column style: tables here are not aligned
+
+# Helm templates are not YAML until rendered (task chart:lint and chart:test
+# check them); the guard's fixtures are broken on purpose.
+YAML_YAMLLINT_FILTER_REGEX_EXCLUDE: '^(charts/[^/]+/templates|test/guard/fixtures)/'

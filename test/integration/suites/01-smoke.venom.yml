@@ -1,0 +1,80 @@
+name: 01 smoke - agents against OpenVox Server with vx-muro beside it
+vars:
+  setup_out: "/etc/vx-muro/setup.out"
+  puppetdb_conf: "/etc/puppetlabs/puppet/puppetdb.conf"
+  vxm_cert: "/etc/puppetlabs/puppet/ssl/vx-muro/vx-muro.pem"
+  nagios_dir: "/var/tmp/vxm-nagios"
+
+testcases:
+  - name: vx-muro setup printed the configuration the server runs with
+    steps:
+      - type: exec
+        script: podman exec vxmi-server cat {{.setup_out}} {{.puppetdb_conf}}
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring "server_urls = https://localhost:8081"
+          - result.systemout ShouldContainSubstring "storeconfigs_backend = puppetdb"
+      # The terminus verifies "localhost" against this certificate.
+      - type: exec
+        script: podman exec vxmi-server openssl x509 -noout -subject -ext subjectAltName -in {{.vxm_cert}}
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring "CN = vx-muro.server"
+          - result.systemout ShouldContainSubstring "DNS:localhost"
+
+  - name: web1, web2 then mon1 run against server
+    steps:
+      - type: exec
+        script: podman exec vxmi-web1 vxm-agent-run server
+        assertions:
+          - result.code ShouldEqual 0
+      - type: exec
+        script: podman exec vxmi-web2 vxm-agent-run server
+        assertions:
+          - result.code ShouldEqual 0
+      - type: exec
+        script: podman exec vxmi-mon1 vxm-agent-run server
+        assertions:
+          - result.code ShouldEqual 0
+
+  - name: mon1 collected Nagios_host from web1 and web2
+    steps:
+      - type: collected
+        host: mon1
+        types: "Nagios_host"
+        assertions:
+          - result.value ShouldEqual "Nagios_host[web1],Nagios_host[web2]"
+      - type: exec
+        script: podman exec vxmi-mon1 cat {{.nagios_dir}}/web1.cfg {{.nagios_dir}}/web2.cfg
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring "address web1.example.test"
+          - result.systemout ShouldContainSubstring "address web2.example.test"
+
+  - name: vx-muro metrics show three active hosts
+    steps:
+      - type: exec
+        script: podman exec vxmi-server curl -sf http://127.0.0.1:9150/metrics
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring 'vx_muro_hosts{state="active"} 3'
+
+  - name: the CRL, purge and export-index metrics are exported and show no failure
+    steps:
+      # The CRL loaded at start counts as a successful refresh.
+      - type: counter
+        metric: vx_muro_crl_last_refresh_success_timestamp_seconds
+        assertions:
+          - result.value ShouldBeGreaterThan 0
+      - type: counter
+        metric: vx_muro_crl_refresh_failures_total
+        assertions:
+          - result.value ShouldEqual 0
+      - type: counter
+        metric: vx_muro_purge_failures_total
+        assertions:
+          - result.value ShouldEqual 0
+      - type: counter
+        metric: vx_muro_index_stale
+        assertions:
+          - result.value ShouldEqual 0

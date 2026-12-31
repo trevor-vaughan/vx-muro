@@ -1,0 +1,22 @@
+executor: tcp-connect
+# Whether the probe pod np-<client> (network-probes.yml) opens a TCP
+# connection to host:port. value: "0" connected, "124" no answer in 5s (a
+# NetworkPolicy drops packets; a closed port refuses them, "1"). The name is
+# resolved first, outside the 5s, and a failure there fails the step.
+input:
+  client: ""
+  host: "vx-muro.vx-muro.svc"
+  port: ""
+steps:
+  - type: exec
+    script: >-
+      kubectl exec np-{{.input.client}} -- bash -c
+      'read -r ip _ < <(getent ahostsv4 "$0") || exit 1;
+      timeout 5 bash -c "exec 3<>/dev/tcp/$ip/$1"; echo $?' {{.input.host}} {{.input.port}}
+    assertions:
+      - result.code ShouldEqual 0
+    vars:
+      value:
+        from: result.systemout
+output:
+  value: "{{.value}}"

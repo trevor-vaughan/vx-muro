@@ -1,0 +1,5 @@
+{
+  "fill": {"visible_seconds": 3650, "visible_99pct_seconds": 50},
+  "settle": {"visible_seconds": 40},
+  "full_change": {"visible_seconds": 45}
+}

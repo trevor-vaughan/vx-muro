@@ -1,0 +1,7 @@
+# Replaces the shared file of megalint-config, so its entries are repeated first.
+^\.cache/
+
+# Tests hold fake credentials to check their redaction. betterleaks (task lint)
+# scans the tests and the history, with each accepted fixture listed.
+_test\.go$
+^test/

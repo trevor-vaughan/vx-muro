@@ -1,0 +1,13 @@
+executor: loop-wait
+# Waits (up to 600 s) until host's loop (loop-start) has logged a successful
+# run; prints the loop log.
+input:
+  host: ""
+steps:
+  - type: exec
+    script: >-
+      kubectl exec deployment/agent-{{.input.host}} -- sh -c 'for i in $(seq 1 300); do
+      awk "\$1 == 0 {f=1} END {exit !f}" /var/tmp/loop.log 2>/dev/null && { cat /var/tmp/loop.log; exit 0; };
+      sleep 2; done; echo "no successful run"; cat /var/tmp/loop.log; exit 1'
+    assertions:
+      - result.code ShouldEqual 0

@@ -1,0 +1,26 @@
+# NetworkPolicy on, with a peer for each role and for metrics.
+site: puppet.example.com
+identityMap:
+  compiler.example.com: compiler
+  reader.example.com: reader
+crl:
+  source: https://puppetserver-ca.puppet.svc:8140/puppet-ca/v1/certificate_revocation_list/ca
+tls:
+  existingSecret: vx-muro-tls
+networkPolicy:
+  enabled: true
+  compilerSelector:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: puppet
+    podSelector:
+      matchLabels:
+        app: puppetserver
+  readerSelector:
+    podSelector:
+      matchLabels:
+        app: vx-muro-reader
+  metricsSelector:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: monitoring

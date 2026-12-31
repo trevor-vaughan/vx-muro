@@ -1,0 +1,15 @@
+# A snapshot image loaded into the cluster: repository and tag, no digest.
+site: puppet.example.com
+identityMap:
+  compiler.example.com: compiler
+crl:
+  source: https://puppetserver-ca.puppet.svc:8140/puppet-ca/v1/certificate_revocation_list/ca
+tls:
+  existingSecret: vx-muro-tls
+image:
+  repository: ghcr.io/voxpupuli/vx-muro
+  tag: 0.0.0-SNAPSHOT-abc1234-amd64
+  pullPolicy: Never
+persistence:
+  size: 5Gi
+  storageClass: standard

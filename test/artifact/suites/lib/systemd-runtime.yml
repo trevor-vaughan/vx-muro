@@ -1,0 +1,418 @@
+executor: systemd-runtime
+input:
+  name: ""       # container name
+  image: ""      # Debian or Ubuntu image, pinned by digest
+  systemd: ""    # the systemd major version the image's archive installs
+  root: ""
+  dist: ""
+  out: ""
+  version: ""
+  pkg: ""        # package name
+  prefix: ""     # package file name prefix
+  other: ""      # the other build's package (its Conflicts), also its file name prefix
+  fips: ""         # "1" if pkg is the FIPS build
+  fips_module: ""  # the Taskfile's FIPS_MODULE
+
+# The packaged unit, unchanged, under a real systemd (PID 1 of a podman
+# container, --systemd=always): install, start, serve mTLS, revoke, reinstall,
+# serve an OpenVox Server compile, stop, fail, purge. The containers share the
+# host's network, so curl on the host is the client; one target runs at a
+# time (ports 8081, 8140, 9150).
+# PID 1 runs as on a host: with CAP_SYS_ADMIN and CAP_SYS_PTRACE,
+# no AppArmor profile, and a shared root mount (systemd makes / shared at
+# boot, except in a container), so systemd builds the sandbox the way it does
+# there. Rootless podman grants them inside its own user namespace; root
+# podman cannot in a nested container, and the boot step then fails.
+# Ubuntu's systemd-resolved is masked: on the host's network its 127.0.0.53:53
+# is refused to a rootless container and may be the host's own resolver's.
+# podman writes /etc/resolv.conf, so nothing here needs it.
+steps:
+  - type: exec
+    script: |
+      #!/bin/bash
+      [ "$(id -u)" != 0 ] || [ "${VXM_SYSTEMD_TEST:-}" = 1 ] || { echo "refusing as root without VXM_SYSTEMD_TEST=1 (task artifacts:systemd)"; exit 1; }
+      [[ "${VXM_UNIT_THRESHOLD:-}" =~ ^[0-9]+(\.[0-9]+)?$ ]] || { echo "VXM_UNIT_THRESHOLD must be a decimal, not '${VXM_UNIT_THRESHOLD:-}' (task artifacts:systemd)"; exit 1; }
+      echo ready
+    assertions:
+      - result.systemout MustEqual ready
+
+  # Boot: the image's archive provides systemd; it then becomes PID 1.
+  - type: exec
+    script: |
+      #!/bin/bash
+      set -euo pipefail
+      podman ps -aq --filter label=vxm-artifact-test=systemd | xargs -r podman rm -f -t 0 >/dev/null
+      rm -rf "{{.input.out}}/systemd/{{.input.name}}"
+      mkdir -p {{.input.out}}/systemd/{{.input.name}}
+      bash {{.input.root}}/test/artifact/pki.sh {{.input.out}}/systemd/{{.input.name}}/pki localhost 127.0.0.1
+      boot='apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq systemd >/var/log/vxm-boot.log 2>&1 && ln -s /dev/null /etc/systemd/system/systemd-resolved.service && mount --make-rshared /'
+      podman run -d --name {{.input.name}} --label vxm-artifact-test=systemd --systemd=always --network=host \
+        --cap-add SYS_ADMIN,SYS_PTRACE --security-opt apparmor=unconfined \
+        --add-host compiler:127.0.0.1 \
+        -v {{.input.dist}}:/dist:ro,z -v {{.input.root}}/test/artifact/pkgtool.sh:/usr/local/bin/pkgtool:ro,z \
+        -v {{.input.out}}/systemd/{{.input.name}}/pki:/pki:ro,z {{.input.image}} sh -c "$boot && exec /lib/systemd/systemd" >/dev/null
+      for _ in $(seq 300); do
+        [ "$(podman container inspect {{.input.name}} | jq -r '.[0].State.Running')" = true ] || { podman logs {{.input.name}} >&2; exit 1; }
+        case $(podman exec {{.input.name}} systemctl is-system-running 2>/dev/null) in running | degraded) break ;; esac
+        sleep 1
+      done
+      # podman drops a capability its own host lacks without a word.
+      eff=$(podman exec {{.input.name}} awk '$1 == "CapEff:" { print $2 }' /proc/1/status)
+      if (( (16#$eff >> 19 & 1) == 0 || (16#$eff >> 21 & 1) == 0 )); then
+        echo "PID 1 lacks CAP_SYS_PTRACE or CAP_SYS_ADMIN (CapEff $eff): root podman cannot run it as on a host here; run the task without root"
+        exit 1
+      fi
+      podman exec {{.input.name}} systemctl --version | head -1
+      echo "package systemd=$(podman exec {{.input.name}} dpkg-query -W -f '${Version}' systemd)"
+      podman exec {{.input.name}} systemctl is-system-running
+    timeout: 600
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout MustMatchRegex "^systemd {{.input.systemd}} "
+      - result.systemout ShouldMatchRegex "\npackage systemd=\S+\n(running|degraded)$"
+
+  # Install, then the PKI and config at the unit's paths, root's and private.
+  - type: exec
+    script: |
+      #!/bin/bash
+      set -euo pipefail
+      podman exec {{.input.name}} pkgtool deb install /dist/{{.input.prefix}}_{{.input.version}}_linux_amd64.deb >/dev/null 2>&1
+      podman exec {{.input.name}} pkgtool deb serve-setup /pki
+      podman exec {{.input.name}} sh -c 'cd /etc/puppetlabs/puppet/ssl && stat -c "%a %U %n" . vx-muro vx-muro/vx-muro.key /etc/vx-muro/vx-muro.yaml'
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout ShouldMatchRegex "^771 root \.\n700 root vx-muro\n600 root vx-muro/vx-muro\.key\n600 root /etc/vx-muro/vx-muro\.yaml$"
+
+  - type: exec
+    script: |
+      #!/bin/bash
+      set -euo pipefail
+      if ! podman exec {{.input.name}} systemctl start vx-muro; then
+        podman exec {{.input.name}} journalctl -u vx-muro --no-pager -o cat -n 20 >&2
+        exit 1
+      fi
+      for _ in $(seq 60); do
+        curl -fsS http://127.0.0.1:9150/metrics 2>/dev/null | grep '^vx_muro_build_info' >/dev/null && break
+        sleep 0.5
+      done
+      podman exec {{.input.name}} systemctl is-active vx-muro
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout MustEqual active
+
+  # The running service is the package's build: the FIPS build in FIPS 140-3
+  # mode on its module, the standard build on none.
+  - type: exec
+    script: |
+      #!/bin/bash
+      set -euo pipefail
+      info=$(curl -fsS http://127.0.0.1:9150/metrics | grep '^vx_muro_build_info')
+      echo "$info"
+      # Go records the module as its version plus a snapshot hash (<version>-<hash>).
+      if [ "{{.input.fips}}" = 1 ]; then
+        [[ $info == *'fips140_mode="on"'* && $info =~ 'fips140_module="{{.input.fips_module}}'(-[0-9a-f]+)?'"' ]] ||
+          { echo "want fips140_mode=on, fips140_module={{.input.fips_module}}[-hash]" >&2; exit 1; }
+      else
+        [[ $info == *'fips140_mode="off"'* && $info == *'fips140_module="none"'* ]] ||
+          { echo "want fips140_mode=off, fips140_module=none" >&2; exit 1; }
+      fi
+    assertions:
+      - result.code ShouldEqual 0
+
+  # ${CREDENTIALS_DIRECTORY} expanded in ExecStart; a dynamic, unprivileged,
+  # sandboxed UID that reads the key only as its credential. The store is the
+  # dynamic UID's, or nobody's (65534) on disk where systemd (257 on a host)
+  # idmaps the state directory into the service.
+  - type: exec
+    script: podman exec {{.input.name}} pkgtool deb service
+    assertions:
+      - result.code ShouldEqual 0
+      - 'result.systemout ShouldMatchRegex "^pid=\d+ uid=(6[1-5]\d{3}) gid=\d+\n"'
+      - result.systemout ShouldContainSubstring "cmdline=/usr/bin/vx-muro serve --config /run/credentials/vx-muro.service/config --cert /run/credentials/vx-muro.service/cert --key /run/credentials/vx-muro.service/key "
+      - result.systemout ShouldContainSubstring "CapEff=0000000000000000 NoNewPrivs=1 Seccomp=2"
+      - result.systemout ShouldContainSubstring "userns=private"
+      - 'result.systemout ShouldContainSubstring "key path: denied"'
+      - 'result.systemout ShouldContainSubstring "key credential: readable"'
+      - 'result.systemout ShouldMatchRegex "store: 600 (6[1-5]\d{3}|65534)$"'
+
+  # A mapped reader gets the API over TLS 1.3; a stranger from the same CA is refused.
+  - type: exec
+    script: >-
+      curl -sS -v -o /dev/null -w '%{http_code}' --cacert {{.input.out}}/systemd/{{.input.name}}/pki/ca.pem
+      --cert {{.input.out}}/systemd/{{.input.name}}/pki/reader.pem --key {{.input.out}}/systemd/{{.input.name}}/pki/reader.key
+      --resolve localhost:8081:127.0.0.1 https://localhost:8081/v1/hosts 2>&1
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout ShouldEndWith "200"
+      - result.systemout ShouldContainSubstring "TLSv1.3"
+  - type: exec
+    script: >-
+      curl -sS -o /dev/null -w '%{http_code}' --cacert {{.input.out}}/systemd/{{.input.name}}/pki/ca.pem
+      --cert {{.input.out}}/systemd/{{.input.name}}/pki/stranger.pem --key {{.input.out}}/systemd/{{.input.name}}/pki/stranger.key
+      --resolve localhost:8081:127.0.0.1 https://localhost:8081/v1/hosts
+    assertions:
+      - result.code ShouldNotEqual 0
+      - result.systemout ShouldEqual "000"
+      - result.systemerr ShouldContainSubstring "alert bad certificate"
+
+  # Revocation: a CRL listing reader replaces crl.pem in place; the service
+  # reads it from the host's /etc under PrivateUsers and refuses reader.
+  - type: exec
+    script: |
+      #!/bin/bash
+      set -euo pipefail
+      pki={{.input.out}}/systemd/{{.input.name}}/pki
+      podman exec {{.input.name}} install -m 0644 /pki/crl-reader-revoked.pem /etc/puppetlabs/puppet/ssl/crl.pem
+      start=$(date +%s)
+      for _ in $(seq 20); do
+        if err=$(curl -sS -o /dev/null --cacert $pki/ca.pem --cert $pki/reader.pem --key $pki/reader.key \
+            --resolve localhost:8081:127.0.0.1 https://localhost:8081/v1/hosts 2>&1); then
+          sleep 0.5
+          continue
+        fi
+        echo "reader refused after $(( $(date +%s) - start ))s"
+        echo "$err"
+        # Control: the new CRL revokes reader only.
+        curl -sS -o /dev/null -w 'compiler %{http_code}\n' --cacert $pki/ca.pem --cert $pki/compiler.pem --key $pki/compiler.key \
+          --resolve localhost:8081:127.0.0.1 https://localhost:8081/pdb/query/v4/nodes -G \
+          --data-urlencode 'query=["and",["=",["fact","kernel"],"Linux"]]'
+        exit 0
+      done
+      echo "reader still served after $(( $(date +%s) - start ))s" >&2
+      exit 1
+    assertions:
+      - result.code ShouldEqual 0
+      - 'result.systemout ShouldMatchRegex "^reader refused after ([0-9]|10)s\n"'
+      - result.systemout ShouldContainSubstring "alert"
+      - result.systemout ShouldEndWith "compiler 200"
+
+  # The live unit's exposure, scored by the systemd it runs under.
+  - type: exec
+    script: |
+      #!/bin/bash
+      set -euo pipefail
+      score=$(podman exec {{.input.name}} systemd-analyze security --no-pager vx-muro.service |
+        sed -n -E 's/^(→|->) Overall exposure level for vx-muro\.service: ([0-9.]+) .*/\2/p')
+      echo "score=$score threshold=$VXM_UNIT_THRESHOLD"
+      awk -v s="$score" -v t="$VXM_UNIT_THRESHOLD" 'BEGIN { exit !(s != "" && s <= t) }'
+    assertions:
+      - result.code ShouldEqual 0
+      - 'result.systemout ShouldMatchRegex "^score=[0-9.]+ threshold="'
+
+  # Reinstalling the same deb is an upgrade to dpkg: the running service
+  # keeps its process and the operator is told to restart it.
+  - type: exec
+    script: |
+      #!/bin/bash
+      set -euo pipefail
+      before=$(podman exec {{.input.name}} systemctl show -P MainPID vx-muro)
+      podman exec {{.input.name}} pkgtool deb reinstall /dist/{{.input.prefix}}_{{.input.version}}_linux_amd64.deb 2>&1
+      after=$(podman exec {{.input.name}} systemctl show -P MainPID vx-muro)
+      echo "MainPID before=$before after=$after"
+      [ "$before" = "$after" ] && [ "$before" != 0 ] && echo "same MainPID"
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout ShouldContainSubstring "was not restarted"
+      - result.systemout ShouldContainSubstring "systemctl restart vx-muro"
+      - result.systemout ShouldEndWith "same MainPID"
+
+  # Swapping builds with dpkg -i (Conflicts + Replaces: dpkg removes the
+  # installed one "in favour" of the other) and back keeps the running
+  # process and the enabled state; each swap tells the operator to restart.
+  - type: exec
+    script: |
+      #!/bin/bash
+      set -euo pipefail
+      state() {
+        echo "MainPID=$(podman exec {{.input.name}} systemctl show -P MainPID vx-muro)" \
+          "$(podman exec {{.input.name}} systemctl is-enabled vx-muro)" \
+          "$(podman exec {{.input.name}} systemctl is-active vx-muro)"
+      }
+      podman exec {{.input.name}} systemctl enable vx-muro 2>/dev/null
+      before=$(state)
+      echo "before: $before"
+      from={{.input.pkg}}
+      for to in {{.input.other}} {{.input.pkg}}; do
+        swap=$(podman exec {{.input.name}} pkgtool deb swap $from /dist/${to}_{{.input.version}}_linux_amd64.deb 2>&1)
+        grep -q 'systemctl restart vx-muro' <<<"$swap" || { echo "$swap"; echo "swap to $to: no restart hint"; exit 1; }
+        after=$(state)
+        echo "$to $(podman exec {{.input.name}} pkgtool deb has $to): $after"
+        [ "$after" = "$before" ] || { echo "swap to $to changed the service"; exit 1; }
+        from=$to
+      done
+      podman exec {{.input.name}} systemctl disable vx-muro 2>/dev/null
+    assertions:
+      - result.code ShouldEqual 0
+      - 'result.systemout ShouldMatchRegex "^before: MainPID=[1-9][0-9]* enabled active\n{{.input.other}} installed: MainPID=[1-9][0-9]* enabled active\n{{.input.pkg}} installed: MainPID=[1-9][0-9]* enabled active$"'
+
+  # Full stack: the integration stack's OpenVox Server image (built-in CA,
+  # openvoxdb-termini) on the host's network, as certname "compiler". Its
+  # entrypoint runs `vx-muro setup`, which issues vx-muro's certificate and
+  # points the termini at https://localhost:8081: the vx-muro running under
+  # systemd here. vxm-ctl, which would start a second vx-muro, is a no-op.
+  # The images come from task integration:up (copied from the invoking
+  # user's podman store when root has none).
+  - type: exec
+    script: |
+      #!/bin/bash
+      set -euo pipefail
+      for image in server agent; do
+        podman image exists localhost/vxmi-$image:latest && continue
+        if [ -z "${SUDO_USER:-}" ] || ! sudo -u "$SUDO_USER" podman image exists localhost/vxmi-$image:latest; then
+          echo "localhost/vxmi-$image is missing: build it with task integration:up first"
+          exit 1
+        fi
+        sudo -u "$SUDO_USER" podman save localhost/vxmi-$image:latest | podman load -q >/dev/null
+      done
+      podman run -d --name {{.input.name}}-server --label vxm-artifact-test=systemd --network=host --uts=private \
+        --hostname compiler --add-host compiler:127.0.0.1 -e VXM_ROLE=vx-muro \
+        -v {{.input.root}}/test/integration/code/environments:/etc/puppetlabs/code/environments:ro,z \
+        --entrypoint bash localhost/vxmi-server:latest \
+        -c 'printf "#!/bin/sh\nexit 0\n" >/usr/local/bin/vxm-ctl && exec /usr/local/bin/entrypoint.sh' >/dev/null
+      deadline=$((SECONDS + 1200))
+      until podman exec {{.input.name}}-server test -f /run/vxm-ready 2>/dev/null; do
+        if [ "$(podman container inspect {{.input.name}}-server | jq -r '.[0].State.Running')" != true ] ||
+            [ "$SECONDS" -ge "$deadline" ]; then
+          echo "OpenVox Server not ready:"
+          podman logs --tail 30 {{.input.name}}-server
+          exit 1
+        fi
+        sleep 2
+      done
+      podman exec {{.input.name}}-server cat /etc/puppetlabs/puppet/puppetdb.conf
+    timeout: 1300
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout MustContainSubstring "server_urls = https://localhost:8081"
+
+  # vx-muro moves to the server's PKI: its certificate from setup, the CA's
+  # bundle, and the CA's CRL fetched over https from "compiler", a name the
+  # sandboxed service resolves itself (the unit allows AF_INET/AF_INET6 only).
+  - type: exec
+    script: |
+      #!/bin/bash
+      set -euo pipefail
+      ovpki={{.input.out}}/systemd/{{.input.name}}/ovpki
+      mkdir -p $ovpki
+      ssl=/etc/puppetlabs/puppet/ssl
+      podman cp {{.input.name}}-server:$ssl/certs/ca.pem $ovpki/ca.pem
+      podman cp {{.input.name}}-server:$ssl/crl.pem $ovpki/crl.pem
+      podman cp {{.input.name}}-server:$ssl/vx-muro/vx-muro.pem $ovpki/server.pem
+      podman cp {{.input.name}}-server:$ssl/vx-muro/vx-muro.key $ovpki/server.key
+      podman cp {{.input.name}}-server:$ssl/certs/reader.pem $ovpki/reader.pem
+      podman cp {{.input.name}}-server:$ssl/private_keys/reader.pem $ovpki/reader.key
+      podman cp $ovpki {{.input.name}}:/ovpki
+      podman exec {{.input.name}} pkgtool deb serve-setup /ovpki
+      podman exec {{.input.name}} sed -i 's#^crl_source: .*#crl_source: https://compiler:8140/puppet-ca/v1/certificate_revocation_list/ca#' /etc/vx-muro/vx-muro.yaml
+      podman exec {{.input.name}} systemctl restart vx-muro
+      for _ in $(seq 60); do
+        curl -fsS http://127.0.0.1:9150/metrics 2>/dev/null | grep '^vx_muro_build_info' >/dev/null && break
+        sleep 0.5
+      done
+      podman exec {{.input.name}} systemctl is-active vx-muro
+      podman exec {{.input.name}} grep '^crl_source:' /etc/vx-muro/vx-muro.yaml
+    assertions:
+      - result.code ShouldEqual 0
+      - 'result.systemout MustMatchRegex "^active\ncrl_source: https://compiler:8140/puppet-ca/v1/certificate_revocation_list/ca$"'
+
+  # One agent run: the server compiles, and the termini store facts, catalog
+  # and report in vx-muro.
+  - type: exec
+    script: |
+      #!/bin/bash
+      set -euo pipefail
+      podman run -d --name {{.input.name}}-web1 --label vxm-artifact-test=systemd --network=host --uts=private \
+        --hostname web1 --add-host compiler:127.0.0.1 -e VXM_CA_HOST=compiler -e VXM_ROLE=web -e VXM_WEIGHT=4 \
+        localhost/vxmi-agent:latest >/dev/null
+      podman exec {{.input.name}}-web1 vxm-agent-run compiler 2>&1
+    timeout: 300
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout ShouldContainSubstring "Applied catalog in"
+      - result.systemout ShouldNotContainSubstring "Error:"
+
+  # A reader with a CA-issued certificate finds the node's facts and its
+  # exported resource in vx-muro.
+  - type: exec
+    script: |
+      #!/bin/bash
+      set -euo pipefail
+      ovpki={{.input.out}}/systemd/{{.input.name}}/ovpki
+      get() {
+        curl -fsS --cacert $ovpki/ca.pem --cert $ovpki/reader.pem --key $ovpki/reader.key \
+          --resolve localhost:8081:127.0.0.1 "https://localhost:8081$1"
+      }
+      get /v1/hosts/web1/facts | jq -c '.values | {vxm_role, vxm_weight}'
+      get '/v1/hosts/web1/resources/Sshkey%5Bweb1%5D' | jq -r '"\(.ref) exported=\(.exported)"'
+      podman rm -f -t 0 {{.input.name}}-web1 {{.input.name}}-server >/dev/null
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout ShouldContainSubstring '{"vxm_role":"web","vxm_weight":4}'
+      - result.systemout ShouldContainSubstring "Sshkey[web1] exported=true"
+
+  # Stop drains within TimeoutStopSec, never escalating to SIGKILL.
+  - type: exec
+    script: |
+      #!/bin/bash
+      set -euo pipefail
+      start=$(date +%s)
+      podman exec {{.input.name}} systemctl stop vx-muro
+      echo "seconds=$(( $(date +%s) - start )) result=$(podman exec {{.input.name}} systemctl show -P Result vx-muro)"
+      podman exec {{.input.name}} journalctl -u vx-muro --no-pager -o cat | awk '/SIGKILL|Killing process/ { n++ } END { print n + 0 }'
+    timeout: 150
+    assertions:
+      - result.code ShouldEqual 0
+      - 'result.systemout ShouldMatchRegex "^seconds=([0-9]|[1-9][0-9]|1[01][0-9]) result=success\n0$"'
+
+  # Without the config the start is refused by the unit's assertion.
+  - type: exec
+    script: |
+      #!/bin/bash
+      podman exec {{.input.name}} mv /etc/vx-muro/vx-muro.yaml /root/vx-muro.yaml
+      podman exec {{.input.name}} systemctl start vx-muro
+      echo "start=$?"
+      podman exec {{.input.name}} systemctl show -P AssertResult vx-muro
+      podman exec {{.input.name}} systemctl status --no-pager vx-muro
+      exit 0
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemerr ShouldContainSubstring "Assertion failed on job for vx-muro.service"
+      - result.systemout ShouldMatchRegex "^start=1\nno\n"
+      - result.systemout ShouldContainSubstring "Assertion failed for vx-muro"
+
+  # A config the binary rejects: Restart=on-failure retries every 10 s until
+  # the fifth start inside StartLimitIntervalSec trips the limit, which then
+  # refuses an operator's start too. Result stays exit-code: the limit is
+  # checked before a start resets the result, and the first failure's result
+  # is kept (service.c, 249 through 257; seen on 249 and 257 hosts).
+  - type: exec
+    script: |
+      #!/bin/bash
+      set -euo pipefail
+      journal() { podman exec {{.input.name}} journalctl -u vx-muro --no-pager -o cat; }
+      podman exec {{.input.name}} sh -c 'cp -p /root/vx-muro.yaml /etc/vx-muro/vx-muro.yaml && echo "no_such_key: 1" >>/etc/vx-muro/vx-muro.yaml'
+      podman exec {{.input.name}} systemctl start vx-muro
+      for _ in $(seq 120); do
+        journal | grep 'Start request repeated too quickly' >/dev/null && break
+        sleep 1
+      done
+      if podman exec {{.input.name}} systemctl start vx-muro 2>/dev/null; then echo "operator start accepted"; else echo "operator start refused"; fi
+      echo "state=$(podman exec {{.input.name}} systemctl show -P ActiveState vx-muro) result=$(podman exec {{.input.name}} systemctl show -P Result vx-muro)"
+      journal | awk '/unknown config key \\"no_such_key\\"/ { n++ } /Start request repeated too quickly/ { r++ } END { print "rejected " n + 0 " times, start limit hit " r + 0 " times" }'
+    timeout: 150
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout ShouldMatchRegex "^operator start refused\nstate=failed result=exit-code\nrejected 5 times, start limit hit 2 times$"
+
+  # Purge stops nothing (stopped already) and deletes the store.
+  - type: exec
+    script: |
+      #!/bin/bash
+      set -euo pipefail
+      podman exec {{.input.name}} systemctl reset-failed vx-muro
+      podman exec {{.input.name}} pkgtool deb purge {{.input.pkg}} >/dev/null 2>&1
+      podman exec {{.input.name}} pkgtool deb has {{.input.pkg}}
+      podman exec {{.input.name}} sh -c 'if [ -e /var/lib/private/vx-muro ]; then echo "/var/lib/private/vx-muro present"; else echo "/var/lib/private/vx-muro absent"; fi'
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout ShouldMatchRegex "^absent\n/var/lib/private/vx-muro absent$"

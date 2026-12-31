@@ -1,0 +1,15 @@
+# NetworkPolicy on with only a compiler peer: no rule for 9150 (an ingress rule without peers would admit everyone).
+site: puppet.example.com
+identityMap:
+  compiler.example.com: compiler
+  reader.example.com: reader
+crl:
+  source: https://puppetserver-ca.puppet.svc:8140/puppet-ca/v1/certificate_revocation_list/ca
+tls:
+  existingSecret: vx-muro-tls
+networkPolicy:
+  enabled: true
+  compilerSelector:
+    podSelector:
+      matchLabels:
+        app: puppetserver

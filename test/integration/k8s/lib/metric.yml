@@ -1,0 +1,27 @@
+executor: metric
+# Reads one vx-muro metric (its full series name, labels as exposed, e.g.
+# name{label="v"}) from the vx-muro Service's metrics port, through the CA
+# pod, rounded to an integer. Fails when the series is absent, unless
+# zero_if_absent is "yes" (for a check that expects 0 and a series that vx-muro
+# only exposes once it has a value).
+input:
+  metric: ""
+  zero_if_absent: "no"
+steps:
+  - type: exec
+    script: |
+      metrics=$(kubectl exec deployment/openvox-ca -- curl -sf http://vx-muro.vx-muro.svc:9150/metrics) || exit 1
+      printf '%s\n' "$metrics" | awk -v m='{{.input.metric}}' -v zero='{{.input.zero_if_absent}}' '
+        $1 == m {v = $2; found = 1}
+        END {
+          if (!found && zero != "yes") { print "metric " m " is absent" > "/dev/stderr"; exit 1 }
+          printf "%.0f\n", v
+        }'
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout ShouldMatchRegex "^[0-9.e+]+$"
+    vars:
+      value:
+        from: result.systemout
+output:
+  value: "{{.value}}"

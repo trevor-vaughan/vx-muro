@@ -1,0 +1,55 @@
+# The clients of suite 08 (08-network-policy.venom.yml), which applies and
+# deletes them: four pods with one spec (the anchor), so the same image and
+# command, told apart only by the label the chart's NetworkPolicy selects on
+# (k8s/vx-muro-values.yaml); np-none carries none. Pods of their own, so that
+# no probe joins the compiler Service.
+apiVersion: v1
+kind: List
+items:
+  - apiVersion: v1
+    kind: Pod
+    metadata:
+      name: np-none
+      namespace: vx-muro
+    spec: &probe
+      terminationGracePeriodSeconds: 0
+      # The pod never calls the Kubernetes API.
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: probe
+          image: localhost/vxmk-agent:test
+          imagePullPolicy: Never
+          command: [sleep, infinity]
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+  - apiVersion: v1
+    kind: Pod
+    metadata:
+      name: np-compiler
+      namespace: vx-muro
+      labels:
+        vx-muro-access/compiler: "true"
+    spec: *probe
+  - apiVersion: v1
+    kind: Pod
+    metadata:
+      name: np-reader
+      namespace: vx-muro
+      labels:
+        vx-muro-access/reader: "true"
+    spec: *probe
+  - apiVersion: v1
+    kind: Pod
+    metadata:
+      name: np-metrics
+      namespace: vx-muro
+      labels:
+        vx-muro-access/metrics: "true"
+    spec: *probe

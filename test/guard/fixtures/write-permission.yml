@@ -1,0 +1,10 @@
+name: write-permission
+on:
+  pull_request:
+permissions:
+  contents: write
+jobs:
+  j:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: task lint

@@ -1,0 +1,9 @@
+# Trivy settings for MegaLinter. This file replaces the shared trivy.yaml, so
+# the shared entries are repeated first.
+scan:
+  skip-dirs:
+    - .cache
+    - megalinter-reports
+    # Not shipped: disposable test stacks.
+    - test
+    - k8s

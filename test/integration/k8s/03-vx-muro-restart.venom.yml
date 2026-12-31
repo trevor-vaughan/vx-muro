@@ -1,0 +1,93 @@
+name: 03 vx-muro restart - the pod is deleted with agent runs in flight; the store survives on its claim
+# web1 and web2 run in a loop through the compiler Service; vx-muro's pod
+# is deleted as soon as a web1 run has started (not on a timer), and the
+# loops are told to stop, so the last run each loop finishes is one that met
+# the shutdown or the new pod. web1's loop log must show a run spanning the
+# delete. The chart's Recreate Deployment replaces the pod on the same claim.
+# Failed runs are expected; the last successful one must be in the store.
+vars:
+  svc: "puppet-compiler.vx-muro.svc"
+  vxm_url: "https://vx-muro.vx-muro.svc:8081"
+
+testcases:
+  - name: with runs in flight, deleting the vx-muro pod loses no completed command and agents succeed after
+    steps:
+      - type: exec
+        script: kubectl get pod -l app.kubernetes.io/name=vx-muro -o jsonpath='{.items[0].metadata.name}'
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldStartWith "vx-muro-"
+        vars:
+          old_pod:
+            from: result.systemout
+      - type: loop-start
+        host: web1
+        server: "{{.svc}}"
+      - type: loop-start
+        host: web2
+        server: "{{.svc}}"
+      # At least one completed run each before the pod goes.
+      - type: loop-wait
+        host: web1
+      - type: loop-wait
+        host: web2
+      # Wait for a web1 run that started at most a second ago (vxm-agent-loop's
+      # loop.running), so the delete lands in it; t_delete is taken after
+      # the API has accepted the delete.
+      - type: exec
+        script: >-
+          kubectl exec deployment/agent-web1 -- sh -c 'for i in $(seq 1 1200); do
+          m=$(stat -c %Y /var/tmp/loop.running 2>/dev/null) && [ $(($(date +%s) - m)) -le 1 ] && exit 0;
+          sleep 0.1; done; echo "no web1 run started"; exit 1' &&
+          kubectl delete pod/{{.old_pod}} --wait=false >/dev/null &&
+          date +%s
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldMatchRegex "^[0-9]+$"
+        vars:
+          t_delete:
+            from: result.systemout
+      - type: loop-stop
+        host: web1
+      - type: loop-stop
+        host: web2
+      # The delete fell inside a web1 run: some "<rc> <start> <end>" line spans it.
+      - type: exec
+        script: >-
+          kubectl exec deployment/agent-web1 -- awk -v t={{.t_delete}}
+          '$2 <= t && t <= $3 {f=1; print} END {if (!f) print "no run spans " t; exit !f}' /var/tmp/loop.log
+        assertions:
+          - result.code ShouldEqual 0
+      - type: exec
+        script: >-
+          kubectl wait --for=delete pod/{{.old_pod}} --timeout=300s >/dev/null &&
+          kubectl wait --for=condition=Ready pod -l app.kubernetes.io/name=vx-muro --timeout=600s >/dev/null &&
+          kubectl get pod -l app.kubernetes.io/name=vx-muro -o jsonpath='{.items[*].metadata.name}'
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldNotContainSubstring "{{.old_pod}}"
+      # Back with its data: mon1 has not run since the restart, yet is there.
+      - type: exec
+        script: kubectl exec deployment/openvox-ca -- vxm-curl reader {{.vxm_url}}/v1/hosts/mon1
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldStartWith "HTTP 200"
+          - result.systemout ShouldContainSubstring '"catalog_environment":"production"'
+      - type: stored-after-success
+        host: web1
+      - type: stored-after-success
+        host: web2
+      - type: agent-run
+        host: web1
+        server: "{{.svc}}"
+      - type: agent-run
+        host: web2
+        server: "{{.svc}}"
+      - type: agent-run
+        host: mon1
+        server: "{{.svc}}"
+      - type: exec
+        script: kubectl exec deployment/openvox-ca -- curl -sf http://vx-muro.vx-muro.svc:9150/metrics
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring 'vx_muro_hosts{state="active"} 3'

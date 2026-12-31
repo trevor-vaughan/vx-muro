@@ -1,0 +1,32 @@
+{
+  "RespectGitIgnore": true,
+  "Globs": [
+    "**/.cache/**",
+    "**/.git/**",
+    "**/bin/**",
+    "**/.venv/**",
+    "**/venv/**",
+    "**/__pycache__/**",
+    "**/node_modules/**",
+    "**/megalinter-reports/**",
+    "**/.pytest_cache/**",
+    "**/.ruff_cache/**",
+    "**/.specify/**",
+    "**/.opencode/**",
+    "**/.claude/**",
+    "**/.uf/**",
+    "**/.test-output/**",
+    "**/*_test.go",
+    "**/testdata/**",
+    "**/test/**",
+    "**/k8s/**",
+    "**/internal/testenv/**",
+    "**/internal/testpki/**"
+  ],
+  "IgnoreRuleIds": [
+    "DS162092",
+    "DS112852",
+    "DS440001",
+    "DS440100"
+  ]
+}

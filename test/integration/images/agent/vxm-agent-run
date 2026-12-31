@@ -1,0 +1,16 @@
+#!/bin/bash
+# vxm-agent-run SERVER [puppet agent options...]
+# One agent run against SERVER. Exits 0 when the run succeeded (agent exit
+# code 0 or 2), else with the agent's code. On success the cached catalog is
+# copied to /var/tmp/catalog-SERVER.json for comparison.
+set -uo pipefail
+server=${1:?usage: vxm-agent-run SERVER [options]}
+shift
+puppet agent -t --server "$server" "$@"
+rc=$?
+if [ "$rc" -ne 0 ] && [ "$rc" -ne 2 ]; then
+    exit "$rc"
+fi
+certname=$(puppet config print certname)
+datadir=$(puppet config print client_datadir) || exit 1
+cp "$datadir/catalog/$certname.json" "/var/tmp/catalog-$server.json"

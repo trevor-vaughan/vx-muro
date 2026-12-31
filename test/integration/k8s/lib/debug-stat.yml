@@ -1,0 +1,29 @@
+executor: debug-stat
+# stat -L (mode, uid, gid, name) of files as the container named container of
+# the pod labelled selector sees them, from an ephemeral container (image
+# localhost/vxmk-agent) in its process namespace, looking through
+# /proc/1/root: for distroless images, which have no shell or stat. The
+# ephemeral container runs as the pod's user. paths: space-separated.
+input:
+  selector: ""
+  container: ""
+  paths: ""
+steps:
+  - type: exec
+    script: |
+      set -euo pipefail
+      pod=$(kubectl get pod -l '{{.input.selector}}' -o name)
+      c=vxmdebug-$(date +%s%N)
+      kubectl debug "$pod" -c "$c" --image=localhost/vxmk-agent:test --image-pull-policy=Never \
+        --target={{.input.container}} --profile=restricted --quiet -- sleep 300 >/dev/null
+      kubectl wait "$pod" --for=jsonpath="{.status.ephemeralContainerStatuses[?(@.name==\"$c\")].state.running}" --timeout=120s >/dev/null
+      files=""
+      for p in {{.input.paths}}; do files="$files /proc/1/root$p"; done
+      kubectl exec "$pod" -c "$c" -- stat -L -c '%a %u %g %n' $files | sed 's|/proc/1/root||'
+    assertions:
+      - result.code ShouldEqual 0
+    vars:
+      value:
+        from: result.systemout
+output:
+  value: "{{.value}}"

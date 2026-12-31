@@ -1,0 +1,12 @@
+executor: agent-run
+# One agent run of host (web1, web2, mon1) against server, which must
+# succeed (vxm-agent-run: agent exit code 0 or 2). Its catalog is then in the
+# agent pod at /var/tmp/catalog-<server>.json.
+input:
+  host: ""
+  server: ""
+steps:
+  - type: exec
+    script: kubectl exec deployment/agent-{{.input.host}} -- vxm-agent-run {{.input.server}}
+    assertions:
+      - result.code ShouldEqual 0

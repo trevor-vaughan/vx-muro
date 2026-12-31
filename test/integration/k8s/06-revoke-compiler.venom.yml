@@ -1,0 +1,57 @@
+name: 06 compiler revocation - vx-muro refuses a revoked compiler; the other keeps working
+# The CA revokes puppet-compiler-1's certificate; vx-muro rereads the CA's
+# CRL (crl.source, every 2s here) and refuses that compiler, so a compile
+# through it fails while puppet-compiler-0 compiles. Afterwards the replica
+# gets a new certificate (cleaned at the CA, new claim), so the suite can
+# run again on the same stack.
+vars:
+  c0: "puppet-compiler-0.puppet-compiler-pods.vx-muro.svc"
+  c1: "puppet-compiler-1.puppet-compiler-pods.vx-muro.svc"
+  vxm_url: "https://vx-muro.vx-muro.svc:8081"
+
+testcases:
+  - name: after the CA revokes puppet-compiler-1, vx-muro refuses it and a compile through it fails
+    steps:
+      - type: agent-run
+        host: web1
+        server: "{{.c1}}"
+      - type: exec
+        script: kubectl exec deployment/openvox-ca -- puppetserver ca revoke --certname puppet-compiler-1
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring "has been revoked"
+      - type: exec
+        script: kubectl exec puppet-compiler-1 -- vxm-curl puppet-compiler-1 {{.vxm_url}}/pdb/meta/v1/version
+        retry: 15
+        delay: 2
+        assertions:
+          - result.code ShouldNotEqual 0
+          - result.systemout ShouldStartWith "HTTP 000"
+          - result.systemerr ShouldContainSubstring "alert bad certificate"
+      - type: exec
+        script: kubectl exec deployment/agent-web1 -- vxm-agent-run {{.c1}}
+        assertions:
+          - result.code ShouldNotEqual 0
+          - result.systemerr ShouldContainSubstring "Could not retrieve catalog from remote server"
+      # Control: the other replica still compiles against vx-muro.
+      - type: agent-run
+        host: web1
+        server: "{{.c0}}"
+
+  - name: puppet-compiler-1 with a new certificate compiles again
+    steps:
+      - type: exec
+        script: >-
+          kubectl exec deployment/openvox-ca -- puppetserver ca clean --certname puppet-compiler-1 &&
+          kubectl delete pvc ssl-puppet-compiler-1 --wait=false && kubectl delete pod puppet-compiler-1 --wait=true --timeout=300s
+        assertions:
+          - result.code ShouldEqual 0
+      - type: exec
+        script: >-
+          for i in $(seq 1 60); do kubectl get pod puppet-compiler-1 >/dev/null 2>&1 && break; sleep 2; done;
+          kubectl wait --for=condition=Ready pod/puppet-compiler-1 --timeout=600s
+        assertions:
+          - result.code ShouldEqual 0
+      - type: agent-run
+        host: web1
+        server: "{{.c1}}"

@@ -1,0 +1,8 @@
+# Invalid: a query string (a token) would be readable in the ConfigMap.
+site: puppet.example.com
+identityMap:
+  compiler.example.com: compiler
+crl:
+  source: https://ca.example.com:8140/puppet-ca/v1/certificate_revocation_list/ca?token=x
+tls:
+  existingSecret: vx-muro-tls

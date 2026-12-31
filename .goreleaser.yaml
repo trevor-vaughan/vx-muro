@@ -1,0 +1,338 @@
+# GoReleaser v2.20.6 (pinned in tools/goreleaser/go.mod). Runs only as
+# `task release:check` (goreleaser check) and `task release:snapshot`
+# (goreleaser release --snapshot --clean). Nothing is published: release is
+# disabled below, and the checksum signature uses a throwaway key and a signing
+# config with no transparency log.
+version: 2
+
+project_name: vx-muro
+
+before:
+  hooks:
+    - go mod verify
+    # The licence texts every artifact below ships beside vx-muro's own.
+    - bash scripts/third-party-licenses.sh bin/THIRD_PARTY_LICENSES
+
+builds:
+  - id: vx-muro
+    main: ./cmd/vx-muro
+    binary: vx-muro
+    # GOFIPS140=off: upstream Go's default, set so a distribution toolchain that
+    # defaults otherwise (RHEL's adds -tags=fips140v1.26) builds the same binary.
+    env:
+      - CGO_ENABLED=0
+      - GOFIPS140=off
+    goos: [linux]
+    goarch: [amd64, arm64]
+    goamd64: [v1]
+    flags: &flags
+      - -trimpath
+    # Short commit, as task build stamps it.
+    ldflags: &ldflags
+      - -s -w -X main.version={{ .Version }} -X main.commit={{ .ShortCommit }} -X main.date={{ .CommitDate }}
+    mod_timestamp: "{{ .CommitTimestamp }}"
+  # The FIPS build: the FIPS 140-3 Go Cryptographic Module FIPS_MODULE (pinned
+  # once, in Taskfile.yml; task release:* passes it as VXM_FIPS_MODULE, and an
+  # unset variable fails the build), which also pins FIPS 140-3 mode on.
+  # Otherwise the same as vx-muro.
+  - id: vx-muro-fips
+    main: ./cmd/vx-muro
+    binary: vx-muro
+    env:
+      - CGO_ENABLED=0
+      - GOFIPS140={{ .Env.VXM_FIPS_MODULE }}
+    goos: [linux]
+    goarch: [amd64, arm64]
+    goamd64: [v1]
+    flags: *flags
+    ldflags: *ldflags
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
+archives:
+  - id: tarball
+    ids: [vx-muro]
+    formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    wrap_in_directory: true
+    # Entries are root's whoever builds, dated at the commit.
+    builds_info: &binfo
+      owner: root
+      group: root
+      mode: 0755
+      mtime: "{{ .CommitDate }}"
+    files: &archivefiles
+      - src: LICENSE
+        info: &doc
+          owner: root
+          group: root
+          mode: 0644
+          mtime: "{{ .CommitDate }}"
+      - src: bin/THIRD_PARTY_LICENSES
+        strip_parent: true
+        info: *doc
+      - src: README.md
+        info: *doc
+      - src: docs/user/*.md
+        info: *doc
+      - src: docs/api/openapi.yaml
+        info: *doc
+      - src: packaging/vx-muro.yaml.example
+        strip_parent: true
+        info: *doc
+      - src: packaging/systemd/vx-muro.service
+        dst: systemd
+        strip_parent: true
+        info: *doc
+  - id: tarball-fips
+    ids: [vx-muro-fips]
+    formats: [tar.gz]
+    name_template: "{{ .ProjectName }}-fips_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    wrap_in_directory: true
+    builds_info: *binfo
+    files: *archivefiles
+
+# RPM and DEB. Nothing here names the package except package_name: the doc
+# directory and the file name follow it, and the scripts serve any package
+# that ships vx-muro.service. Snapshot packages are unsigned; the signed
+# checksum file covers them. vx-muro and vx-muro-fips ship the same files
+# (/usr/bin/vx-muro, the unit), so each conflicts with the other; the deb
+# also Replaces it, which lets dpkg remove the old one in favour of the new
+# (its scripts then leave the service alone). Not on the rpm, where nfpm makes
+# replaces an Obsoletes, which would swap packages on a plain upgrade: there
+# dnf swap does it.
+nfpms:
+  - id: vx-muro
+    ids: [vx-muro]
+    package_name: vx-muro
+    file_name_template: "{{ .PackageName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    formats: [rpm, deb]
+    vendor: &vendor Vox Pupuli
+    homepage: &homepage https://github.com/voxpupuli/vx-muro
+    # PLACEHOLDER address, to be set before any release: not decided yet.
+    maintainer: &maintainer Vox Pupuli <maintainer@unset-before-release.invalid>
+    description: |-
+      Facts and exported resources for OpenVox Server, in place of PuppetDB.
+      vx-muro stores each host's catalog as a graph in one SQLite file, serves
+      the stock openvoxdb-termini unchanged and exposes a read-only HTTP API.
+    license: Apache-2.0
+    bindir: /usr/bin
+    mtime: "{{ .CommitDate }}"
+    dependencies: [systemd]
+    conflicts: [vx-muro-fips]
+    overrides:
+      deb:
+        replaces: [vx-muro-fips]
+    contents: &pkgcontents
+      - src: packaging/systemd/vx-muro.service
+        dst: /usr/lib/systemd/system/vx-muro.service
+        file_info: &pkgfile
+          owner: root
+          group: root
+          mode: 0644
+          mtime: "{{ .CommitDate }}"
+      # Owned by the package, empty: setup --write-config writes the config.
+      - dst: /etc/vx-muro
+        type: dir
+        file_info:
+          owner: root
+          group: root
+          mode: 0700
+          mtime: "{{ .CommitDate }}"
+      # The doc directories, owned so that removing the RPM removes them: rpm
+      # leaves a directory no package owns. dpkg tracks them either way.
+      - dst: /usr/share/doc/{{ .PackageName }}
+        type: dir
+        file_info: &pkgdir
+          owner: root
+          group: root
+          mode: 0755
+          mtime: "{{ .CommitDate }}"
+      - dst: /usr/share/doc/{{ .PackageName }}/docs
+        type: dir
+        file_info: *pkgdir
+      - dst: /usr/share/doc/{{ .PackageName }}/docs/user
+        type: dir
+        file_info: *pkgdir
+      - dst: /usr/share/doc/{{ .PackageName }}/docs/api
+        type: dir
+        file_info: *pkgdir
+      - src: packaging/vx-muro.yaml.example
+        dst: /usr/share/doc/{{ .PackageName }}/vx-muro.yaml.example
+        file_info: *pkgfile
+      - src: README.md
+        dst: /usr/share/doc/{{ .PackageName }}/README.md
+        file_info: *pkgfile
+      - src: LICENSE
+        dst: /usr/share/doc/{{ .PackageName }}/LICENSE
+        file_info: *pkgfile
+      - src: bin/THIRD_PARTY_LICENSES
+        dst: /usr/share/doc/{{ .PackageName }}/THIRD_PARTY_LICENSES
+        file_info: *pkgfile
+      - src: docs/user/*.md
+        dst: /usr/share/doc/{{ .PackageName }}/docs/user/
+        file_info: *pkgfile
+      - src: docs/api/openapi.yaml
+        dst: /usr/share/doc/{{ .PackageName }}/docs/api/openapi.yaml
+        file_info: *pkgfile
+      # One path to the documentation whatever the package's name, for the
+      # unit's Documentation=; both packages ship the same unit.
+      - src: doc/{{ .PackageName }}
+        dst: /usr/share/vx-muro
+        type: symlink
+        file_info:
+          mtime: "{{ .CommitDate }}"
+    scripts: &pkgscripts
+      postinstall: packaging/scripts/postinstall.sh
+      preremove: packaging/scripts/preremove.sh
+      postremove: packaging/scripts/postremove.sh
+  - id: vx-muro-fips
+    ids: [vx-muro-fips]
+    package_name: vx-muro-fips
+    file_name_template: "{{ .PackageName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    formats: [rpm, deb]
+    vendor: *vendor
+    homepage: *homepage
+    maintainer: *maintainer
+    description: |-
+      Facts and exported resources for OpenVox Server, in place of PuppetDB:
+      the FIPS build, on the FIPS 140-3 Go Cryptographic Module in FIPS 140-3 mode.
+      vx-muro stores each host's catalog as a graph in one SQLite file, serves
+      the stock openvoxdb-termini unchanged and exposes a read-only HTTP API.
+    license: Apache-2.0
+    bindir: /usr/bin
+    mtime: "{{ .CommitDate }}"
+    dependencies: [systemd]
+    conflicts: [vx-muro]
+    overrides:
+      deb:
+        replaces: [vx-muro]
+    contents: *pkgcontents
+    scripts: *pkgscripts
+
+# In snapshot mode GoReleaser builds and loads one image per platform, tagged
+# <version>-amd64 / -arm64 (the FIPS image <version>-fips-amd64 / -arm64,
+# from the same Containerfile with the FIPS build's binary), and never pushes;
+# release-snapshot.sh saves each to dist/, writes its SBOM and signs their
+# checksums. dockers_v2.sbom (a BuildKit attestation) applies on push only,
+# so it is not set.
+dockers_v2:
+  - id: vx-muro
+    ids: [vx-muro]
+    dockerfile: packaging/container/Containerfile
+    extra_files: [LICENSE, bin/THIRD_PARTY_LICENSES]
+    images: [ghcr.io/voxpupuli/vx-muro]
+    tags: ["{{ .Version }}"]
+    platforms: [linux/amd64, linux/arm64]
+    labels: &oci
+      org.opencontainers.image.source: https://github.com/voxpupuli/vx-muro
+      org.opencontainers.image.version: "{{ .Version }}"
+      org.opencontainers.image.revision: "{{ .FullCommit }}"
+      org.opencontainers.image.created: "{{ .CommitDate }}"
+      org.opencontainers.image.licenses: Apache-2.0
+      org.opencontainers.image.title: vx-muro
+      org.opencontainers.image.description: Facts and exported resources for OpenVox Server, in place of PuppetDB.
+    annotations: *oci
+  - id: vx-muro-fips
+    ids: [vx-muro-fips]
+    dockerfile: packaging/container/Containerfile
+    extra_files: [LICENSE, bin/THIRD_PARTY_LICENSES]
+    images: [ghcr.io/voxpupuli/vx-muro]
+    tags: ["{{ .Version }}-fips"]
+    platforms: [linux/amd64, linux/arm64]
+    # Its own labels, so the image says FIPS after a retag or a digest pin.
+    labels: &ocifips
+      org.opencontainers.image.source: https://github.com/voxpupuli/vx-muro
+      org.opencontainers.image.version: "{{ .Version }}-fips"
+      org.opencontainers.image.revision: "{{ .FullCommit }}"
+      org.opencontainers.image.created: "{{ .CommitDate }}"
+      org.opencontainers.image.licenses: Apache-2.0
+      org.opencontainers.image.title: vx-muro-fips
+      org.opencontainers.image.description: >-
+        Facts and exported resources for OpenVox Server, in place of PuppetDB:
+        the FIPS build, on the FIPS 140-3 Go Cryptographic Module in FIPS 140-3 mode.
+    annotations: *ocifips
+
+checksum:
+  name_template: checksums.txt
+  algorithm: sha256
+
+# Hermetic: no --enrich (it can query online sources); Go licences come from
+# the local module cache, never the network; no update check. The binary SBOM
+# lists the Go modules (syft reads the build info); the package SBOMs describe
+# only the .rpm/.deb itself (name, version), as syft does not look inside, and
+# each package carries that binary unchanged.
+sboms:
+  - id: archive
+    artifacts: archive
+    cmd: syft
+    args: &syftargs ["$artifact", "--output", "spdx-json=$document"]
+    env: &syftenv
+      - SYFT_GOLANG_SEARCH_LOCAL_MOD_CACHE_LICENSES=true
+      - SYFT_GOLANG_SEARCH_REMOTE_LICENSES=false
+      - SYFT_CHECK_FOR_APP_UPDATE=false
+  # Both builds' binaries are named vx-muro, so each gets its own SBOM name.
+  - id: binary
+    artifacts: binary
+    ids: [vx-muro]
+    documents: ["{{ .Binary }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}.sbom.json"]
+    cmd: syft
+    args: *syftargs
+    env: *syftenv
+  - id: binary-fips
+    artifacts: binary
+    ids: [vx-muro-fips]
+    documents: ["{{ .Binary }}-fips_{{ .Version }}_{{ .Os }}_{{ .Arch }}.sbom.json"]
+    cmd: syft
+    args: *syftargs
+    env: *syftenv
+  - id: package
+    artifacts: package
+    cmd: syft
+    args: *syftargs
+    env: *syftenv
+
+signs:
+  - id: checksum
+    artifacts: checksum
+    cmd: cosign
+    args:
+      - sign-blob
+      - --key=env://COSIGN_PRIVATE_KEY
+      - --signing-config=packaging/cosign/offline-signing-config.json
+      - --bundle=${signature}
+      - ${artifact}
+      - --yes
+    signature: "${artifact}.sigstore.json"
+
+changelog:
+  use: git
+  sort: asc
+  # Groups match commit subjects only (GoReleaser never reads the body); the
+  # first match wins. A change that needs operator action on upgrade (a store
+  # schema or spool format change, a removed setting) is marked as a
+  # Conventional Commits breaking change, "!" before the colon:
+  # "feat(store)!: schema 6 ...". Such commits go first, whatever their type.
+  groups:
+    - title: Needs operator action
+      regexp: '^[a-z]+(\([^)]*\))?!:'
+      order: 0
+    - title: Features
+      regexp: '^feat(\([^)]*\))?!?:'
+      order: 1
+    - title: Fixes
+      regexp: '^fix(\([^)]*\))?!?:'
+      order: 2
+    - title: Performance
+      regexp: '^perf(\([^)]*\))?!?:'
+      order: 3
+    - title: Documentation
+      regexp: '^docs(\([^)]*\))?!?:'
+      order: 4
+    - title: Others
+      order: 999
+
+release:
+  disable: true
+
+snapshot:
+  version_template: "{{ incpatch .Version }}-snapshot.{{ .ShortCommit }}"

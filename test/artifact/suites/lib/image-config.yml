@@ -1,0 +1,41 @@
+executor: image-config
+input:
+  root: ""
+  out: ""
+  name: ""      # container and volume name
+  drop_key: ""  # a config key to leave out ("" keeps all)
+
+# A fresh test PKI and config under <out>/image: the server key and the
+# config 0600 and owned by the image's user (65532, as podman maps it), the
+# certificates and CRL world-readable, the client keys the test's; an empty named
+# volume for /var/lib/vx-muro. No puppet runs in the container, so the
+# config sets all six Puppet-derived keys, and listens on all interfaces.
+steps:
+  - type: exec
+    script: |
+      #!/bin/bash
+      set -euo pipefail
+      as_root() { if [ "$(id -u)" -eq 0 ]; then "$@"; else podman unshare "$@"; fi; }
+      podman rm -f --ignore {{.input.name}} >/dev/null
+      podman volume rm -f {{.input.name}} >/dev/null
+      as_root rm -rf "{{.input.out}}/image"
+      mkdir -p {{.input.out}}/image
+      bash {{.input.root}}/test/artifact/pki.sh {{.input.out}}/image/pki localhost 127.0.0.1
+      grep -v '^{{.input.drop_key}}:' >{{.input.out}}/image/vx-muro.yaml <<'EOF'
+      site: vx-muro.test
+      listen: 0.0.0.0:8081
+      metrics_listen: 0.0.0.0:9150
+      cert: /etc/vx-muro/tls/server.pem
+      key: /etc/vx-muro/tls/server.key
+      trust_bundle: /etc/vx-muro/tls/ca.pem
+      crl_source: /etc/vx-muro/tls/crl.pem
+      identity_map:
+        compiler: compiler
+        reader: reader
+      EOF
+      chmod 0600 {{.input.out}}/image/vx-muro.yaml
+      chmod 0755 {{.input.out}}/image/pki
+      as_root chown 65532:65532 {{.input.out}}/image/pki/server.key {{.input.out}}/image/vx-muro.yaml
+      podman volume create {{.input.name}} >/dev/null
+    assertions:
+      - result.code ShouldEqual 0

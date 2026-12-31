@@ -1,0 +1,8 @@
+# Invalid: the URL would put a credential in the ConfigMap.
+site: puppet.example.com
+identityMap:
+  compiler.example.com: compiler
+crl:
+  source: https://user:pass@ca.example.com:8140/puppet-ca/v1/certificate_revocation_list/ca
+tls:
+  existingSecret: vx-muro-tls

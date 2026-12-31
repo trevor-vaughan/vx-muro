@@ -1,0 +1,24 @@
+{
+  "threshold": 5,
+  "reporters": [
+    "console"
+  ],
+  "ignore": [
+    "**/.git/**",
+    "vendor/**",
+    "**/api/gen/**",
+    "**/.build/**",
+    "**/.claude/**",
+    "**/.opencode/**",
+    "**/.test-output/**",
+    "**/megalinter-reports/**",
+    "**/.mega-linter.d/**",
+    "**/.mega-linter.shared.yml",
+    "**/*_test.go",
+    "**/testdata/**",
+    "**/test/**",
+    "**/k8s/**",
+    "**/internal/testenv/**",
+    "**/internal/testpki/**"
+  ]
+}

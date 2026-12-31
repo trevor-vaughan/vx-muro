@@ -1,0 +1,66 @@
+name: 04 chart - the packaged Helm chart in dist/, its checksum and signature
+# task release:snapshot packages charts/vx-muro into dist/vx-muro-<version>.tgz,
+# the version being charts/vx-muro/Chart.yaml's,
+# and signs dist/chart-checksums.txt offline with the run's throwaway key.
+vars:
+  root: "."
+  dist: "./dist"
+  out: ".test-output/artifacts"
+  release: ".test-output/release"
+  version: ""
+
+testcases:
+  - name: the chart is packaged as Chart.yaml's version with the snapshot as appVersion
+    steps:
+      - type: exec
+        script: |
+          #!/bin/bash
+          set -euo pipefail
+          v=$(helm show chart {{.root}}/charts/vx-muro | sed -n 's/^version: //p')
+          packaged=$(tar -xOzf "{{.dist}}/vx-muro-$v.tgz" vx-muro/Chart.yaml)
+          grep -x "version: $v" <<<"$packaged" >/dev/null || { echo "the package is not version $v:" >&2; echo "$packaged" >&2; exit 1; }
+          grep '^appVersion:' <<<"$packaged"
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldMatchRegex "^appVersion:\s{{.version}}$"
+
+  - name: chart-checksums.txt covers the chart and verifies
+    steps:
+      - type: exec
+        script: |
+          #!/bin/bash
+          set -euo pipefail
+          v=$(helm show chart {{.root}}/charts/vx-muro | sed -n 's/^version: //p')
+          cd {{.dist}}
+          got=$(sha256sum -c chart-checksums.txt)
+          [ "$got" = "vx-muro-$v.tgz: OK" ] || { echo "chart-checksums.txt: $got" >&2; exit 1; }
+        assertions:
+          - result.code ShouldEqual 0
+
+  - name: the chart checksum signature verifies with this run's public key
+    steps:
+      - type: exec
+        script: cosign verify-blob --key {{.release}}/cosign.pub --bundle {{.dist}}/chart-checksums.txt.sigstore.json --rekor-threshold=0 {{.dist}}/chart-checksums.txt
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemerr ShouldContainSubstring "Verified OK"
+
+  - name: the chart signature bundle holds no transparency-log entry (nothing went to Rekor)
+    steps:
+      - type: exec
+        script: jq '.verificationMaterial.tlogEntries // [] | length' {{.dist}}/chart-checksums.txt.sigstore.json
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldEqual 0
+
+  - name: a tampered chart checksum file fails verification
+    steps:
+      - type: exec
+        script: |
+          mkdir -p {{.out}}/chart-tampered
+          cp {{.dist}}/chart-checksums.txt {{.out}}/chart-tampered/chart-checksums.txt
+          echo "0000000000000000000000000000000000000000000000000000000000000000  evil.tgz" >>{{.out}}/chart-tampered/chart-checksums.txt
+          cosign verify-blob --key {{.release}}/cosign.pub --bundle {{.dist}}/chart-checksums.txt.sigstore.json --rekor-threshold=0 {{.out}}/chart-tampered/chart-checksums.txt
+        assertions:
+          - result.code ShouldNotEqual 0
+          - result.systemerr ShouldContainSubstring "invalid signature"

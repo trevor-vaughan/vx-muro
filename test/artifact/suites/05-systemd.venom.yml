@@ -1,0 +1,69 @@
+name: 05 systemd - the packaged unit under real systemd 249 (Ubuntu 22.04, the floor) and 257 (Debian 13)
+# requires: systemd containers
+# Runs only through task artifacts:systemd (rootless, or root with VXM_SYSTEMD_TEST=1);
+# task artifacts:test without SUITES skips it. Each distribution boots systemd
+# as PID 1 in a podman container on the host's network and installs the
+# amd64 deb from dist/ (mounted read-only), so the unit runs exactly as
+# shipped; the integration stack's OpenVox Server image then compiles one
+# agent's catalog against it. pkg and prefix name the package and its file,
+# as in 02, conflicts the other build it swaps to and back, and fips ("1")
+# says it is the FIPS build. The FIPS variant (test/artifact/variants/fips.yml)
+# runs this suite again with its own values.
+# variants: fips
+vars:
+  root: "."
+  dist: "./dist"
+  out: ".test-output/systemd"
+  version: ""
+  pkg: vx-muro
+  prefix: vx-muro
+  conflicts: vx-muro-fips
+  fips: "0"
+  fips_module: ""
+  ubuntu2204: docker.io/library/ubuntu:22.04@sha256:f8094bc50f643efc04935a4bc01e4050c7e117cfaefc6653c8215aa876f7762f # 22.04
+  debian13: docker.io/library/debian:13@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2   # 13
+
+testcases:
+  - name: Ubuntu 22.04, systemd 249 (the supported floor)
+    steps:
+      - type: systemd-runtime
+        name: vxm-systemd-{{.pkg}}-ubuntu2204
+        image: "{{.ubuntu2204}}"
+        systemd: "249"
+        root: "{{.root}}"
+        dist: "{{.dist}}"
+        out: "{{.out}}"
+        version: "{{.version}}"
+        pkg: "{{.pkg}}"
+        prefix: "{{.prefix}}"
+        other: "{{.conflicts}}"
+        fips: "{{.fips}}"
+        fips_module: "{{.fips_module}}"
+
+  - name: Debian 13, systemd 257
+    steps:
+      - type: systemd-runtime
+        name: vxm-systemd-{{.pkg}}-debian13
+        image: "{{.debian13}}"
+        systemd: "257"
+        root: "{{.root}}"
+        dist: "{{.dist}}"
+        out: "{{.out}}"
+        version: "{{.version}}"
+        pkg: "{{.pkg}}"
+        prefix: "{{.prefix}}"
+        other: "{{.conflicts}}"
+        fips: "{{.fips}}"
+        fips_module: "{{.fips_module}}"
+
+  - name: remove the systemd test containers
+    steps:
+      - type: exec
+        script: |
+          #!/bin/bash
+          set -euo pipefail
+          podman ps -aq --filter label=vxm-artifact-test=systemd | xargs -r podman rm -f -t 0 >/dev/null
+          podman ps -aq --filter label=vxm-artifact-test=systemd
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldBeEmpty

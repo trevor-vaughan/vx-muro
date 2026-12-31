@@ -1,0 +1,167 @@
+# Agents: the integration stack's agent image and hosts (web1 and web2
+# export, mon1 collects; test/integration/code). Each idles; the suites run
+# `vxm-agent-run <server>` in it with kubectl exec, against the
+# puppet-compiler Service or one replica. The certname is the pod's host
+# name; certificates come from openvox-ca (VXM_CA_HOST) on the first run.
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent-web1
+  namespace: vx-muro
+  labels:
+    app: agent
+    host: web1
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: agent
+      host: web1
+  template:
+    metadata:
+      labels:
+        app: agent
+        host: web1
+    spec:
+      hostname: web1
+      terminationGracePeriodSeconds: 1
+      # The pod never calls the Kubernetes API.
+      automountServiceAccountToken: false
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: agent
+          image: localhost/vxmk-agent:test
+          imagePullPolicy: Never
+          # Root, as agents run: Puppet sets the owner and mode of what it manages.
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+              add: [CHOWN, DAC_OVERRIDE, FOWNER]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: "2"
+              memory: 1Gi
+          env:
+            - name: VXM_CA_HOST
+              value: openvox-ca.vx-muro.svc
+            - name: VXM_ROLE
+              value: web
+            - name: VXM_WEIGHT
+              value: "4"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent-web2
+  namespace: vx-muro
+  labels:
+    app: agent
+    host: web2
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: agent
+      host: web2
+  template:
+    metadata:
+      labels:
+        app: agent
+        host: web2
+    spec:
+      hostname: web2
+      terminationGracePeriodSeconds: 1
+      # The pod never calls the Kubernetes API.
+      automountServiceAccountToken: false
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: agent
+          image: localhost/vxmk-agent:test
+          imagePullPolicy: Never
+          # Root, as agents run: Puppet sets the owner and mode of what it manages.
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+              add: [CHOWN, DAC_OVERRIDE, FOWNER]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: "2"
+              memory: 1Gi
+          env:
+            - name: VXM_CA_HOST
+              value: openvox-ca.vx-muro.svc
+            - name: VXM_ROLE
+              value: web
+            - name: VXM_WEIGHT
+              value: "7"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent-mon1
+  namespace: vx-muro
+  labels:
+    app: agent
+    host: mon1
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: agent
+      host: mon1
+  template:
+    metadata:
+      labels:
+        app: agent
+        host: mon1
+    spec:
+      hostname: mon1
+      terminationGracePeriodSeconds: 1
+      # The pod never calls the Kubernetes API.
+      automountServiceAccountToken: false
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: agent
+          image: localhost/vxmk-agent:test
+          imagePullPolicy: Never
+          # Root, as agents run: Puppet sets the owner and mode of what it manages.
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+              add: [CHOWN, DAC_OVERRIDE, FOWNER]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: "2"
+              memory: 1Gi
+          env:
+            - name: VXM_CA_HOST
+              value: openvox-ca.vx-muro.svc
+            - name: VXM_ROLE
+              value: mon
+            - name: VXM_WEIGHT
+              value: "4.0"

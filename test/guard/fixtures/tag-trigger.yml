@@ -1,0 +1,11 @@
+name: tag-trigger
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  j:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: task lint

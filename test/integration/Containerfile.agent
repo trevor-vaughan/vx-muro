@@ -1,0 +1,18 @@
+# OpenVox agent driven by the suites with `podman exec`. It runs as root, as
+# agents normally do, so collected resources (sshkey, files) can be applied.
+# stream10, the digest scripts/unit-check.sh uses (docs/maintainer/release.md, "Updating pins").
+FROM quay.io/centos/centos:stream10@sha256:cd6f26541b81c79888f35ef10f0df31add383717774d84f3b73cec3d742f1a01
+
+# OpenVox package versions are pinned to those the parity results were recorded with.
+# The release RPM's URL has no version, so its content is checked before it is installed (same section).
+RUN curl -fsSLo /tmp/openvox-release.rpm https://yum.voxpupuli.org/openvox8-release-el-10.noarch.rpm && \
+    echo 'b01e0f50eca222e2efe0e1b249cb52f4151221cbca8064633ec849f211c1badb  /tmp/openvox-release.rpm' | sha256sum -c - && \
+    dnf -y install /tmp/openvox-release.rpm && \
+    rm /tmp/openvox-release.rpm && \
+    dnf -y install openvox-agent-8.34.0-1.el10 jq && \
+    dnf clean all
+
+ENV PATH=/opt/puppetlabs/puppet/bin:${PATH}
+
+COPY images/agent/ /usr/local/bin/
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

@@ -1,0 +1,5 @@
+#!/bin/sh
+# kubectl for the cluster suites (scripts/integration-k8s.sh puts this
+# directory first on PATH): minikube's own kubectl, always on the test
+# profile's cluster and in the stack's namespace.
+exec minikube -p "${VXM_K8S_PROFILE:-vx-muro}" kubectl -- -n vx-muro "$@"

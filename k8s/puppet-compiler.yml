@@ -1,0 +1,131 @@
+# Puppet compilers: OpenVox Server with the CA disabled, its certificate
+# from openvox-ca, and openvoxdb-termini pointed at vx-muro
+# (VXM_ROLE=openvoxdb of test/integration/images/server/entrypoint.sh, with
+# OPENVOXDB_URL the vx-muro Service).
+#
+# A StatefulSet, not a Deployment: vx-muro admits a compiler by its exact
+# certname (identity_map), so each replica needs a name known in advance
+# that survives a restart. The certname is the pod name, puppet-compiler-<n>,
+# and its certificate lives on the replica's own claim, so a replaced pod
+# comes back as the same identity. Scaling down deletes the claim; the
+# certificate stays signed at the CA (clean it there before scaling up).
+#
+# Agents reach the compilers through the puppet-compiler Service (load
+# balanced) or one replica through the headless puppet-compiler-pods
+# Service (puppet-compiler-<n>.puppet-compiler-pods.vx-muro.svc); the
+# certificate carries both names.
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: puppet-compiler
+  namespace: vx-muro
+  labels:
+    app: puppet-compiler
+spec:
+  selector:
+    app: puppet-compiler
+  ports:
+    - name: https
+      port: 8140
+      targetPort: https
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: puppet-compiler-pods
+  namespace: vx-muro
+  labels:
+    app: puppet-compiler
+spec:
+  clusterIP: None
+  selector:
+    app: puppet-compiler
+  ports:
+    - name: https
+      port: 8140
+      targetPort: https
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: puppet-compiler
+  namespace: vx-muro
+  labels:
+    app: puppet-compiler
+spec:
+  replicas: 2
+  serviceName: puppet-compiler-pods
+  podManagementPolicy: Parallel
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Delete
+    whenScaled: Delete
+  selector:
+    matchLabels:
+      app: puppet-compiler
+  template:
+    metadata:
+      labels:
+        app: puppet-compiler
+        # Admitted to vx-muro's 8081 (networkPolicy in vx-muro-values.yaml).
+        vx-muro-access/compiler: "true"
+    spec:
+      # The pod never calls the Kubernetes API.
+      automountServiceAccountToken: false
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: puppet-compiler
+          image: localhost/vxmk-server:test
+          imagePullPolicy: Never
+          # Root to configure the server, which then drops to the user puppet.
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+              add: [CHOWN, DAC_OVERRIDE, FOWNER, KILL, SETGID, SETUID]
+          resources:
+            requests:
+              cpu: 250m
+              memory: 1Gi
+            limits:
+              cpu: "4"
+              memory: 2Gi
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: VXM_ROLE
+              value: openvoxdb
+            - name: VXM_CA_HOST
+              value: openvox-ca.vx-muro.svc
+            - name: OPENVOXDB_URL
+              value: https://vx-muro.vx-muro.svc:8081
+            - name: VXM_DNS_ALT_NAMES
+              value: puppet-compiler,puppet-compiler.vx-muro.svc,puppet-compiler.vx-muro.svc.cluster.local,$(POD_NAME).puppet-compiler-pods.vx-muro.svc
+          ports:
+            - containerPort: 8140
+              name: https
+          readinessProbe:
+            exec:
+              command: [sh, -c, 'test -f /run/vxm-ready && curl -sfk --max-time 4 https://localhost:8140/status/v1/simple | grep -q running']
+            periodSeconds: 5
+            timeoutSeconds: 5
+          startupProbe:
+            exec:
+              command: [sh, -c, 'test -f /run/vxm-ready']
+            periodSeconds: 5
+            failureThreshold: 120
+          volumeMounts:
+            - name: ssl
+              mountPath: /etc/puppetlabs/puppet/ssl
+  volumeClaimTemplates:
+    - metadata:
+        name: ssl
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests:
+            storage: 100Mi

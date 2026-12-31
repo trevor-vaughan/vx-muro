@@ -1,0 +1,75 @@
+name: 07 scaling the compilers - a new replica is refused until identityMap lists it
+# puppet-compiler-2 gets a certificate from the CA like the others, but
+# vx-muro refuses any certname not in identity_map. helm upgrade adding it
+# to identityMap restarts vx-muro with it (the chart's checksum/config).
+# The last test case scales back and removes it everywhere, so the suite can
+# run again on the same stack.
+vars:
+  root: "."
+  profile: "vx-muro"
+  c2: "puppet-compiler-2.puppet-compiler-pods.vx-muro.svc"
+  vxm_url: "https://vx-muro.vx-muro.svc:8081"
+
+testcases:
+  - name: a third replica, not in identityMap, is refused by vx-muro and cannot compile
+    steps:
+      # A certificate left from an earlier run would stop the new replica's bootstrap.
+      - type: exec
+        script: >-
+          if kubectl exec deployment/openvox-ca -- puppetserver ca list --all | grep -w puppet-compiler-2 >/dev/null; then
+          kubectl exec deployment/openvox-ca -- puppetserver ca clean --certname puppet-compiler-2; fi;
+          kubectl scale statefulset/puppet-compiler --replicas=3 &&
+          kubectl rollout status statefulset/puppet-compiler --timeout=900s
+        assertions:
+          - result.code ShouldEqual 0
+      - type: exec
+        script: kubectl exec puppet-compiler-2 -- vxm-curl puppet-compiler-2 {{.vxm_url}}/pdb/meta/v1/version
+        assertions:
+          - result.code ShouldNotEqual 0
+          - result.systemout ShouldStartWith "HTTP 000"
+          - result.systemerr ShouldContainSubstring "alert bad certificate"
+      - type: exec
+        script: kubectl exec deployment/agent-mon1 -- vxm-agent-run {{.c2}}
+        assertions:
+          - result.code ShouldNotEqual 0
+          - result.systemerr ShouldContainSubstring "Could not retrieve catalog from remote server"
+
+  - name: once identityMap lists it, the new replica compiles and collects everything
+    steps:
+      - type: exec
+        script: >-
+          helm upgrade vx-muro {{.root}}/charts/vx-muro --kube-context {{.profile}} -n vx-muro --reuse-values
+          --set identityMap.puppet-compiler-2=compiler --wait --timeout 600s
+        assertions:
+          - result.code ShouldEqual 0
+      - type: agent-run
+        host: mon1
+        server: "{{.c2}}"
+      - type: collected
+        host: mon1
+        server: "{{.c2}}"
+        assertions:
+          - result.value ShouldEqual "{{.complete}}"
+
+  # --set identityMap.puppet-compiler-2=null does not remove a key that
+  # --reuse-values brings back, so the values are rewritten without it.
+  - name: scaled back to two replicas, without puppet-compiler-2 in identityMap or at the CA
+    steps:
+      - type: exec
+        script: >-
+          kubectl scale statefulset/puppet-compiler --replicas=2 &&
+          kubectl wait --for=delete pod/puppet-compiler-2 --timeout=300s &&
+          values=$(mktemp) &&
+          helm get values vx-muro --kube-context {{.profile}} -n vx-muro -o json |
+          jq 'del(.identityMap["puppet-compiler-2"])' >"$values" &&
+          helm upgrade vx-muro {{.root}}/charts/vx-muro --kube-context {{.profile}} -n vx-muro --reset-values
+          -f "$values" --wait --timeout 600s && rm -f "$values" &&
+          kubectl exec deployment/openvox-ca -- puppetserver ca clean --certname puppet-compiler-2
+        assertions:
+          - result.code ShouldEqual 0
+      - type: exec
+        script: kubectl get configmap vx-muro -o jsonpath='{.data.vx-muro\.yaml}'
+        assertions:
+          - result.code ShouldEqual 0
+          - 'result.systemout ShouldContainSubstring "puppet-compiler-1: compiler"'
+          - result.systemout ShouldNotContainSubstring "puppet-compiler-2"

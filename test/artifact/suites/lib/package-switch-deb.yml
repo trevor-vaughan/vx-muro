@@ -1,0 +1,61 @@
+executor: package-switch-deb
+input:
+  name: ""         # running container from package-systemd, systemd faked
+  dist: ""
+  version: ""
+  pkg: ""          # the installed package, under test
+  conflicts: ""    # the other variant, switched to and back
+  fips: ""         # "1" if "pkg" is the FIPS build
+  other_fips: ""   # "1" if "conflicts" is
+  fips_module: ""  # the Taskfile's FIPS_MODULE
+
+# deb only: the switch to the other variant and back, a purge of the
+# swapped-out package in between, then what apt-get install of the other
+# variant does.
+steps:
+  - type: package-swap
+    name: "{{.input.name}}"
+    kind: deb
+    dist: "{{.input.dist}}"
+    version: "{{.input.version}}"
+    from: "{{.input.pkg}}"
+    to: "{{.input.conflicts}}"
+    to_fips: "{{.input.other_fips}}"
+    fips_module: "{{.input.fips_module}}"
+  # The swapped-out package is removed, not purged; purging it later
+  # keeps what the package that now ships the service uses.
+  - type: exec
+    script: |
+      #!/bin/bash
+      set -euo pipefail
+      podman exec {{.input.name}} pkgtool deb purge {{.input.pkg}} 2>&1
+      podman exec {{.input.name}} pkgtool deb calls
+      podman exec {{.input.name}} pkgtool deb state
+    assertions:
+      - result.code ShouldEqual 0
+      - 'result.systemout ShouldContainSubstring "vx-muro: {{.input.conflicts}} ships the vx-muro service now; /etc/vx-muro and the store are kept"'
+      - 'result.systemout ShouldMatchRegex "\nvx-muro: \nother: \n/etc/vx-muro present\n/etc/vx-muro/vx-muro\.yaml present\n/var/lib/private/vx-muro/vx-muro\.db present\n/var/lib/vx-muro present$"'
+  - type: package-swap
+    name: "{{.input.name}}"
+    kind: deb
+    dist: "{{.input.dist}}"
+    version: "{{.input.version}}"
+    from: "{{.input.conflicts}}"
+    to: "{{.input.pkg}}"
+    to_fips: "{{.input.fips}}"
+    fips_module: "{{.input.fips_module}}"
+  # apt-get install of the other build removes this one first, as a plain
+  # removal its scripts cannot tell from any other: the service is stopped
+  # and disabled, and the new package's message says it is neither
+  # enabled nor started. dpkg -i (above) is the switch that keeps it.
+  - type: exec
+    script: |
+      #!/bin/bash
+      set -euo pipefail
+      podman exec {{.input.name}} touch /run/vxmtest/enabled /run/vxmtest/active
+      podman exec {{.input.name}} pkgtool deb install /dist/{{.input.conflicts}}_{{.input.version}}_linux_amd64.deb 2>&1
+      podman exec {{.input.name}} pkgtool deb calls
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout ShouldContainSubstring "the service is neither enabled nor started"
+      - 'result.systemout ShouldMatchRegex "\nvx-muro: disable --now vx-muro,is-active --quiet vx-muro,is-enabled --quiet vx-muro\nother: daemon-reload$"'

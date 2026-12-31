@@ -1,0 +1,65 @@
+name: 04 store loss - the claim is deleted; collection is partial, then complete after every host runs
+# Losing vx-muro's PersistentVolumeClaim is deleting the store
+# (docs/user/recovery.md, "Deleting the store"). helm upgrade recreates the
+# claim and restores the replica. Until every exporter has run again,
+# collections hold what has repopulated, and vx-muro warns that the store
+# is younger than run_interval.
+vars:
+  root: "."
+  profile: "vx-muro"
+  svc: "puppet-compiler.vx-muro.svc"
+
+testcases:
+  - name: with the claim deleted and recreated, collection succeeds with what has repopulated and warns
+    steps:
+      - type: exec
+        script: >-
+          kubectl scale deployment/vx-muro --replicas=0 &&
+          kubectl wait --for=delete pod -l app.kubernetes.io/name=vx-muro --timeout=300s &&
+          kubectl delete pvc vx-muro --wait=true --timeout=300s &&
+          helm upgrade vx-muro {{.root}}/charts/vx-muro --kube-context {{.profile}} -n vx-muro --reuse-values --wait --timeout 600s &&
+          kubectl get pvc vx-muro -o jsonpath='{.status.phase}'
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldEndWith "Bound"
+      - type: metric
+        metric: vx_muro_hosts{state="active"}
+        zero_if_absent: "yes"
+        assertions:
+          - result.value ShouldEqual 0
+      - type: agent-run
+        host: web1
+        server: "{{.svc}}"
+      - type: agent-run
+        host: mon1
+        server: "{{.svc}}"
+      - type: exec
+        script: >-
+          kubectl exec deployment/agent-mon1 -- jq -r '[.resources[] | select(.type == "Nagios_host") | .title] | sort | join(",")'
+          /var/tmp/catalog-{{.svc}}.json
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldEqual "web1"
+      - type: exec
+        script: kubectl logs deployment/vx-muro
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring "store is younger than run_interval"
+
+  - name: after every host has run once, collection is complete again
+    steps:
+      - type: agent-run
+        host: web2
+        server: "{{.svc}}"
+      - type: agent-run
+        host: mon1
+        server: "{{.svc}}"
+      - type: collected
+        host: mon1
+        server: "{{.svc}}"
+        assertions:
+          - result.value ShouldEqual "{{.complete}}"
+      - type: metric
+        metric: vx_muro_hosts{state="active"}
+        assertions:
+          - result.value ShouldEqual 3

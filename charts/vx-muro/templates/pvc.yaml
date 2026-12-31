@@ -1,0 +1,20 @@
+{{- if not .Values.persistence.existingClaim }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "vx-muro.fullname" . }}
+  labels:
+    {{- include "vx-muro.labels" . | nindent 4 }}
+  annotations:
+    # helm uninstall, or an upgrade that sets existingClaim, leaves the store.
+    helm.sh/resource-policy: keep
+spec:
+  accessModes:
+    - ReadWriteOnce
+  {{- with .Values.persistence.storageClass }}
+  storageClassName: {{ . | quote }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.persistence.size | quote }}
+{{- end }}

@@ -1,0 +1,19 @@
+executor: collected
+# The exported resources (Nagios_host, Vxmtest::Thing, Sshkey) host's last
+# catalog from server holds, as sorted Type[title] joined by commas.
+input:
+  host: ""
+  server: ""
+steps:
+  - type: exec
+    script: >-
+      kubectl exec deployment/agent-{{.input.host}} -- jq -r '[.resources[] | select(.type == "Nagios_host" or
+      .type == "Vxmtest::Thing" or .type == "Sshkey") | .type + "[" + .title + "]"] | sort | join(",")'
+      /var/tmp/catalog-{{.input.server}}.json
+    assertions:
+      - result.code ShouldEqual 0
+    vars:
+      value:
+        from: result.systemout
+output:
+  value: "{{.value}}"

@@ -1,0 +1,26 @@
+{{- /*
+vx-muro.yaml. The chart owns the listeners, the data directory, the TLS paths
+(where the Secrets are mounted) and write_timeout (from writeTimeoutSeconds,
+which also sets the grace period); values.schema.json refuses them in config.
+Everything else in config passes through; vx-muro refuses unknown keys at start.
+*/}}
+{{- $cfg := deepCopy .Values.config -}}
+{{- $_ := set $cfg "site" .Values.site -}}
+{{- $_ = set $cfg "identity_map" .Values.identityMap -}}
+{{- $_ = set $cfg "listen" "0.0.0.0:8081" -}}
+{{- $_ = set $cfg "metrics_listen" "0.0.0.0:9150" -}}
+{{- $_ = set $cfg "data_dir" "/var/lib/vx-muro/store" -}}
+{{- $_ = set $cfg "cert" "/etc/vx-muro/tls/tls.crt" -}}
+{{- $_ = set $cfg "key" "/etc/vx-muro/tls/tls.key" -}}
+{{- $_ = set $cfg "trust_bundle" "/etc/vx-muro/tls/ca.crt" -}}
+{{- $_ = set $cfg "crl_source" (.Values.crl.source | default "/etc/vx-muro/crl/crl.pem") -}}
+{{- $_ = set $cfg "write_timeout" (printf "%ds" (int .Values.writeTimeoutSeconds)) -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "vx-muro.fullname" . }}
+  labels:
+    {{- include "vx-muro.labels" . | nindent 4 }}
+data:
+  vx-muro.yaml: |
+    {{- toYaml $cfg | nindent 4 }}

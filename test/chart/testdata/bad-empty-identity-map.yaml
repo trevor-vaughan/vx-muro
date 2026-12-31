@@ -1,0 +1,7 @@
+# Invalid: an empty identity map (no client could connect).
+site: puppet.example.com
+identityMap: {}
+crl:
+  source: https://ca.example.com:8140/puppet-ca/v1/certificate_revocation_list/ca
+tls:
+  existingSecret: vx-muro-tls

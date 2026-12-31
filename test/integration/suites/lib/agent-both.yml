@@ -1,0 +1,18 @@
+executor: agent-both
+input:
+  host: ""
+steps:
+  - type: exec
+    script: podman exec vxmi-{{.input.host}} vxm-agent-run server
+    assertions:
+      - result.code ShouldEqual 0
+  - type: exec
+    script: podman exec vxmi-{{.input.host}} vxm-agent-run server-pdb
+    assertions:
+      - result.code ShouldEqual 0
+  # OpenVoxDB queues commands; the next compile must see this run's data.
+  - type: exec
+    script: podman exec vxmi-openvoxdb pdb-drain
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout ShouldContainSubstring drained

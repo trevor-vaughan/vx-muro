@@ -1,0 +1,24 @@
+#!/bin/bash
+# vxm-curl CERTNAME PATH|URL [curl options...]
+# One mTLS request as CERTNAME (a certificate this CA generated). PATH goes to
+# vx-muro (https://localhost:8081); a full https:// URL goes where it says.
+# Prints "HTTP <status>" then the body; exits with curl's exit status, so a
+# refused handshake is a non-zero exit.
+set -uo pipefail
+name=${1:?usage: vxm-curl CERTNAME PATH|URL [curl options...]}
+target=${2:?usage: vxm-curl CERTNAME PATH|URL [curl options...]}
+shift 2
+case "$target" in
+    https://*) url=$target ;;
+    *) url=https://localhost:8081$target ;;
+esac
+ssl=/etc/puppetlabs/puppet/ssl
+body=$(mktemp)
+status=$(curl -sS -o "$body" -w '%{http_code}' \
+    --cert "$ssl/certs/$name.pem" --key "$ssl/private_keys/$name.pem" --cacert "$ssl/certs/ca.pem" \
+    "$@" "$url")
+rc=$?
+echo "HTTP $status"
+cat "$body"
+rm -f "$body"
+exit "$rc"

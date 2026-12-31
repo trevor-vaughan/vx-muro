@@ -1,0 +1,14 @@
+# NetworkPolicy on with only a metrics peer: no rule for 8081 (an ingress rule without peers would admit everyone).
+site: puppet.example.com
+identityMap:
+  compiler.example.com: compiler
+crl:
+  source: https://puppetserver-ca.puppet.svc:8140/puppet-ca/v1/certificate_revocation_list/ca
+tls:
+  existingSecret: vx-muro-tls
+networkPolicy:
+  enabled: true
+  metricsSelector:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: monitoring

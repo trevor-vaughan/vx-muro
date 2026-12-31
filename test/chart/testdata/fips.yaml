@@ -1,0 +1,11 @@
+# defaults.yaml with the FIPS snapshot image: only the image tag differs.
+site: puppet.example.com
+identityMap:
+  compiler.example.com: compiler
+  reader.example.com: reader
+crl:
+  source: https://puppetserver-ca.puppet.svc:8140/puppet-ca/v1/certificate_revocation_list/ca
+tls:
+  existingSecret: vx-muro-tls
+image:
+  tag: 0.0.0-SNAPSHOT-abc1234-fips-amd64

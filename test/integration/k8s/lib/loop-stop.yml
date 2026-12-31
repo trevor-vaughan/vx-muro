@@ -1,0 +1,9 @@
+executor: loop-stop
+# Stops host's loop (loop-start) after its run in progress and prints its log.
+input:
+  host: ""
+steps:
+  - type: exec
+    script: kubectl exec deployment/agent-{{.input.host}} -- vxm-agent-loop stop
+    assertions:
+      - result.code ShouldEqual 0

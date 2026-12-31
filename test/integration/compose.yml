@@ -1,0 +1,131 @@
+# Integration stack: vx-muro beside OpenVox Server, and the same code on a
+# second OpenVox Server backed by the stock OpenVoxDB for parity.
+#
+#   server      openvox-server + built-in CA (autosign) + openvoxdb-termini,
+#               vx-muro on 127.0.0.1:8081 (certificate from `vx-muro setup`);
+#               suite 06 adds a second instance on 127.0.0.1:8082
+#   server-pdb  openvox-server, CA disabled, terminus -> openvoxdb
+#   openvoxdb   stock OpenVoxDB; postgres is its database
+#   web1 web2 mon1  agents; the suites run them against each server in turn
+#
+# Run it through `task integration` (scripts/integration.sh), which builds the
+# images and binaries first. Nothing is published on host ports; the suites
+# use `podman exec`.
+name: vx-muro-integration
+
+# Health checks are run by scripts/integration.sh (`podman healthcheck run`):
+# podman's own scheduling needs systemd, which a nested container lacks. For
+# the same reason logs go to files (k8s-file), not journald.
+x-logging: &logging
+  logging:
+    driver: k8s-file
+
+x-server: &server
+  <<: *logging
+  image: localhost/vxmi-server:latest
+  build:
+    context: .
+    dockerfile: Containerfile.server
+
+x-agent: &agent
+  <<: *logging
+  image: localhost/vxmi-agent:latest
+  build:
+    context: .
+    dockerfile: Containerfile.agent
+
+services:
+  server:
+    <<: *server
+    container_name: vxmi-server
+    hostname: server
+    environment:
+      VXM_ROLE: vx-muro
+    volumes:
+      - ./code/environments:/etc/puppetlabs/code/environments:ro,z
+      - ./bin:/opt/vxmtest/bin:ro,z
+      - ${VXM_OUT:-../../.test-output/integration}:/opt/vxmtest/out:z
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /run/vxm-ready && curl -sfk https://localhost:8140/status/v1/simple | grep -q running && curl -sf -o /dev/null http://127.0.0.1:9150/metrics"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 120s
+
+  server-pdb:
+    <<: *server
+    container_name: vxmi-server-pdb
+    hostname: server-pdb
+    environment:
+      VXM_ROLE: openvoxdb
+      VXM_CA_HOST: server
+      OPENVOXDB_URL: https://openvoxdb:8081
+    volumes:
+      - ./code/environments:/etc/puppetlabs/code/environments:ro,z
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /run/vxm-ready && curl -sfk https://localhost:8140/status/v1/simple | grep -q running"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 120s
+
+  postgres:
+    <<: *logging
+    image: docker.io/postgres:18.4-alpine@sha256:9a8afca54e7861fd90fab5fdf4c42477a6b1cb7d293595148e674e0a3181de15
+    container_name: vxmi-postgres
+    hostname: postgres
+    environment:
+      POSTGRES_DB: openvoxdb
+      POSTGRES_USER: openvoxdb
+      POSTGRES_PASSWORD: openvoxdb
+    volumes:
+      - ./images/postgres:/docker-entrypoint-initdb.d:ro,z
+      # Named: `podman-compose down -v` leaves the image's anonymous volume behind.
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U openvoxdb -d openvoxdb"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  openvoxdb:
+    <<: *logging
+    image: localhost/vxmi-openvoxdb:latest
+    build:
+      context: .
+      dockerfile: Containerfile.openvoxdb
+    container_name: vxmi-openvoxdb
+    hostname: openvoxdb
+    environment:
+      VXM_CA_HOST: server
+      PGHOST: postgres
+      PGDATABASE: openvoxdb
+      PGUSER: openvoxdb
+      PGPASSWORD: openvoxdb
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sfk https://localhost:8081/status/v1/simple | grep -q running"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 120s
+
+  web1:
+    <<: *agent
+    container_name: vxmi-web1
+    hostname: web1
+    environment: {VXM_CA_HOST: server, VXM_ROLE: web, VXM_WEIGHT: "4"}
+
+  web2:
+    <<: *agent
+    container_name: vxmi-web2
+    hostname: web2
+    environment: {VXM_CA_HOST: server, VXM_ROLE: web, VXM_WEIGHT: "7"}
+
+  mon1:
+    <<: *agent
+    container_name: vxmi-mon1
+    hostname: mon1
+    environment: {VXM_CA_HOST: server, VXM_ROLE: mon, VXM_WEIGHT: "4.0"}
+
+volumes:
+  pgdata:

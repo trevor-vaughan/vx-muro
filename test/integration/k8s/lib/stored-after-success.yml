@@ -1,0 +1,25 @@
+executor: stored-after-success
+# After loop-stop: proves the last successful run in host's loop log reached
+# the store, facts and catalog. The facts vx-muro holds for host carry vxm_run
+# (the run's start epoch, see loop-start), and no run started after the loop
+# stopped, so losing that run's facts leaves an older vxm_run. Its catalog was
+# compiled after it started, so losing that leaves a catalog_timestamp before
+# the start. (A later run that failed part-way may have stored its facts or
+# catalog: either is then newer.)
+input:
+  host: ""
+steps:
+  - type: exec
+    script: |
+      set -euo pipefail
+      last=$(kubectl exec deployment/agent-{{.input.host}} -- awk '$1 == 0 {s = $2} END {print s + 0}' /var/tmp/loop.log)
+      [ "$last" -gt 0 ] || { echo "no successful run in the loop log"; exit 1; }
+      stored=$(kubectl exec deployment/openvox-ca -- vxm-curl reader https://vx-muro.vx-muro.svc:8081/v1/hosts/{{.input.host}}/facts | tail -n +2 | jq -r .values.vxm_run)
+      echo "last successful run started $last; stored facts are from the run started $stored"
+      [ "$stored" -ge "$last" ]
+      catalog=$(kubectl exec deployment/openvox-ca -- vxm-curl reader https://vx-muro.vx-muro.svc:8081/v1/hosts/{{.input.host}} | tail -n +2 |
+        jq -er '.catalog_timestamp | sub("\\.[0-9]+Z$"; "Z") | fromdate')
+      echo "stored catalog is from $catalog"
+      [ "$catalog" -ge "$last" ]
+    assertions:
+      - result.code ShouldEqual 0

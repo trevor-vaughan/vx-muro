@@ -1,0 +1,6 @@
+# Invalid: neither crl.source nor crl.existingSecret.
+site: puppet.example.com
+identityMap:
+  compiler.example.com: compiler
+tls:
+  existingSecret: vx-muro-tls

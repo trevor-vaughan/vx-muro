@@ -1,0 +1,109 @@
+# Lint, MegaLinter, unit tests and the cheap packaging gates (chart, unit file,
+# GoReleaser config).
+# Nothing here publishes. task ci:guard (run by ci.yml) enforces the allow-list
+# in test/guard; outputs go only to upload-artifact and, from the megalinter
+# job, to a comment on the pull request. Every other job is read-only.
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  MODE: llm
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go install github.com/go-task/task/v3/cmd/task@v3.55.0
+      - run: task lint
+      - run: task vuln
+  # Shared linters from https://github.com/trevor-vaughan/megalint-config.
+  megalinter:
+    runs-on: ubuntu-24.04
+    # The action stops MegaLinter after 45 minutes; the job outlasts it plus the image pull.
+    timeout-minutes: 60
+    # The one write permission in CI: the summary comment on the pull request.
+    # A pull request from a fork gets a read-only token, so no comment.
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: trevor-vaughan/megalint-config@7ec431e73e065874b4c42965a1381f9edab98a40 # v0.7.1
+        with:
+          validate-all-codebase: true
+          github-comment: true
+          megalinter-image: ghcr.io/trevor-vaughan/megalinter-custom-flavor:0.7.1-ml10.2.0@sha256:8dbf3030fd838d6654487f81329911112c8f1c44b69641f4cb72654c2194e225
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: megalinter-reports
+          path: megalinter-reports/
+          if-no-files-found: ignore
+          retention-days: 7
+  test:
+    runs-on: ubuntu-24.04
+    # task test gives go test a 30 minute timeout; the job outlasts it plus the build.
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        crypto: [standard, fips]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go install github.com/go-task/task/v3/cmd/task@v3.55.0
+      - if: matrix.crypto == 'standard'
+        run: task test
+      - if: matrix.crypto == 'fips'
+        run: task test:fips
+  # The SQLite drivers behind build tags; mattn needs cgo and the runner's gcc.
+  drivers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go install github.com/go-task/task/v3/cmd/task@v3.55.0
+      - run: task test:drivers
+  packaging:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go install github.com/go-task/task/v3/cmd/task@v3.55.0
+      - run: task tools chart:lint chart:test unit:check release:check release:test

@@ -1,0 +1,92 @@
+# OpenVox CA: OpenVox Server's built-in CA, autosigning, and nothing else
+# (VXM_ROLE=ca of test/integration/images/server/entrypoint.sh). Compilers,
+# agents and vx-muro reach it as openvox-ca.vx-muro.svc: for certificates,
+# and for the CRL (vx-muro's crl.source, the compilers' bootstrap), so the
+# CA's own certificate carries the Service names.
+#
+# Applied by k8s/minikube-deploy.sh, which builds and loads the image. CA
+# state lives in the container: a new CA pod is a new CA, and every
+# certificate issued before it is worthless (minikube-deploy.sh --force
+# rebuilds the whole stack).
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: openvox-ca
+  namespace: vx-muro
+  labels:
+    app: openvox-ca
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: openvox-ca
+  template:
+    metadata:
+      labels:
+        app: openvox-ca
+        # The suites read /v1 and vx-muro's metrics from this pod
+        # (networkPolicy in vx-muro-values.yaml).
+        vx-muro-access/reader: "true"
+        vx-muro-access/metrics: "true"
+    spec:
+      # The certname is the short host name.
+      hostname: openvox-ca
+      # The pod never calls the Kubernetes API.
+      automountServiceAccountToken: false
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: openvox-ca
+          image: localhost/vxmk-server:test
+          imagePullPolicy: Never
+          # Root to configure the server, which then drops to the user puppet.
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+              add: [CHOWN, DAC_OVERRIDE, FOWNER, KILL, SETGID, SETUID]
+          resources:
+            requests:
+              cpu: 250m
+              memory: 1Gi
+            limits:
+              cpu: "4"
+              memory: 2Gi
+          env:
+            - name: VXM_ROLE
+              value: ca
+            - name: VXM_DNS_ALT_NAMES
+              value: openvox-ca,openvox-ca.vx-muro.svc,openvox-ca.vx-muro.svc.cluster.local
+          ports:
+            - containerPort: 8140
+              name: https
+          # The same check as the compose stack's health check.
+          readinessProbe:
+            exec:
+              command: [sh, -c, 'test -f /run/vxm-ready && curl -sfk --max-time 4 https://localhost:8140/status/v1/simple | grep -q running']
+            periodSeconds: 5
+            timeoutSeconds: 5
+          startupProbe:
+            exec:
+              command: [sh, -c, 'test -f /run/vxm-ready']
+            periodSeconds: 5
+            failureThreshold: 120
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: openvox-ca
+  namespace: vx-muro
+  labels:
+    app: openvox-ca
+spec:
+  selector:
+    app: openvox-ca
+  ports:
+    - name: https
+      port: 8140
+      targetPort: https

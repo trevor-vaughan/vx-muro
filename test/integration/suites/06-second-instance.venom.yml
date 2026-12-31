@@ -1,0 +1,172 @@
+name: 06 second instance - write timeouts and the CA's live CRL endpoint
+# vx-muro2 (vxm-ctl start vx-muro2) runs beside the main instance on
+# 127.0.0.1:8082 with its own store, metrics on 127.0.0.1:9151, a 1ns
+# write_timeout, and crl_source set to the CA's CRL endpoint over https.
+# It revokes the revokelive certificate, which cannot be undone.
+vars:
+  ps_log: "/var/log/puppetlabs/puppetserver/foreground.log"
+  second: "https://localhost:8082"
+  second_metrics_port: "9151"
+  main_facts_commands: 'vx_muro_command_duration_seconds_count{command="replace_facts"}'
+  main_catalog_commands: 'vx_muro_command_duration_seconds_count{command="replace_catalog"}'
+  second_config: "/etc/vx-muro/vx-muro2.yaml"
+  ca_crl_url: "https://server:8140/puppet-ca/v1/certificate_revocation_list/ca"
+  facts_path: "/pdb/query/v4/nodes/web1/facts"
+
+testcases:
+  - name: the second instance loads its CRL from the CA's endpoint
+    steps:
+      # serve refuses to start when the first CRL load fails.
+      - type: exec
+        script: podman exec vxmi-server vxm-ctl start vx-muro2
+        assertions:
+          - result.code ShouldEqual 0
+      # A second start must not replace the pidfile of the one that runs.
+      - type: exec
+        script: podman exec vxmi-server vxm-ctl start vx-muro2 2>&1
+        assertions:
+          - result.code ShouldEqual 1
+          - result.systemout ShouldEqual "vx-muro2 is already running"
+      - type: exec
+        script: >-
+          podman exec vxmi-server grep -x 'crl_source: {{.ca_crl_url}}' {{.second_config}}
+        assertions:
+          - result.code ShouldEqual 0
+      - type: counter
+        metric: vx_muro_crl_last_refresh_success_timestamp_seconds
+        metrics_port: "{{.second_metrics_port}}"
+        assertions:
+          - result.value ShouldBeGreaterThan 0
+      - type: counter
+        metric: vx_muro_crl_refresh_failures_total
+        metrics_port: "{{.second_metrics_port}}"
+        assertions:
+          - result.value ShouldEqual 0
+      # The handshake passes; its own store has never seen web1.
+      - type: exec
+        script: podman exec vxmi-server vxm-curl revokelive {{.second}}{{.facts_path}}
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldStartWith "HTTP 404"
+          - result.systemout ShouldContainSubstring '{"error":"No information is known about node web1"}'
+
+  - name: a revocation on the CA is enforced after the next refresh from its endpoint
+    steps:
+      - type: counter
+        metric: vx_muro_crl_last_refresh_success_timestamp_seconds
+        metrics_port: "{{.second_metrics_port}}"
+        vars:
+          refreshed_before:
+            from: result.value
+      - type: exec
+        script: podman exec vxmi-server puppetserver ca revoke --certname revokelive
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring "has been revoked"
+      # crl_refresh_interval is 2s.
+      - type: exec
+        script: podman exec vxmi-server vxm-curl revokelive {{.second}}{{.facts_path}}
+        retry: 15
+        delay: 1
+        assertions:
+          - result.code ShouldNotEqual 0
+          - result.systemout ShouldStartWith "HTTP 000"
+          - result.systemerr ShouldContainSubstring "alert bad certificate"
+      - type: counter
+        metric: vx_muro_crl_last_refresh_success_timestamp_seconds
+        metrics_port: "{{.second_metrics_port}}"
+        assertions:
+          - result.value ShouldBeGreaterThan {{.refreshed_before}}
+      - type: counter
+        metric: vx_muro_crl_refresh_failures_total
+        metrics_port: "{{.second_metrics_port}}"
+        assertions:
+          - result.value ShouldEqual 0
+
+  - name: commands that miss write_timeout get 503 and the terminus fails over to the next server_urls entry
+    steps:
+      - type: exec
+        script: podman exec vxmi-server vxm-mode timeout
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring "mode timeout active"
+      - type: counter
+        metric: vx_muro_write_timeouts_total
+        metrics_port: "{{.second_metrics_port}}"
+        vars:
+          second_timeouts_before:
+            from: result.value
+      - type: counter
+        metric: vx_muro_write_timeouts_total
+        vars:
+          main_timeouts_before:
+            from: result.value
+      - type: counter
+        container: vxmi-server
+        file: "{{.ps_log}}"
+        pattern: "on 8082 at route https://localhost:8082/pdb/cmd/v1"
+        vars:
+          failovers_before:
+            from: result.value
+      - type: counter
+        metric: '{{.main_facts_commands}}'
+        vars:
+          main_facts_before:
+            from: result.value
+      - type: counter
+        metric: '{{.main_catalog_commands}}'
+        vars:
+          main_catalogs_before:
+            from: result.value
+      # soft_write_failure is false, so the run succeeds only if every
+      # command was accepted somewhere.
+      - type: exec
+        script: podman exec vxmi-web2 vxm-agent-run server
+        assertions:
+          - result.code ShouldEqual 0
+      - type: counter
+        metric: vx_muro_write_timeouts_total
+        metrics_port: "{{.second_metrics_port}}"
+        assertions:
+          - result.value ShouldBeGreaterThan {{.second_timeouts_before}}
+      - type: counter
+        metric: vx_muro_write_timeouts_total
+        assertions:
+          - result.value ShouldEqual {{.main_timeouts_before}}
+      # The main instance (second entry) applied both of web2's commands.
+      - type: counter
+        metric: '{{.main_facts_commands}}'
+        assertions:
+          - result.value ShouldBeGreaterThan {{.main_facts_before}}
+      - type: counter
+        metric: '{{.main_catalog_commands}}'
+        assertions:
+          - result.value ShouldBeGreaterThan {{.main_catalogs_before}}
+      - type: counter
+        container: vxmi-server
+        file: "{{.ps_log}}"
+        pattern: "on 8082 at route https://localhost:8082/pdb/cmd/v1"
+        assertions:
+          - result.value ShouldBeGreaterThan {{.failovers_before}}
+
+  - name: back to vx-muro alone
+    steps:
+      - type: exec
+        script: podman exec vxmi-server vxm-mode normal
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring "mode normal active"
+      - type: exec
+        script: podman exec vxmi-server vxm-ctl stop vx-muro2
+        assertions:
+          - result.code ShouldEqual 0
+      # Collection answered by vx-muro again: web2 gets every host's key.
+      - type: exec
+        script: podman exec vxmi-web2 vxm-agent-run server
+        assertions:
+          - result.code ShouldEqual 0
+      - type: collected
+        host: web2
+        types: "Sshkey"
+        assertions:
+          - result.value ShouldEqual "Sshkey[mon1],Sshkey[web1],Sshkey[web2]"

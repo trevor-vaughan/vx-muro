@@ -1,0 +1,39 @@
+# OpenVox Server with the stock openvoxdb-termini, and vx-muro beside it.
+# One image, three roles (entrypoint.sh, VXM_ROLE):
+#   vx-muro   - the built-in CA (autosign, allow-subject-alt-names) and
+#               vx-muro on 127.0.0.1:8081, its certificate from `vx-muro setup`
+#   ca        - the built-in CA only: the cluster test's openvox-ca, which
+#               uses this image through k8s/Containerfile.server
+#   openvoxdb - CA disabled (certificate from the CA server VXM_CA_HOST), the
+#               terminus pointed at OPENVOXDB_URL: the stock OpenVoxDB for
+#               parity in compose, the vx-muro Service for the cluster test's
+#               puppet-compiler (k8s/puppet-compiler.yml)
+# stream10, the digest scripts/unit-check.sh uses (docs/maintainer/release.md, "Updating pins").
+FROM quay.io/centos/centos:stream10@sha256:cd6f26541b81c79888f35ef10f0df31add383717774d84f3b73cec3d742f1a01
+
+# OpenVox package versions are pinned to those the parity results were recorded with.
+# The release RPM's URL has no version, so its content is checked before it is installed (same section).
+RUN curl -fsSLo /tmp/openvox-release.rpm https://yum.voxpupuli.org/openvox8-release-el-10.noarch.rpm && \
+    echo 'b01e0f50eca222e2efe0e1b249cb52f4151221cbca8064633ec849f211c1badb  /tmp/openvox-release.rpm' | sha256sum -c - && \
+    dnf -y install /tmp/openvox-release.rpm && \
+    rm /tmp/openvox-release.rpm && \
+    dnf -y install openvox-server-8.19.0-1.el10 openvoxdb-termini-8.19.0-1.el10 openvox-agent-8.34.0-1.el10 sqlite python3 jq procps-ng openssl && \
+    dnf clean all
+
+# Small heap for the test stack. The JRuby pool defaults to one instance per
+# CPU (at most 4), and every vxm-mode reload (SIGHUP) builds a new pool: 4
+# instances in 512m ran out of heap after a run's worth of reloads. Two
+# suffice for agents that run one at a time, on any host.
+RUN echo 'JAVA_ARGS="-Xms512m -Xmx512m -XX:ReservedCodeCacheSize=256m"' >> /etc/sysconfig/puppetserver && \
+    sed -i 's/^\( *\)#max-active-instances: 1$/\1max-active-instances: 2/' /etc/puppetlabs/puppetserver/conf.d/puppetserver.conf && \
+    grep -q '^ *max-active-instances: 2$' /etc/puppetlabs/puppetserver/conf.d/puppetserver.conf
+
+ENV PATH=/opt/puppetlabs/server/bin:/opt/puppetlabs/puppet/bin:${PATH}
+
+COPY images/server/ /usr/local/bin/
+# Built on the host (task build, CGO_ENABLED=0): a static binary.
+COPY bin/vx-muro /usr/local/bin/vx-muro
+
+# puppetserver drops to the `puppet` user itself (runuser); vx-muro runs as
+# `puppet` too (vxm-ctl). The entrypoint needs root for that and to configure.
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

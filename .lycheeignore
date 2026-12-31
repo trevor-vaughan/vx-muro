@@ -1,0 +1,12 @@
+# Replaces the shared file of megalint-config, so its entries are repeated first.
+^https?://.*(\$\{|\$%7B|\$$)
+^https://cosign\.sigstore\.dev/attestation/
+^https?://(([a-z0-9-]+\.)*localhost|127(\.[0-9]{1,3}){3}|0\.0\.0\.0)(:[0-9]+)?([/?#]|$)
+^https?://(10(\.[0-9]{1,3}){3}|172\.(1[6-9]|2[0-9]|3[01])(\.[0-9]{1,3}){2}|192\.168(\.[0-9]{1,3}){2}|169\.254(\.[0-9]{1,3}){2})(:[0-9]+)?([/?#]|$)
+^https?://\[(::1?|0{1,4}(:0{1,4}){6}:0{0,3}[01]|f[cd][0-9a-f]{2}:[0-9a-f:.]*|fe[89ab][0-9a-f]:[0-9a-f:.]*)\](:[0-9]+)?([/?#]|$)
+^https?://([a-z0-9-]+\.)+(test|example|invalid|local|internal|home\.arpa)(:[0-9]+)?([/?#]|$)
+
+# Hosts inside the test cluster and the compose network, and the chart's
+# examples of them: Kubernetes services, and names without a dot.
+^https?://[a-z0-9.-]+\.svc(:[0-9]+)?([/?#]|$)
+^https?://[a-z0-9-]+(:[0-9]+)?([/?#]|$)

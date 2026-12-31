@@ -1,0 +1,55 @@
+{{- $svc := include "vx-muro.fullname" . -}}
+{{- $sans := printf "%s,%s.%s.svc,%s.%s.svc.cluster.local" $svc $svc .Release.Namespace $svc .Release.Namespace -}}
+vx-muro runs as one pod (a single writer) from {{ include "vx-muro.image" . }}.
+
+1. Server certificate. Secret "{{ .Values.tls.existingSecret }}" must hold tls.crt,
+   tls.key and ca.crt, and tls.crt must carry these Service names as SANs:
+
+     {{ $sans }}
+
+   (cluster.local is the default cluster domain; use yours if it differs.)
+   Issue it on the Puppet CA, then load it into the Secret. The CA's ca.conf
+   must set allow-subject-alt-names: true, or it refuses the names (HTTP 409,
+   "which are disallowed"); see "If the CA refuses localhost (exit 2 or 4)" in
+   docs/user/install.md. Restart puppetserver after changing it:
+
+     puppetserver ca generate --certname <name your site chooses> --subject-alt-names {{ $sans }}
+     kubectl -n {{ .Release.Namespace }} create secret generic {{ .Values.tls.existingSecret }} \
+       --from-file=tls.crt=<cert>.pem --from-file=tls.key=<key>.pem --from-file=ca.crt=<ca>.pem
+
+   Once the certificate is signed, set allow-subject-alt-names back to false and
+   restart puppetserver again.
+
+2. Point the compilers at a name in that certificate, for example in
+   puppetdb.conf:
+
+     server_urls = https://{{ $svc }}.{{ .Release.Namespace }}.svc:8081
+
+   Only certnames in identityMap connect ({{ len .Values.identityMap }} mapped).
+
+3. The pod is Ready once the store, export index and CRL are loaded:
+
+     kubectl -n {{ .Release.Namespace }} rollout status deployment/{{ $svc }}
+
+4. Metrics (plain HTTP, no authentication) are on {{ $svc }}:9150. vx-muro
+   logs a WARN and sets vx_muro_insecure_settings 1 for this listener.
+{{- if .Values.networkPolicy.enabled }}
+   The NetworkPolicy admits only the configured peers to 8081 and 9150.
+{{- else }}
+   Restrict who reaches it: networkPolicy.enabled=true (chart README).
+{{- end }}
+{{- if .Values.crl.existingSecret }}
+
+WARNING: the CRL is the static crl.pem in Secret "{{ .Values.crl.existingSecret }}".
+It goes stale: certificates revoked after it was written still connect until
+you update the Secret. crl.source (the CA's CRL URL) keeps it current.
+{{- end }}
+{{- if not .Values.persistence.existingClaim }}
+
+The store is in the claim "{{ $svc }}", which Helm keeps: neither
+`helm uninstall` nor setting persistence.existingClaim later deletes it. An
+install of the same release name in this namespace uses it again. To delete
+the store after an uninstall:
+
+     kubectl -n {{ .Release.Namespace }} delete pvc {{ $svc }}
+{{- end }}

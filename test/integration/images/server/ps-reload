@@ -1,0 +1,9 @@
+#!/bin/bash
+# Reload puppetserver (SIGHUP re-reads its configuration and puppet.conf)
+# and wait until it reports started again.
+set -euo pipefail
+# shellcheck source-path=SCRIPTDIR source=vxm-lib.sh
+. /usr/local/bin/vxm-lib.sh
+before=$(grep -c "$STARTED_LINE" "$PS_LOG")
+pkill -HUP -f puppetlabs.trapperkeeper.main
+wait_started "$before"

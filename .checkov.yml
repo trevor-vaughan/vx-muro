@@ -1,0 +1,14 @@
+# Replaces the shared Checkov settings of megalint-config: the first two lists
+# start with its entries.
+skip-framework:
+  - github_configuration # reads the GitHub API, not files
+
+skip-path:
+  - .cache
+  # Not shipped: tests and the disposable test cluster.
+  - test/
+  - k8s/
+
+skip-check:
+  # Page sizes follow the max_page_size setting, so no fixed maxItems is true.
+  - CKV_OPENAPI_21

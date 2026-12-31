@@ -1,0 +1,11 @@
+# The FIPS variant's suite vars (scripts/artifacts.sh passes this file to the
+# suites marked "# variants: fips"): the vx-muro-fips tarballs and packages,
+# conflicting with vx-muro, and the image tagged <version>-fips.
+fips: "1"
+other_fips: "0"
+pkg: vx-muro-fips
+prefix: vx-muro-fips
+conflicts: vx-muro
+image_suffix: -fips
+image_title: vx-muro-fips
+name: vxm-image-test-fips

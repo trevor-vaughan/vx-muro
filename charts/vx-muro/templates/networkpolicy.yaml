@@ -1,0 +1,37 @@
+{{- if .Values.networkPolicy.enabled }}
+{{- $np := .Values.networkPolicy }}
+{{- $api := include "vx-muro.peers" (list $np.compilerSelector $np.readerSelector) | trim }}
+{{- $metrics := include "vx-muro.peers" (list $np.metricsSelector) | trim }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "vx-muro.fullname" . }}
+  labels:
+    {{- include "vx-muro.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "vx-muro.selectorLabels" . | nindent 6 }}
+  policyTypes:
+    - Ingress
+  {{- /* A port whose peers are all empty gets no rule: nothing reaches it. */}}
+  {{- if not (or $api $metrics) }}
+  ingress: []
+  {{- else }}
+  ingress:
+    {{- if $api }}
+    - ports:
+        - port: 8081
+          protocol: TCP
+      from:
+        {{- $api | nindent 8 }}
+    {{- end }}
+    {{- if $metrics }}
+    - ports:
+        - port: 9150
+          protocol: TCP
+      from:
+        {{- $metrics | nindent 8 }}
+    {{- end }}
+  {{- end }}
+{{- end }}

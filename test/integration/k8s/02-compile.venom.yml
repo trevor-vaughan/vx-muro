@@ -1,0 +1,97 @@
+name: 02 compile - agents through different compiler replicas, consistent collection, TLS 1.3
+# Every host exports and collects (test/integration/code). The first runs
+# give every host a certificate and populate the store; the repeat runs
+# compare what each replica collects.
+vars:
+  svc: "puppet-compiler.vx-muro.svc"
+  c0: "puppet-compiler-0.puppet-compiler-pods.vx-muro.svc"
+  c1: "puppet-compiler-1.puppet-compiler-pods.vx-muro.svc"
+
+testcases:
+  - name: every host runs once through the Service
+    steps:
+      - type: agent-run
+        host: web1
+        server: "{{.svc}}"
+      - type: agent-run
+        host: web2
+        server: "{{.svc}}"
+      - type: agent-run
+        host: mon1
+        server: "{{.svc}}"
+
+  - name: a run through one replica is compiled by that replica
+    steps:
+      - type: compiled
+        pod: puppet-compiler-0
+        host: web1
+        vars:
+          c0_before:
+            from: result.value
+      - type: compiled
+        pod: puppet-compiler-1
+        host: web1
+        vars:
+          c1_before:
+            from: result.value
+      - type: agent-run
+        host: web1
+        server: "{{.c0}}"
+      - type: compiled
+        pod: puppet-compiler-0
+        host: web1
+        assertions:
+          - result.value ShouldBeGreaterThan {{.c0_before}}
+      - type: agent-run
+        host: web1
+        server: "{{.c1}}"
+      - type: compiled
+        pod: puppet-compiler-1
+        host: web1
+        assertions:
+          - result.value ShouldBeGreaterThan {{.c1_before}}
+
+  - name: mon1 collects the same exported resources through either replica
+    steps:
+      - type: agent-run
+        host: mon1
+        server: "{{.c0}}"
+      - type: agent-run
+        host: mon1
+        server: "{{.c1}}"
+      - type: collected
+        host: mon1
+        server: "{{.c0}}"
+        assertions:
+          - result.value ShouldEqual "{{.complete}}"
+      - type: collected
+        host: mon1
+        server: "{{.c1}}"
+        assertions:
+          - result.value ShouldEqual "{{.complete}}"
+
+  # The terminus (JDK 21 JSSE) offers no post-quantum group; vx-muro's
+  # default is TLS 1.3 only. Every compiler handshake counts under 1.3.
+  - name: the compilers negotiate TLS 1.3 with vx-muro, counted by vx_muro_tls_handshakes_total
+    steps:
+      - type: metric
+        metric: vx_muro_tls_handshakes_total{group="X25519",version="1.3"}
+        vars:
+          before:
+            from: result.value
+      - type: agent-run
+        host: web2
+        server: "{{.c0}}"
+      - type: agent-run
+        host: web2
+        server: "{{.c1}}"
+      - type: metric
+        metric: vx_muro_tls_handshakes_total{group="X25519",version="1.3"}
+        assertions:
+          - result.value ShouldBeGreaterThan {{.before}}
+      - type: exec
+        script: kubectl exec deployment/openvox-ca -- curl -sf http://vx-muro.vx-muro.svc:9150/metrics
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring 'vx_muro_tls_handshakes_total{group="X25519",version="1.3"}'
+          - result.systemout ShouldNotContainSubstring 'version="1.2"'

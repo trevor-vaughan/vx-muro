@@ -1,0 +1,65 @@
+# vx-muro chart values. Every key is documented in README.md; the schema
+# (values.schema.json) refuses unknown keys and values the chart owns.
+#
+# Required, with no default (helm template fails, naming the missing one):
+#
+# site: puppet.example.com           # site name: the site field of /v1 responses and the first part of every stable name
+# identityMap:                       # client certname -> compiler or reader
+#   puppet.example.com: compiler
+# tls:
+#   existingSecret: vx-muro-tls      # Secret with tls.crt, tls.key, ca.crt
+# crl:                               # exactly one of:
+#   source: https://<ca-service>:8140/puppet-ca/v1/certificate_revocation_list/ca
+#   existingSecret: vx-muro-crl      # Secret with crl.pem (static: goes stale)
+
+image:
+  repository: ghcr.io/voxpupuli/vx-muro
+  # Defaults to the chart's appVersion. Snapshot images carry an -<arch>
+  # suffix (<version>-amd64): set it in full.
+  tag: ""
+  # sha256:<64 hex>; wins over tag.
+  digest: ""
+  pullPolicy: IfNotPresent
+
+# Seconds a command may take to commit before it gets 503 (write_timeout).
+# The pod's grace period is never below 2 x this + 80.
+writeTimeoutSeconds: 20
+
+# Raised to 2 x writeTimeoutSeconds + 80 when lower (120 at the default).
+terminationGracePeriodSeconds: 120
+
+# Any other vx-muro setting (docs/user/configuration.md), passed through to
+# vx-muro.yaml. Not: site, identity_map, crl_source, listen, metrics_listen,
+# data_dir, cert, key, trust_bundle, write_timeout (the chart sets those).
+# With a memory limit below, set memory_limit to about 80 % of it (bytes):
+#   memory_limit: "3435973836"
+config: {}
+
+persistence:
+  size: 20Gi
+  # Empty: the cluster's default StorageClass.
+  storageClass: ""
+  # The name of a ReadWriteOnce claim to use instead of creating one. Set
+  # later, it switches to that claim's store; the chart's claim and its store
+  # are kept, unused, until you delete the claim.
+  existingClaim: ""
+
+# No CPU limit (throttling a single writer only slows ingest). See
+# docs/user/reference.md#memory for memory_limit against limits.memory.
+resources:
+  requests:
+    cpu: 500m
+    memory: 1Gi
+  limits:
+    memory: 4Gi
+
+networkPolicy:
+  enabled: false
+  # Each is a NetworkPolicy peer: podSelector and/or namespaceSelector. An
+  # empty one admits nothing; with all of a port's peers empty, nothing
+  # reaches that port.
+  compilerSelector: {}   # Puppet server compilers -> 8081
+  readerSelector: {}     # /v1 readers -> 8081
+  metricsSelector: {}    # Prometheus -> 9150
+
+podAnnotations: {}

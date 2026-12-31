@@ -1,0 +1,49 @@
+# Values for the vx-muro chart (charts/vx-muro) in the cluster test.
+# k8s/minikube-deploy.sh installs it as release "vx-muro" (Service
+# vx-muro.vx-muro.svc, which the compilers' server_urls name) and sets
+# image.repository and image.tag from the snapshot image it loads
+# (task release:snapshot). The suites change identityMap with
+# helm upgrade --reuse-values.
+site: k8s
+identityMap:
+  puppet-compiler-0: compiler
+  puppet-compiler-1: compiler
+  reader: reader
+# Ingress to vx-muro, by pod label. The compilers carry the compiler label
+# (puppet-compiler.yml). openvox-ca carries the reader and metrics labels
+# (openvox-ca.yml): the suites read /v1 and the metrics from it. Suite 08
+# proves who is admitted.
+networkPolicy:
+  enabled: true
+  compilerSelector:
+    podSelector:
+      matchLabels:
+        vx-muro-access/compiler: "true"
+  readerSelector:
+    podSelector:
+      matchLabels:
+        vx-muro-access/reader: "true"
+  metricsSelector:
+    podSelector:
+      matchLabels:
+        vx-muro-access/metrics: "true"
+tls:
+  # Created by minikube-deploy.sh from certificates the CA issued.
+  existingSecret: vx-muro-tls
+crl:
+  source: https://openvox-ca.vx-muro.svc:8140/puppet-ca/v1/certificate_revocation_list/ca
+config:
+  # Short, so a revocation takes effect within the suite's wait.
+  crl_refresh_interval: 2s
+  # About 80 % of limits.memory (docs/user/reference.md, Memory).
+  memory_limit: "858993459"
+image:
+  pullPolicy: Never
+persistence:
+  size: 1Gi
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    memory: 1Gi

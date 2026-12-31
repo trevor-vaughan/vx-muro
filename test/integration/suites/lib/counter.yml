@@ -1,0 +1,27 @@
+executor: counter
+# Reads one number: the value of a vx-muro metric (metric set, labels
+# included as exposed, e.g. name{label="v"}; metrics_port picks the instance,
+# 9150 the main one), or the number of lines matching a
+# pattern in a file inside a container (pattern set).
+input:
+  metric: ""
+  metrics_port: "9150"
+  container: ""
+  file: ""
+  pattern: ""
+steps:
+  - type: exec
+    script: |
+      if [ -n "{{.input.metric}}" ]; then
+        podman exec vxmi-server curl -sf http://127.0.0.1:{{.input.metrics_port}}/metrics | awk -v m='{{.input.metric}}' '$1 == m {print $2; found=1} END {exit !found}'
+      else
+        podman exec {{.input.container}} grep -c -F -e "{{.input.pattern}}" {{.input.file}} || [ $? -eq 1 ]
+      fi
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout ShouldMatchRegex "^[0-9.e+]+$"
+    vars:
+      value:
+        from: result.systemout
+output:
+  value: "{{.value}}"

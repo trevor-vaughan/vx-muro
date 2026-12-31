@@ -1,0 +1,7 @@
+# No HEALTHCHECK in the Containerfile: the image has no shell or HTTP client to
+# run one with, and the OCI image format drops it. The chart sets probes.
+DS-0026
+
+# blakesmith/ar: a crafted archive crashes its reader. No fixed release exists.
+# Only GoReleaser (tools/goreleaser, not shipped) links it, to write deb files.
+GHSA-8r27-mm5g-38ww

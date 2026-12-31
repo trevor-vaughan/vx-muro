@@ -1,0 +1,25 @@
+name: 00 source build - task build from a source tree without git
+vars:
+  root: "."
+  out: ".test-output/artifacts"
+
+testcases:
+  - name: task build outside any git repository stamps dev and unknown
+    steps:
+      - type: exec
+        script: |
+          #!/bin/bash
+          set -euo pipefail
+          src=$(mktemp -d /tmp/vxm-source-build.XXXXXX)
+          trap 'rm -rf "$src"' EXIT
+          (cd {{.root}} && git ls-files -z --cached --others --exclude-standard | xargs -0 tar -cf -) | tar -xf - -C "$src"
+          if git -C "$src" rev-parse --git-dir >/dev/null 2>&1; then echo "$src is inside a git repository" >&2; exit 1; fi
+          (cd "$src" && task build >{{.out}}/source-build.log 2>&1) || { cat {{.out}}/source-build.log >&2; exit 1; }
+          "$src/bin/vx-muro" --version
+          go version -m "$src/bin/vx-muro"
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldMatchRegex "^vx-muro dev \(commit unknown, built unknown, go"
+          # The release build's crypto: no FIPS module snapshot, whatever the toolchain's default.
+          - result.systemout ShouldNotContainSubstring "GOFIPS140="
+          - result.systemout ShouldNotContainSubstring "-tags="

@@ -1,0 +1,468 @@
+name: release:bump suggests a version from Conventional Commits, regenerates the changelog, and refuses bad input
+vars:
+  root: "."
+  work: "{{.root}}/.test-output/release/work"
+  helpers: "{{.root}}/test/release/lib/release-test-helpers.sh"
+
+# Covers scripts/release-bump.sh and the cliff.toml it drives. vx-muro keeps
+# its version only in v* tags (no VERSION file) and the release commit holds
+# CHANGELOG.md alone.
+#
+# Every case builds a throwaway repository (init_release_repo) under the
+# `work` directory, with git isolated from the developer's configuration, and
+# copies the real cliff.toml. Run through `task release:test`, which passes
+# absolute `root`, `work` and `helpers` (venom derives vars from the defaults,
+# not from --var overrides) and needs git-cliff in .tools/bin (task tools).
+# Assertions are single-quoted where the expected text contains a colon:
+# venom splits an unquoted assertion on spaces and the colon lands as a stray
+# operand.
+
+testcases:
+  - name: no tag suggests 0.1.0
+    steps:
+      - type: exec
+        script: |
+          set -euo pipefail
+          source "{{.helpers}}"
+          init_release_repo "{{.root}}" "{{.work}}"
+          commit_in "${REPO_DIR}" "feat(cli): add the first feature"
+          run_bump ""
+          printf 'TAGS=%s\n' "$(git -C "${REPO_DIR}" tag --list 'v*' | tr '\n' ' ')"
+          grep -F '## [0.1.0]' "${REPO_DIR}/CHANGELOG.md"
+          rm -rf "${WORK_DIR}"
+        assertions:
+          - result.code ShouldEqual 0
+          - 'result.systemout ShouldContainSubstring "Current version: 0.0.0"'
+          - result.systemout ShouldContainSubstring "New version [0.1.0]"
+          - result.systemout ShouldContainSubstring "Released v0.1.0"
+          - result.systemout ShouldContainSubstring "TAGS=v0.1.0"
+
+  - name: feature after v0.5.0 suggests 0.5.1
+    steps:
+      - type: exec
+        script: |
+          set -euo pipefail
+          source "{{.helpers}}"
+          init_release_repo "{{.root}}" "{{.work}}"
+          git -C "${REPO_DIR}" tag -a v0.5.0 -m v0.5.0
+          commit_in "${REPO_DIR}" "feat(cli): add a subcommand"
+          run_bump ""
+          printf 'TAGS=%s\n' "$(git -C "${REPO_DIR}" tag --list 'v*' | tr '\n' ' ')"
+          grep -F '## [0.5.1]' "${REPO_DIR}/CHANGELOG.md"
+          grep -F 'Add a subcommand' "${REPO_DIR}/CHANGELOG.md"
+          rm -rf "${WORK_DIR}"
+        assertions:
+          - result.code ShouldEqual 0
+          - 'result.systemout ShouldContainSubstring "Current version: 0.5.0"'
+          - result.systemout ShouldContainSubstring "New version [0.5.1]"
+          - result.systemout ShouldContainSubstring "TAGS=v0.5.0 v0.5.1"
+
+  - name: breaking after v0.5.0 suggests 0.6.0
+    steps:
+      - type: exec
+        script: |
+          set -euo pipefail
+          source "{{.helpers}}"
+          init_release_repo "{{.root}}" "{{.work}}"
+          git -C "${REPO_DIR}" tag -a v0.5.0 -m v0.5.0
+          commit_in "${REPO_DIR}" "feat(api)!: drop the legacy socket
+
+          BREAKING CHANGE: the socket transport is gone."
+          run_bump ""
+          printf 'TAGS=%s\n' "$(git -C "${REPO_DIR}" tag --list 'v*' | tr '\n' ' ')"
+          grep -F '[**breaking**]' "${REPO_DIR}/CHANGELOG.md"
+          rm -rf "${WORK_DIR}"
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring "New version [0.6.0]"
+          - result.systemout ShouldContainSubstring "TAGS=v0.5.0 v0.6.0"
+
+  # The upgrade guide tells operators to look for this heading. It comes first
+  # whatever the commit type, and holds the "!" commits .goreleaser.yaml groups
+  # there as well as those marked only by a footer.
+  - name: breaking commits are listed first under Needs operator action
+    steps:
+      - type: exec
+        script: |
+          set -euo pipefail
+          source "{{.helpers}}"
+          init_release_repo "{{.root}}" "{{.work}}"
+          git -C "${REPO_DIR}" tag -a v0.5.0 -m v0.5.0
+          commit_in "${REPO_DIR}" "feat(cli): add a subcommand"
+          commit_in "${REPO_DIR}" "feat(store)!: move to a new schema"
+          commit_in "${REPO_DIR}" "fix(config): rename a setting
+
+          BREAKING CHANGE: old_name is gone."
+          run_bump "0.6.0" >/dev/null
+          printf 'FIRST=%s\n' "$(grep -m1 '^### ' "${REPO_DIR}/CHANGELOG.md")"
+          printf 'ACTION=%s\n' "$(sed -n '/^### Needs operator action$/,/^### .*Features$/p' "${REPO_DIR}/CHANGELOG.md" | grep '^- ' | tr '\n' ' ')"
+          rm -rf "${WORK_DIR}"
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring "FIRST=### Needs operator action"
+          - result.systemout ShouldContainSubstring "Move to a new schema"
+          - result.systemout ShouldContainSubstring "Rename a setting"
+          - result.systemout ShouldNotContainSubstring "Add a subcommand"
+
+  - name: nothing releasable since the tag suggests a patch bump
+    steps:
+      - type: exec
+        script: |
+          set -euo pipefail
+          source "{{.helpers}}"
+          init_release_repo "{{.root}}" "{{.work}}"
+          git -C "${REPO_DIR}" tag -a v0.5.0 -m v0.5.0
+          run_bump ""
+          printf 'TAGS=%s\n' "$(git -C "${REPO_DIR}" tag --list 'v*' | tr '\n' ' ')"
+          rm -rf "${WORK_DIR}"
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring "no releasable commits since v0.5.0"
+          - result.systemout ShouldContainSubstring "New version [0.5.1]"
+          - result.systemout ShouldContainSubstring "TAGS=v0.5.0 v0.5.1"
+
+  # A tag that fails to sign leaves the release commit behind; running the
+  # same command again must finish it rather than fail on an empty commit.
+  - name: a run whose tag failed can be repeated
+    steps:
+      - type: exec
+        script: |
+          set -euo pipefail
+          source "{{.helpers}}"
+          init_release_repo "{{.root}}" "{{.work}}"
+          git -C "${REPO_DIR}" tag -a v0.5.0 -m v0.5.0
+          commit_in "${REPO_DIR}" "feat(cli): add a subcommand"
+          git -C "${REPO_DIR}" config tag.gpgSign true
+          git -C "${REPO_DIR}" config gpg.program false
+          code=0
+          run_bump "0.6.0" || code=$?
+          printf 'FIRST_CODE=%s\n' "${code}"
+          printf 'FIRST_TAGS=%s\n' "$(git -C "${REPO_DIR}" tag --list 'v*' | tr '\n' ' ')"
+          release="$(git -C "${REPO_DIR}" rev-parse HEAD)"
+          git -C "${REPO_DIR}" config --unset tag.gpgSign
+          run_bump "0.6.0"
+          printf 'SAME_COMMIT=%s\n' "$([ "$(git -C "${REPO_DIR}" rev-parse 'v0.6.0^{commit}')" = "${release}" ] && [ "$(git -C "${REPO_DIR}" rev-parse HEAD)" = "${release}" ] && echo yes || echo no)"
+          rm -rf "${WORK_DIR}"
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldNotContainSubstring "FIRST_CODE=0"
+          - result.systemout ShouldContainSubstring "FIRST_TAGS=v0.5.0 "
+          - result.systemout ShouldContainSubstring "Released v0.6.0"
+          - result.systemout ShouldContainSubstring "SAME_COMMIT=yes"
+
+  - name: explicit version argument wins
+    steps:
+      - type: exec
+        script: |
+          set -euo pipefail
+          source "{{.helpers}}"
+          init_release_repo "{{.root}}" "{{.work}}"
+          git -C "${REPO_DIR}" tag -a v0.5.0 -m v0.5.0
+          commit_in "${REPO_DIR}" "fix(store): close the handle"
+          ROOT_DIR="${REPO_DIR}" bash "${RELEASE_BUMP}" 1.0.0 </dev/null 2>&1
+          printf 'TAGS=%s\n' "$(git -C "${REPO_DIR}" tag --list 'v*' | tr '\n' ' ')"
+          printf 'SUBJECT=%s\n' "$(git -C "${REPO_DIR}" log -1 --format=%s)"
+          printf 'FILES=%s\n' "$(git -C "${REPO_DIR}" show --name-only --format= HEAD | tr '\n' ' ')"
+          printf 'TAGTYPE=%s\n' "$(git -C "${REPO_DIR}" cat-file -t v1.0.0)"
+          printf 'CLEAN=%s\n' "$(git -C "${REPO_DIR}" status --porcelain | wc -l)"
+          rm -rf "${WORK_DIR}"
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldNotContainSubstring "New version ["
+          - result.systemout ShouldContainSubstring "TAGS=v0.5.0 v1.0.0"
+          - 'result.systemout ShouldContainSubstring "SUBJECT=chore(release): v1.0.0"'
+          - result.systemout ShouldContainSubstring "FILES=CHANGELOG.md "
+          - result.systemout ShouldContainSubstring "TAGTYPE=tag"
+          - result.systemout ShouldContainSubstring "CLEAN=0"
+
+  - name: not greater refused
+    steps:
+      - type: exec
+        script: |
+          set -euo pipefail
+          source "{{.helpers}}"
+          init_release_repo "{{.root}}" "{{.work}}"
+          git -C "${REPO_DIR}" tag -a v0.5.0 -m v0.5.0
+          commit_in "${REPO_DIR}" "feat(cli): add a subcommand"
+          same=0
+          run_bump "0.5.0" || same=$?
+          lower=0
+          run_bump "0.4.9" || lower=$?
+          printf 'SAME=%s LOWER=%s\n' "${same}" "${lower}"
+          printf 'TAGS=%s\n' "$(git -C "${REPO_DIR}" tag --list 'v*' | tr '\n' ' ')"
+          printf 'CHANGELOG=%s\n' "$([ -e "${REPO_DIR}/CHANGELOG.md" ] && echo present || echo absent)"
+          rm -rf "${WORK_DIR}"
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring "is not greater than the current version"
+          - result.systemout ShouldContainSubstring "SAME=1 LOWER=1"
+          - result.systemout ShouldContainSubstring "TAGS=v0.5.0 "
+          - result.systemout ShouldContainSubstring "CHANGELOG=absent"
+
+  - name: bad semver refused
+    steps:
+      - type: exec
+        script: |
+          set -euo pipefail
+          source "{{.helpers}}"
+          init_release_repo "{{.root}}" "{{.work}}"
+          git -C "${REPO_DIR}" tag -a v0.5.0 -m v0.5.0
+          commit_in "${REPO_DIR}" "feat(cli): add a subcommand"
+          code=0
+          run_bump "v0.6" || code=$?
+          printf 'CODE=%s\n' "${code}"
+          printf 'TAGS=%s\n' "$(git -C "${REPO_DIR}" tag --list 'v*' | tr '\n' ' ')"
+          rm -rf "${WORK_DIR}"
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring "not a semantic version"
+          - result.systemout ShouldContainSubstring "CODE=1"
+          - result.systemout ShouldContainSubstring "TAGS=v0.5.0 "
+
+  - name: existing tag refused
+    steps:
+      - type: exec
+        script: |
+          set -euo pipefail
+          source "{{.helpers}}"
+          init_release_repo "{{.root}}" "{{.work}}"
+          git -C "${REPO_DIR}" tag -a v0.5.0 -m v0.5.0
+          commit_in "${REPO_DIR}" "feat(cli): add a subcommand"
+          git -C "${REPO_DIR}" tag -a v0.6.0 -m "tagged out of band" HEAD~1
+          code=0
+          run_bump "0.6.0" || code=$?
+          printf 'CODE=%s\n' "${code}"
+          printf 'CHANGELOG=%s\n' "$([ -e "${REPO_DIR}/CHANGELOG.md" ] && echo present || echo absent)"
+          rm -rf "${WORK_DIR}"
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring "tag v0.6.0 already exists"
+          - result.systemout ShouldContainSubstring "CODE=1"
+          - result.systemout ShouldContainSubstring "CHANGELOG=absent"
+
+  - name: staged change refused
+    steps:
+      - type: exec
+        script: |
+          set -euo pipefail
+          source "{{.helpers}}"
+          init_release_repo "{{.root}}" "{{.work}}"
+          git -C "${REPO_DIR}" tag -a v0.5.0 -m v0.5.0
+          commit_in "${REPO_DIR}" "feat(cli): add a subcommand"
+          printf 'dirty\n' >"${REPO_DIR}/scratch"
+          git -C "${REPO_DIR}" add scratch
+          code=0
+          run_bump "" || code=$?
+          printf 'CODE=%s\n' "${code}"
+          printf 'TAGS=%s\n' "$(git -C "${REPO_DIR}" tag --list 'v*' | tr '\n' ' ')"
+          printf 'CHANGELOG=%s\n' "$([ -e "${REPO_DIR}/CHANGELOG.md" ] && echo present || echo absent)"
+          rm -rf "${WORK_DIR}"
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring "uncommitted changes"
+          - result.systemout ShouldContainSubstring "CODE=1"
+          - result.systemout ShouldContainSubstring "TAGS=v0.5.0 "
+          - result.systemout ShouldContainSubstring "CHANGELOG=absent"
+
+  - name: unstaged change to a tracked file refused
+    steps:
+      - type: exec
+        script: |
+          set -euo pipefail
+          source "{{.helpers}}"
+          init_release_repo "{{.root}}" "{{.work}}"
+          git -C "${REPO_DIR}" tag -a v0.5.0 -m v0.5.0
+          commit_in "${REPO_DIR}" "feat(cli): add a subcommand"
+          printf '\n# edited\n' >>"${REPO_DIR}/cliff.toml"
+          code=0
+          run_bump "" || code=$?
+          printf 'CODE=%s\n' "${code}"
+          printf 'TAGS=%s\n' "$(git -C "${REPO_DIR}" tag --list 'v*' | tr '\n' ' ')"
+          printf 'CHANGELOG=%s\n' "$([ -e "${REPO_DIR}/CHANGELOG.md" ] && echo present || echo absent)"
+          rm -rf "${WORK_DIR}"
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring "uncommitted changes"
+          - result.systemout ShouldContainSubstring "CODE=1"
+          - result.systemout ShouldContainSubstring "TAGS=v0.5.0 "
+          - result.systemout ShouldContainSubstring "CHANGELOG=absent"
+
+  - name: closed stdin without argument refused
+    steps:
+      - type: exec
+        script: |
+          set -euo pipefail
+          source "{{.helpers}}"
+          init_release_repo "{{.root}}" "{{.work}}"
+          git -C "${REPO_DIR}" tag -a v0.5.0 -m v0.5.0
+          commit_in "${REPO_DIR}" "feat(cli): add a subcommand"
+          code=0
+          out="$(ROOT_DIR="${REPO_DIR}" bash "${RELEASE_BUMP}" </dev/null 2>&1)" || code=$?
+          printf '%s\n' "${out}"
+          printf 'CODE=%s\n' "${code}"
+          printf 'TAGS=%s\n' "$(git -C "${REPO_DIR}" tag --list 'v*' | tr '\n' ' ')"
+          rm -rf "${WORK_DIR}"
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring "no version given"
+          - result.systemout ShouldContainSubstring "CODE=1"
+          - result.systemout ShouldContainSubstring "TAGS=v0.5.0 "
+
+  - name: missing git-cliff names the install command
+    steps:
+      - type: exec
+        script: |
+          set -euo pipefail
+          source "{{.helpers}}"
+          init_release_repo "{{.root}}" "{{.work}}"
+          git -C "${REPO_DIR}" tag -a v0.5.0 -m v0.5.0
+          commit_in "${REPO_DIR}" "feat(cli): add a subcommand"
+          code=0
+          out="$(GIT_CLIFF="${WORK_DIR}/absent-git-cliff" ROOT_DIR="${REPO_DIR}" \
+            bash "${RELEASE_BUMP}" 0.6.0 </dev/null 2>&1)" || code=$?
+          printf '%s\n' "${out}"
+          printf 'CODE=%s\n' "${code}"
+          printf 'TAGS=%s\n' "$(git -C "${REPO_DIR}" tag --list 'v*' | tr '\n' ' ')"
+          rm -rf "${WORK_DIR}"
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring "git-cliff not found"
+          - result.systemout ShouldContainSubstring "task tools"
+          - result.systemout ShouldContainSubstring "CODE=1"
+          - result.systemout ShouldContainSubstring "TAGS=v0.5.0 "
+
+  - name: chore(release) commit excluded from next changelog
+    steps:
+      - type: exec
+        script: |
+          set -euo pipefail
+          source "{{.helpers}}"
+          init_release_repo "{{.root}}" "{{.work}}"
+          commit_in "${REPO_DIR}" "feat(cli): add the first feature"
+          run_bump "" >/dev/null
+          commit_in "${REPO_DIR}" "fix(cli): correct the first feature"
+          run_bump "" >/dev/null
+          # A commit that got past the skip parser would render as "*(release)*".
+          printf 'RELEASE_ENTRIES=%s\n' "$(grep -c -F '*(release)*' "${REPO_DIR}/CHANGELOG.md" || true)"
+          printf 'SECTIONS=%s\n' "$(grep -c '^## \[' "${REPO_DIR}/CHANGELOG.md")"
+          grep -F '## [0.1.1]' "${REPO_DIR}/CHANGELOG.md"
+          rm -rf "${WORK_DIR}"
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring "RELEASE_ENTRIES=0"
+          - result.systemout ShouldContainSubstring "SECTIONS=2"
+
+  # A git hook exports these, and they override git -C: the scratch commits
+  # would land in the developer's repository, here a decoy.
+  - name: an inherited repository location does not reach the scratch repositories
+    steps:
+      - type: exec
+        script: |
+          set -euo pipefail
+          mkdir -p "{{.work}}"
+          decoy="$(mktemp -d -p "{{.work}}")"
+          # Nothing is unset yet: an inherited GIT_DIR would make this init
+          # re-initialise the caller's repository instead of the decoy.
+          env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE -u GIT_COMMON_DIR -u GIT_OBJECT_DIRECTORY \
+            GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null git init -q "${decoy}"
+          export GIT_DIR="${decoy}/.git" GIT_WORK_TREE="${decoy}" GIT_INDEX_FILE="${decoy}/.git/index"
+          export GIT_COMMON_DIR="${decoy}/.git" GIT_OBJECT_DIRECTORY="${decoy}/.git/objects"
+          source "{{.helpers}}"
+          init_release_repo "{{.root}}" "{{.work}}"
+          commit_in "${REPO_DIR}" "feat(cli): add the first feature"
+          run_bump "0.1.0" >/dev/null
+          printf 'SCRATCH=%s\n' "$(git -C "${REPO_DIR}" tag --list 'v*')"
+          printf 'DECOY_REFS=%s\n' "$(git --git-dir="${decoy}/.git" for-each-ref | wc -l)"
+          rm -rf "${WORK_DIR}" "${decoy}"
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring "SCRATCH=v0.1.0"
+          - result.systemout ShouldContainSubstring "DECOY_REFS=0"
+
+  # git -c exports GIT_CONFIG_PARAMETERS to hooks and aliases; it and
+  # GIT_CONFIG_COUNT override the nulled global and system config.
+  - name: inherited command-line git config does not reach the scratch repositories
+    steps:
+      - type: exec
+        script: |
+          set -euo pipefail
+          export GIT_CONFIG_PARAMETERS="'commit.gpgsign=true' 'gpg.program=false'"
+          export GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0=tag.gpgsign GIT_CONFIG_VALUE_0=true
+          export GIT_CONFIG_KEY_1=gpg.program GIT_CONFIG_VALUE_1=false
+          source "{{.helpers}}"
+          init_release_repo "{{.root}}" "{{.work}}"
+          commit_in "${REPO_DIR}" "feat(cli): add the first feature"
+          run_bump "0.1.0" >/dev/null
+          printf 'SCRATCH=%s\n' "$(git -C "${REPO_DIR}" tag --list 'v*')"
+          rm -rf "${WORK_DIR}"
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring "SCRATCH=v0.1.0"
+
+  - name: a latest tag that is not MAJOR.MINOR.PATCH refused
+    steps:
+      - type: exec
+        script: |
+          set -euo pipefail
+          source "{{.helpers}}"
+          init_release_repo "{{.root}}" "{{.work}}"
+          git -C "${REPO_DIR}" tag -a v0.5.0-rc1 -m v0.5.0-rc1
+          commit_in "${REPO_DIR}" "feat(cli): add a subcommand"
+          code=0
+          out="$(run_bump "0.6.0")" || code=$?
+          printf '%s\n' "${out}"
+          printf 'CODE=%s\n' "${code}"
+          if [[ -e "${REPO_DIR}/CHANGELOG.md" ]]; then echo CHANGELOG=written; else echo CHANGELOG=none; fi
+          rm -rf "${WORK_DIR}"
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring "latest release tag v0.5.0-rc1 is not vMAJOR.MINOR.PATCH"
+          - result.systemout ShouldContainSubstring "CODE=1"
+          - result.systemout ShouldContainSubstring "CHANGELOG=none"
+
+  # git-cliff's own message is the only clue to what is wrong, whether or not
+  # the version was given.
+  - name: a failing git-cliff is reported with its own error
+    steps:
+      - type: exec
+        script: |
+          set -euo pipefail
+          source "{{.helpers}}"
+          init_release_repo "{{.root}}" "{{.work}}"
+          git -C "${REPO_DIR}" tag -a v0.5.0 -m v0.5.0
+          commit_in "${REPO_DIR}" "feat(cli): add a subcommand"
+          printf '#!/bin/sh\necho "cannot parse cliff.toml at line 3" >&2\nexit 1\n' >"${WORK_DIR}/failing-git-cliff"
+          chmod +x "${WORK_DIR}/failing-git-cliff"
+          code=0
+          out="$(GIT_CLIFF="${WORK_DIR}/failing-git-cliff" ROOT_DIR="${REPO_DIR}" \
+            bash "${RELEASE_BUMP}" 0.6.0 </dev/null 2>&1)" || code=$?
+          printf '%s\n' "${out}"
+          printf 'CODE=%s\n' "${code}"
+          printf 'TAGS=%s\n' "$(git -C "${REPO_DIR}" tag --list 'v*' | tr '\n' ' ')"
+          rm -rf "${WORK_DIR}"
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring "cannot parse cliff.toml at line 3"
+          - result.systemout ShouldContainSubstring "git-cliff --bumped-version failed"
+          - result.systemout ShouldNotContainSubstring "unusable version"
+          - result.systemout ShouldContainSubstring "CODE=1"
+          - result.systemout ShouldContainSubstring "TAGS=v0.5.0 "
+
+  - name: nothing pushed (no remote touched)
+    steps:
+      - type: exec
+        script: |
+          set -euo pipefail
+          source "{{.helpers}}"
+          init_release_repo "{{.root}}" "{{.work}}"
+          git init --bare -q "${WORK_DIR}/remote.git"
+          git -C "${REPO_DIR}" remote add origin "${WORK_DIR}/remote.git"
+          commit_in "${REPO_DIR}" "feat(cli): add the first feature"
+          run_bump "" >/dev/null
+          printf 'LOCAL_TAG=%s\n' "$(git -C "${REPO_DIR}" tag --list 'v*')"
+          printf 'REMOTE_REFS=%s\n' "$(git -C "${WORK_DIR}/remote.git" for-each-ref | wc -l)"
+          rm -rf "${WORK_DIR}"
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring "LOCAL_TAG=v0.1.0"
+          - result.systemout ShouldContainSubstring "REMOTE_REFS=0"

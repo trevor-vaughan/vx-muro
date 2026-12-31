@@ -1,0 +1,19 @@
+executor: package-purge
+input:
+  name: ""       # running Debian or Ubuntu container from package-systemd, package removed
+  pkg: ""
+
+# deb only (RPM has no purge): purge deletes /etc/vx-muro and the state
+# directory, the store with it, and asks nothing of systemd.
+steps:
+  - type: exec
+    script: |
+      #!/bin/bash
+      set -euo pipefail
+      podman exec {{.input.name}} pkgtool deb purge {{.input.pkg}} >/dev/null 2>&1
+      podman exec {{.input.name}} pkgtool deb calls
+      podman exec {{.input.name}} pkgtool deb state
+      podman exec {{.input.name}} sh -c 'ls -A /var/lib/private'
+    assertions:
+      - result.code ShouldEqual 0
+      - 'result.systemout ShouldMatchRegex "^vx-muro: \nother: \n/etc/vx-muro absent\n/etc/vx-muro/vx-muro\.yaml absent\n/var/lib/private/vx-muro/vx-muro\.db absent\n/var/lib/vx-muro absent$"'

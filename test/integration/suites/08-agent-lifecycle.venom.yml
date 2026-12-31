@@ -1,0 +1,79 @@
+name: 08 agent lifecycle - an idempotent second run, a new exporter, and a deactivated one
+# Self-contained: it can run again on the same stack and in any order. web3
+# is a further node: an agent run with certname web3 from the web2 container
+# (its own certificate, autosigned; vxm_role web from that container's facts);
+# a run after a deactivation reactivates it.
+# `puppet agent -t` exits 0 when it changed nothing and 2 when it applied changes.
+vars:
+  nagios_dir: "/var/tmp/vxm-nagios"
+
+testcases:
+  - name: a second run with nothing new applies no change
+    steps:
+      - type: exec
+        script: podman exec vxmi-web1 vxm-agent-run server
+        assertions:
+          - result.code ShouldEqual 0
+      - type: exec
+        script: podman exec vxmi-web1 puppet agent -t --server server
+        assertions:
+          - result.code ShouldEqual 0
+      - type: exec
+        script: podman exec vxmi-web2 vxm-agent-run server
+        assertions:
+          - result.code ShouldEqual 0
+      - type: exec
+        script: podman exec vxmi-web2 puppet agent -t --server server
+        assertions:
+          - result.code ShouldEqual 0
+      - type: exec
+        script: podman exec vxmi-mon1 vxm-agent-run server
+        assertions:
+          - result.code ShouldEqual 0
+      - type: exec
+        script: podman exec vxmi-mon1 puppet agent -t --server server
+        assertions:
+          - result.code ShouldEqual 0
+
+  - name: a new exporting node appears on the collector after the collector's next run
+    steps:
+      - type: exec
+        script: podman exec vxmi-web2 puppet agent -t --server server --certname web3
+        assertions:
+          - result.code ShouldBeIn 0 2
+      - type: exec
+        script: podman exec vxmi-mon1 vxm-agent-run server
+        assertions:
+          - result.code ShouldEqual 0
+      - type: collected
+        host: mon1
+        types: "Nagios_host"
+        assertions:
+          - result.value ShouldEqual "Nagios_host[web1],Nagios_host[web2],Nagios_host[web3]"
+      - type: exec
+        script: podman exec vxmi-mon1 cat {{.nagios_dir}}/web3.cfg
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring "address web3.example.test"
+
+  - name: puppet node deactivate removes the node from the collector after the collector's next run
+    steps:
+      - type: exec
+        script: podman exec vxmi-server puppet node deactivate web3
+        assertions:
+          - result.code ShouldEqual 0
+      - type: exec
+        script: podman exec vxmi-mon1 vxm-agent-run server
+        assertions:
+          - result.code ShouldEqual 0
+      - type: collected
+        host: mon1
+        types: "Nagios_host"
+        assertions:
+          - result.value ShouldEqual "Nagios_host[web1],Nagios_host[web2]"
+      # The collector's directory is purged of hosts no longer collected.
+      - type: exec
+        script: podman exec vxmi-mon1 ls {{.nagios_dir}} | paste -sd,
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldEqual "web1.cfg,web2.cfg"

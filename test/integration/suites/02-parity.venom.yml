@@ -1,0 +1,122 @@
+name: 02 parity - the same agents against vx-muro and the stock OpenVoxDB
+vars:
+  out: ".test-output/integration"
+
+testcases:
+  # Two rounds: in the first, hosts that run early collect from hosts that
+  # have not run yet on that backend; the second starts from full stores.
+  - name: round 1
+    steps:
+      - type: agent-both
+        host: web1
+      - type: agent-both
+        host: web2
+      - type: agent-both
+        host: mon1
+
+  - name: round 2
+    steps:
+      - type: agent-both
+        host: web1
+      - type: agent-both
+        host: web2
+      - type: agent-both
+        host: mon1
+
+  - name: each agent's catalog is the same from both backends
+    steps:
+      - type: exec
+        script: podman exec vxmi-web1 vxm-catalog-diff
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring identical
+      - type: exec
+        script: podman exec vxmi-web2 vxm-catalog-diff
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring identical
+      - type: exec
+        script: podman exec vxmi-mon1 vxm-catalog-diff
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring identical
+
+  - name: collected resources are what the manifests ask for
+    steps:
+      - type: collected
+        host: mon1
+        types: "Vxmtest::Thing"
+        assertions:
+          - result.value ShouldEqual "Vxmtest::Thing[odd [x] /srv/web1 ü],Vxmtest::Thing[odd [x] /srv/web2 ü],Vxmtest::Thing[port-web1],Vxmtest::Thing[port-web2],Vxmtest::Thing[secret-web1]"
+      # sshkey all-export-all-collect: every host has each key exactly once.
+      # A collected key re-exported by its collector would appear twice.
+      - type: collected
+        host: web1
+        types: "Sshkey"
+        assertions:
+          - result.value ShouldEqual "Sshkey[mon1],Sshkey[web1],Sshkey[web2]"
+      # The terminus redacts the exported sensitive parameter.
+      - type: exec
+        script: >-
+          podman exec vxmi-mon1 jq -c '.resources[] | select(.title == "secret-web1") | .parameters'
+          /var/tmp/catalog-server.json
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldEqual '{"label":"secret"}'
+
+  # The metagraph: web1's collected Sshkeys (exported and collected in class
+  # vxmtest) are not stored as its rows, only its own export is, yet /v1
+  # still lists them. mon1 collects Nagios_hosts in vxmtest::mon that
+  # vxmtest::web exported, so their tags differ from the exports' and they
+  # stay ordinary rows.
+  - name: collected copies are stored as references, and /v1 still shows them
+    steps:
+      - type: exec
+        script: >-
+          podman exec vxmi-server sqlite3 /var/lib/vx-muro/vx-muro.db
+          "SELECT count(*) FROM host_resources hr JOIN hosts h ON h.id = hr.host_id
+          JOIN refs r ON r.id = hr.ref_id WHERE h.certname = 'web1' AND r.type = 'Sshkey'"
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldEqual "1"
+      - type: exec
+        script: podman exec vxmi-server vxm-curl reader '/v1/hosts/web1/resources?type=Sshkey'
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring "HTTP 200"
+          - result.systemout ShouldContainSubstring '"ref":"Sshkey[mon1]"'
+          - result.systemout ShouldContainSubstring '"ref":"Sshkey[web1]"'
+          - result.systemout ShouldContainSubstring '"ref":"Sshkey[web2]"'
+      - type: exec
+        script: podman exec vxmi-server vxm-curl reader '/v1/hosts/web1/resources/Sshkey%5Bweb2%5D'
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring "HTTP 200"
+          - result.systemout ShouldContainSubstring '"exported":false'
+          - result.systemout ShouldContainSubstring '"file":null'
+      - type: exec
+        script: >-
+          podman exec vxmi-server sqlite3 /var/lib/vx-muro/vx-muro.db
+          "SELECT count(*) FROM host_resources hr JOIN hosts h ON h.id = hr.host_id
+          JOIN refs r ON r.id = hr.ref_id WHERE h.certname = 'mon1' AND r.type = 'Nagios_host'"
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldEqual "2"
+
+  - name: parity replayer finds no difference
+    steps:
+      - type: exec
+        script: >-
+          podman exec vxmi-server /opt/vxmtest/bin/parity
+          -cert /etc/puppetlabs/puppet/ssl/certs/parity.pem
+          -key /etc/puppetlabs/puppet/ssl/private_keys/parity.pem
+          -cacert /etc/puppetlabs/puppet/ssl/certs/ca.pem
+          -report /opt/vxmtest/out/parity.md
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring ", 0 different"
+      - type: readfile
+        path: "{{.out}}/parity.md"
+        assertions:
+          - result.content ShouldContainSubstring 'facts unknown host nosuch | 404 `{"error":"No information is known about node nosuch"}` | 404 `{"error":"No information is known about node nosuch"}` | same |'
+          - result.content ShouldContainSubstring 'facts deactivated host ghost | 200 `[]` | 200 `[]` | same |'

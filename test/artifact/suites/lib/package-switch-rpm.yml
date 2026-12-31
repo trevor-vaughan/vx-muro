@@ -1,0 +1,38 @@
+executor: package-switch-rpm
+input:
+  name: ""         # running container from package-systemd, systemd faked
+  dist: ""
+  version: ""
+  pkg: ""          # the installed package, under test
+  conflicts: ""    # the other variant, switched to and back
+  fips: ""         # "1" if "pkg" is the FIPS build
+  other_fips: ""   # "1" if "conflicts" is
+  fips_module: ""  # the Taskfile's FIPS_MODULE
+
+# rpm only: the switch to the other variant and back, then what a plain
+# install of the other variant does.
+steps:
+  - type: package-swap
+    name: "{{.input.name}}"
+    kind: rpm
+    dist: "{{.input.dist}}"
+    version: "{{.input.version}}"
+    from: "{{.input.pkg}}"
+    to: "{{.input.conflicts}}"
+    to_fips: "{{.input.other_fips}}"
+    fips_module: "{{.input.fips_module}}"
+  - type: package-swap
+    name: "{{.input.name}}"
+    kind: rpm
+    dist: "{{.input.dist}}"
+    version: "{{.input.version}}"
+    from: "{{.input.conflicts}}"
+    to: "{{.input.pkg}}"
+    to_fips: "{{.input.fips}}"
+    fips_module: "{{.input.fips_module}}"
+  # A plain install over the other variant is refused (Conflicts); dnf swap is the way.
+  - type: exec
+    script: podman exec {{.input.name}} pkgtool rpm install /dist/{{.input.conflicts}}_{{.input.version}}_linux_amd64.rpm 2>&1
+    assertions:
+      - result.code ShouldNotEqual 0
+      - result.systemout ShouldContainSubstring "conflicts with {{.input.pkg}}"

@@ -1,0 +1,14 @@
+#!/bin/bash
+# Compare the catalogs this agent last received from `server` (vx-muro) and
+# `server-pdb` (OpenVoxDB): resources sorted by type and title, edges sorted.
+# Prints the diff and exits 1 if they differ.
+set -euo pipefail
+norm='{resources: (.resources | sort_by(.type, .title)), edges: (.edges | sort_by(.source, .target))}'
+a=$(jq -S "$norm" /var/tmp/catalog-server.json)
+b=$(jq -S "$norm" /var/tmp/catalog-server-pdb.json)
+if ! diff -u --label openvoxdb --label vx-muro <(echo "$b") <(echo "$a"); then
+    exit 1
+fi
+resources=$(jq '.resources | length' <<<"$a")
+edges=$(jq '.edges | length' <<<"$a")
+echo "identical: $resources resources, $edges edges"

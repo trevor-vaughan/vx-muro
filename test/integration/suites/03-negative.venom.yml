@@ -1,0 +1,303 @@
+name: 03 negative - refusals, failures and the setup checks
+# Runs against a fresh stack after 01 and 02 (`task integration`): it revokes
+# the revokeme certificate, which cannot be undone.
+vars:
+  ps_log: "/var/log/puppetlabs/puppetserver/foreground.log"
+  code_dir: "/etc/puppetlabs/code/environments"
+  vxm_config: "/etc/vx-muro/vx-muro.yaml"
+  second_url_log: "/var/log/vx-muro/second-url.log"
+  facts_path: "/pdb/query/v4/nodes/web1/facts"
+
+testcases:
+  - name: a certificate not in the identity map is refused at the handshake
+    steps:
+      - type: exec
+        script: podman exec vxmi-server vxm-curl parity {{.facts_path}}
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldStartWith "HTTP 200"
+      - type: exec
+        script: podman exec vxmi-server vxm-curl stranger {{.facts_path}}
+        assertions:
+          - result.code ShouldNotEqual 0
+          - result.systemout ShouldStartWith "HTTP 000"
+          - result.systemerr ShouldContainSubstring "bad certificate"
+
+  - name: each role is held to its own paths
+    steps:
+      - type: exec
+        script: podman exec vxmi-server vxm-curl reader {{.facts_path}}
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring "HTTP 403"
+          - result.systemout ShouldContainSubstring '{"error":"certificate reader is not allowed to use /pdb"}'
+      - type: exec
+        script: podman exec vxmi-server vxm-curl reader /v1/hosts/mon1
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring "HTTP 200"
+          - result.systemout ShouldContainSubstring '"self":{"href":"/v1/hosts/mon1"}'
+      - type: exec
+        script: podman exec vxmi-server vxm-curl parity /v1/hosts/mon1
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring "HTTP 403"
+
+  - name: a revoked certificate is refused once the CRL is refreshed
+    steps:
+      - type: exec
+        script: podman exec vxmi-server vxm-curl revokeme {{.facts_path}}
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldStartWith "HTTP 200"
+      - type: exec
+        script: podman exec vxmi-server puppetserver ca revoke --certname revokeme
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring "has been revoked"
+      # The CA copies its CRL to hostcrl at once; vx-muro rereads it every
+      # crl_refresh_interval (2s in the test config).
+      - type: exec
+        script: podman exec vxmi-server vxm-curl revokeme {{.facts_path}}
+        retry: 15
+        delay: 1
+        assertions:
+          - result.code ShouldNotEqual 0
+          - result.systemout ShouldStartWith "HTTP 000"
+          - result.systemerr ShouldContainSubstring "alert bad certificate"
+
+  - name: with vx-muro stopped the agent run fails and keeps its catalog
+    steps:
+      - type: exec
+        script: podman exec vxmi-server vxm-ctl stop
+        assertions:
+          - result.code ShouldEqual 0
+      - type: exec
+        script: podman exec vxmi-mon1 vxm-agent-run server
+        assertions:
+          - result.code ShouldNotEqual 0
+          - result.systemerr ShouldContainSubstring "https://localhost:8081"
+          - result.systemerr ShouldContainSubstring "Could not retrieve catalog"
+      # No empty collection was applied: the cached catalog still has both hosts.
+      - type: collected
+        host: mon1
+        types: "Nagios_host"
+        catalog: /opt/puppetlabs/puppet/cache/client_data/catalog/mon1.json
+        assertions:
+          - result.value ShouldEqual "Nagios_host[web1],Nagios_host[web2]"
+
+  # A test case of its own, so that it runs when the one above fails.
+  - name: vx-muro starts again
+    steps:
+      - type: exec
+        script: podman exec vxmi-server vxm-ctl start
+        assertions:
+          - result.code ShouldEqual 0
+
+  - name: refusals fail the compile, reach the server log, and never fail over
+    steps:
+      - type: exec
+        script: podman exec vxmi-server vxm-mode negative
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring "mode negative active"
+      # Baselines: earlier suites may already have logged these refusals.
+      - type: counter
+        container: vxmi-server
+        file: "{{.ps_log}}"
+        pattern: "store report is not supported: vx-muro does not keep reports"
+        vars:
+          report_refusals_before:
+            from: result.value
+      - type: counter
+        container: vxmi-server
+        file: "{{.ps_log}}"
+        pattern: "query endpoint /pdb/query/v4 is not supported by vx-muro"
+        vars:
+          query_refusals_before:
+            from: result.value
+      # The run itself succeeds; the report is refused afterwards.
+      - type: exec
+        script: podman exec vxmi-web1 vxm-agent-run server
+        assertions:
+          - result.code ShouldEqual 0
+      - type: counter
+        container: vxmi-server
+        file: "{{.ps_log}}"
+        pattern: "store report is not supported: vx-muro does not keep reports"
+        assertions:
+          - result.value ShouldBeGreaterThan {{.report_refusals_before}}
+      - type: exec
+        script: podman exec vxmi-web1 vxm-agent-run server --environment querytest
+        assertions:
+          - result.code ShouldNotEqual 0
+          - result.systemerr ShouldContainSubstring "query endpoint /pdb/query/v4 is not supported by vx-muro (no PQL)"
+      - type: counter
+        container: vxmi-server
+        file: "{{.ps_log}}"
+        pattern: "query endpoint /pdb/query/v4 is not supported by vx-muro"
+        assertions:
+          - result.value ShouldBeGreaterThan {{.query_refusals_before}}
+      - type: exec
+        script: podman exec vxmi-server wc -l {{.second_url_log}}
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldStartWith "0 "
+      # Control: the logger does count a connection.
+      - type: exec
+        script: podman exec vxmi-server bash -c 'exec 3<>/dev/tcp/127.0.0.1/8999'
+        assertions:
+          - result.code ShouldEqual 0
+      - type: exec
+        script: podman exec vxmi-server wc -l {{.second_url_log}}
+        retry: 5
+        delay: 1
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldStartWith "1 "
+
+  # A test case of its own, so that it runs when the one above fails.
+  - name: back to the normal mode after the refusals
+    steps:
+      - type: exec
+        script: podman exec vxmi-server vxm-mode normal
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring "mode normal active"
+      # Back to production facts for web1.
+      - type: exec
+        script: podman exec vxmi-web1 vxm-agent-run server
+        assertions:
+          - result.code ShouldEqual 0
+
+  - name: an unknown command version and an unsupported facts search are refused
+    steps:
+      - type: exec
+        script: >-
+          podman exec vxmi-server vxm-curl parity
+          '/pdb/cmd/v1?command=replace_facts&version=4&certname=web1&producer-timestamp=2026-12-16T00:00:00.000Z'
+          -X POST -H 'Content-Type: application/json' --data '{}'
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring "HTTP 400"
+          - result.systemout ShouldContainSubstring replace_facts
+          - result.systemout ShouldContainSubstring "is not supported by vx-muro"
+      - type: exec
+        script: >-
+          podman exec vxmi-server vxm-curl parity /pdb/query/v4/nodes -G
+          --data-urlencode 'query=["or",["=",["fact","kernel"],"Linux"]]'
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring "HTTP 400"
+          - result.systemout ShouldContainSubstring "nodes query is not supported by vx-muro"
+
+  - name: sensitive values never reach the store
+    steps:
+      # Control: each of the resources that carried them is stored.
+      - type: exec
+        script: podman exec vxmi-server sh -c 'sqlite3 /var/lib/vx-muro/vx-muro.db .dump | grep -c secret-web1'
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldNotEqual "0"
+      - type: exec
+        script: podman exec vxmi-server sh -c 'sqlite3 /var/lib/vx-muro/vx-muro.db .dump | grep -c /var/tmp/vxm-secret'
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldNotEqual "0"
+      # Neither in the logical content nor anywhere in the files (WAL included).
+      - type: exec
+        script: podman exec vxmi-server sh -c 'sqlite3 /var/lib/vx-muro/vx-muro.db .dump | grep -a -o s3cr3t | wc -l'
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldEqual "0"
+      - type: exec
+        script: podman exec vxmi-server sh -c 'cat /var/lib/vx-muro/vx-muro.db* | grep -a -o s3cr3t | wc -l'
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldEqual "0"
+
+  - name: vx-muro setup refuses include_catalog_edges = false
+    steps:
+      - type: exec
+        script: >-
+          podman exec vxmi-server sh -c
+          'printf "[main]\nserver_urls = https://localhost:8081\ninclude_catalog_edges = false\n" >/tmp/edges-off.conf &&
+          vx-muro setup --config {{.vxm_config}} --puppetdb-conf /tmp/edges-off.conf'
+        assertions:
+          - result.code ShouldEqual 3
+          - result.systemerr ShouldContainSubstring "include_catalog_edges = false"
+
+  - name: vx-muro setup reports a CA that refuses the localhost alternative name
+    steps:
+      - type: exec
+        script: podman exec vxmi-server vxm-mode san-off
+        assertions:
+          - result.code ShouldEqual 0
+      - type: exec
+        script: >-
+          podman exec vxmi-server vx-muro setup --config {{.vxm_config}}
+          --certname vx-muro-sanprobe --cert /tmp/sanprobe/cert.pem --key /tmp/sanprobe/key.pem
+        assertions:
+          - result.code ShouldEqual 2
+          - result.systemerr ShouldContainSubstring "which are disallowed"
+          - 'result.systemerr ShouldContainSubstring "allow-subject-alt-names: true"'
+
+  # A test case of its own, so that it runs when the one above fails.
+  - name: the CA allows subject alternative names again
+    steps:
+      - type: exec
+        script: podman exec vxmi-server vxm-mode san-on
+        assertions:
+          - result.code ShouldEqual 0
+
+  - name: vx-muro setup finishes once the CA allows the name and signs the request
+    steps:
+      # Control, the operator's path once the CA allows it: the refused
+      # request stays pending on the CA (autosign acted at submission), so
+      # setup says to sign it; after signing, setup finishes.
+      - type: exec
+        script: >-
+          podman exec vxmi-server vx-muro setup --config {{.vxm_config}} --wait 3s
+          --certname vx-muro-sanprobe --cert /tmp/sanprobe/cert.pem --key /tmp/sanprobe/key.pem
+        assertions:
+          - result.code ShouldEqual 4
+          - result.systemerr ShouldContainSubstring "puppetserver ca sign --certname vx-muro-sanprobe"
+      - type: exec
+        script: podman exec vxmi-server puppetserver ca sign --certname vx-muro-sanprobe
+        assertions:
+          - result.code ShouldEqual 0
+      - type: exec
+        script: >-
+          podman exec vxmi-server vx-muro setup --config {{.vxm_config}}
+          --certname vx-muro-sanprobe --cert /tmp/sanprobe/cert.pem --key /tmp/sanprobe/key.pem
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemerr ShouldContainSubstring "wrote certificate /tmp/sanprobe/cert.pem"
+
+  - name: an unchanged recompile is counted as skipped
+    steps:
+      - type: exec
+        script: |
+          unchanged() { podman exec vxmi-server curl -sf http://127.0.0.1:9150/metrics | awk '$1 == "vx_muro_catalogs_unchanged_total" {print $2}'; }
+          before=$(unchanged)
+          podman exec vxmi-web2 vxm-agent-run server >/dev/null 2>&1 || exit 1
+          after=$(unchanged)
+          echo "before=$before after=$after"; [ "$after" -eq $((before + 1)) ]
+        assertions:
+          - result.code ShouldEqual 0
+
+  - name: vx-muro preflight finds puppetdb_query
+    steps:
+      - type: exec
+        script: podman exec vxmi-server vx-muro preflight {{.code_dir}}/querytest
+        assertions:
+          - result.code ShouldEqual 1
+          - result.systemout ShouldContainSubstring "querytest/manifests/site.pp:4"
+          - result.systemout ShouldContainSubstring puppetdb_query
+          - 'result.systemerr ShouldMatchRegex "scanned \d+ files?: \d+ calls? found"'
+      - type: exec
+        script: podman exec vxmi-server vx-muro preflight {{.code_dir}}/production
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldBeEmpty
+          - 'result.systemerr ShouldMatchRegex "scanned [1-9]\d* files?: no calls found"'

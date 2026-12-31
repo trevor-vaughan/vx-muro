@@ -1,0 +1,228 @@
+name: 02 packages - RPM and DEB install, upgrade, remove and purge on EL9, EL10, Debian 13 and Ubuntu 24.04
+# variants: fips
+# Each distribution runs in its own container with dist/ mounted read-only
+# (podman; amd64 packages installed, both architectures' metadata read).
+# pkg and prefix name the package and its file; conflicts is its Conflicts
+# list, and the deb's Replaces: the other variant, which the swap testcases
+# switch to and back. fips ("1") says pkg is the FIPS build, other_fips the
+# same of the other variant. The FIPS variant
+# (test/artifact/variants/fips.yml) runs this suite again with its own values.
+vars:
+  root: "."
+  dist: "./dist"
+  version: ""
+  pkg: vx-muro
+  prefix: vx-muro
+  conflicts: vx-muro-fips
+  fips: "0"
+  other_fips: "1"
+  fips_module: ""
+  el9: quay.io/centos/centos:stream9@sha256:b33c02027732769fe042ef2c4b9ae7ba3f60bd9c04cc4bc0bae4ab99b25c9da9       # stream9
+  el10: quay.io/centos/centos:stream10@sha256:cd6f26541b81c79888f35ef10f0df31add383717774d84f3b73cec3d742f1a01      # stream10
+  debian13: docker.io/library/debian:13@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2  # 13
+  ubuntu2404: docker.io/library/ubuntu:24.04@sha256:b70dd3c4c01054b2d52f59986b17a9b070612a0a8eee1bc8a8dde885bd120e18 # 24.04
+
+testcases:
+  - name: package and binary files are named as the release expects, and covered by SBOMs and checksums
+    steps:
+      - type: exec
+        script: |
+          #!/bin/bash
+          set -euo pipefail
+          cd {{.dist}}
+          for arch in amd64 arm64; do
+            for kind in rpm deb; do
+              f={{.prefix}}_{{.version}}_linux_$arch.$kind
+              grep -q "  $f\$" checksums.txt || { echo "$f is not in checksums.txt" >&2; exit 1; }
+              jq -r --arg f "$f" '"\($f): " + .spdxVersion + " " + ([.packages[] | select(.name == "{{.pkg}}") | .versionInfo] | join(","))' "$f.sbom.json"
+            done
+            f={{.prefix}}_{{.version}}_linux_$arch.sbom.json
+            grep -q "  $f\$" checksums.txt || { echo "$f is not in checksums.txt" >&2; exit 1; }
+            # Its own build's binary (both are named vx-muro): the tarball's, by digest.
+            d={{.prefix}}_{{.version}}_linux_$arch
+            want=sha256:$(tar -xzf $d.tar.gz -O $d/vx-muro | sha256sum | cut -d' ' -f1)
+            got=$(jq -r '.packages[] | select(.name == "vx-muro") | .versionInfo' "$f")
+            [ "$got" = "$want" ] || { echo "$f describes $got, not $d.tar.gz's binary ($want)" >&2; exit 1; }
+            jq -r --arg a "$arch" '"binary \($a): " + ([.packages[].name | select(. == "github.com/spf13/cobra" or . == "modernc.org/sqlite")] | sort | join(","))' "$f"
+          done
+          sha256sum -c --ignore-missing checksums.txt >/dev/null
+        assertions:
+          - result.code ShouldEqual 0
+          # syft describes the package itself (name, version), not the files in
+          # it. The Go modules are in the binary's SBOM, read from its build
+          # info; each package carries that binary byte for byte (checked per
+          # distribution below).
+          - 'result.systemout ShouldMatchRegex "(?m)^{{.prefix}}_{{.version}}_linux_amd64\.rpm: SPDX-\S+ (0:)?[^,]+snapshot[^,]+$"'
+          - 'result.systemout ShouldMatchRegex "(?m)^{{.prefix}}_{{.version}}_linux_arm64\.rpm: SPDX-\S+ (0:)?[^,]+snapshot[^,]+$"'
+          - 'result.systemout ShouldMatchRegex "(?m)^{{.prefix}}_{{.version}}_linux_amd64\.deb: SPDX-\S+ [^,]+snapshot[^,]+$"'
+          - 'result.systemout ShouldMatchRegex "(?m)^{{.prefix}}_{{.version}}_linux_arm64\.deb: SPDX-\S+ [^,]+snapshot[^,]+$"'
+          - 'result.systemout ShouldMatchRegex "(?m)^binary amd64: github.com/spf13/cobra,modernc.org/sqlite$"'
+          - 'result.systemout ShouldMatchRegex "(?m)^binary arm64: github.com/spf13/cobra,modernc.org/sqlite$"'
+
+  - name: EL9 install, reinstall and remove without systemd running
+    steps:
+      - type: package-lifecycle
+        name: vxm-pkg-{{.pkg}}-el9
+        image: "{{.el9}}"
+        kind: rpm
+        root: "{{.root}}"
+        dist: "{{.dist}}"
+        version: "{{.version}}"
+        pkg: "{{.pkg}}"
+        prefix: "{{.prefix}}"
+        conflicts: "{{.conflicts}}"
+        replaces: ""
+
+  - name: EL9 systemd calls on install, upgrade and remove
+    steps:
+      - type: package-systemd
+        name: vxm-pkg-{{.pkg}}-el9
+        kind: rpm
+        dist: "{{.dist}}"
+        version: "{{.version}}"
+        pkg: "{{.pkg}}"
+        prefix: "{{.prefix}}"
+
+  - name: EL9 switching to {{.conflicts}} and back leaves the running service alone
+    steps:
+      - type: package-switch-rpm
+        name: vxm-pkg-{{.pkg}}-el9
+        dist: "{{.dist}}"
+        version: "{{.version}}"
+        pkg: "{{.pkg}}"
+        conflicts: "{{.conflicts}}"
+        fips: "{{.fips}}"
+        other_fips: "{{.other_fips}}"
+        fips_module: "{{.fips_module}}"
+
+  - name: EL10 install, reinstall and remove without systemd running
+    steps:
+      - type: package-lifecycle
+        name: vxm-pkg-{{.pkg}}-el10
+        image: "{{.el10}}"
+        kind: rpm
+        root: "{{.root}}"
+        dist: "{{.dist}}"
+        version: "{{.version}}"
+        pkg: "{{.pkg}}"
+        prefix: "{{.prefix}}"
+        conflicts: "{{.conflicts}}"
+        replaces: ""
+
+  - name: EL10 systemd calls on install, upgrade and remove
+    steps:
+      - type: package-systemd
+        name: vxm-pkg-{{.pkg}}-el10
+        kind: rpm
+        dist: "{{.dist}}"
+        version: "{{.version}}"
+        pkg: "{{.pkg}}"
+        prefix: "{{.prefix}}"
+
+  - name: EL10 switching to {{.conflicts}} and back leaves the running service alone
+    steps:
+      - type: package-switch-rpm
+        name: vxm-pkg-{{.pkg}}-el10
+        dist: "{{.dist}}"
+        version: "{{.version}}"
+        pkg: "{{.pkg}}"
+        conflicts: "{{.conflicts}}"
+        fips: "{{.fips}}"
+        other_fips: "{{.other_fips}}"
+        fips_module: "{{.fips_module}}"
+
+  - name: Debian 13 install, reinstall and remove without systemd running
+    steps:
+      - type: package-lifecycle
+        name: vxm-pkg-{{.pkg}}-debian13
+        image: "{{.debian13}}"
+        kind: deb
+        root: "{{.root}}"
+        dist: "{{.dist}}"
+        version: "{{.version}}"
+        pkg: "{{.pkg}}"
+        prefix: "{{.prefix}}"
+        conflicts: "{{.conflicts}}"
+        replaces: "{{.conflicts}}"
+
+  - name: Debian 13 systemd calls on install, upgrade and remove
+    steps:
+      - type: package-systemd
+        name: vxm-pkg-{{.pkg}}-debian13
+        kind: deb
+        dist: "{{.dist}}"
+        version: "{{.version}}"
+        pkg: "{{.pkg}}"
+        prefix: "{{.prefix}}"
+
+  - name: Debian 13 purge deletes the config and the store
+    steps:
+      - type: package-purge
+        name: vxm-pkg-{{.pkg}}-debian13
+        pkg: "{{.pkg}}"
+
+  - name: Debian 13 switching to {{.conflicts}} and back leaves the running service alone
+    steps:
+      - type: package-switch-deb
+        name: vxm-pkg-{{.pkg}}-debian13
+        dist: "{{.dist}}"
+        version: "{{.version}}"
+        pkg: "{{.pkg}}"
+        conflicts: "{{.conflicts}}"
+        fips: "{{.fips}}"
+        other_fips: "{{.other_fips}}"
+        fips_module: "{{.fips_module}}"
+
+  - name: Ubuntu 24.04 install, reinstall and remove without systemd running
+    steps:
+      - type: package-lifecycle
+        name: vxm-pkg-{{.pkg}}-ubuntu2404
+        image: "{{.ubuntu2404}}"
+        kind: deb
+        root: "{{.root}}"
+        dist: "{{.dist}}"
+        version: "{{.version}}"
+        pkg: "{{.pkg}}"
+        prefix: "{{.prefix}}"
+        conflicts: "{{.conflicts}}"
+        replaces: "{{.conflicts}}"
+
+  - name: Ubuntu 24.04 systemd calls on install, upgrade and remove
+    steps:
+      - type: package-systemd
+        name: vxm-pkg-{{.pkg}}-ubuntu2404
+        kind: deb
+        dist: "{{.dist}}"
+        version: "{{.version}}"
+        pkg: "{{.pkg}}"
+        prefix: "{{.prefix}}"
+
+  - name: Ubuntu 24.04 purge deletes the config and the store
+    steps:
+      - type: package-purge
+        name: vxm-pkg-{{.pkg}}-ubuntu2404
+        pkg: "{{.pkg}}"
+
+  - name: Ubuntu 24.04 switching to {{.conflicts}} and back leaves the running service alone
+    steps:
+      - type: package-switch-deb
+        name: vxm-pkg-{{.pkg}}-ubuntu2404
+        dist: "{{.dist}}"
+        version: "{{.version}}"
+        pkg: "{{.pkg}}"
+        conflicts: "{{.conflicts}}"
+        fips: "{{.fips}}"
+        other_fips: "{{.other_fips}}"
+        fips_module: "{{.fips_module}}"
+
+  - name: remove the package test containers
+    steps:
+      - type: exec
+        script: |
+          #!/bin/bash
+          set -euo pipefail
+          for d in el9 el10 debian13 ubuntu2404; do podman rm -f --ignore -t 0 vxm-pkg-{{.pkg}}-$d >/dev/null; done
+          podman ps -a -q --filter name='^vxm-pkg-{{.pkg}}-'
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldBeEmpty

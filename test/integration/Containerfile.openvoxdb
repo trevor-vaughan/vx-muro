@@ -1,0 +1,21 @@
+# Stock OpenVoxDB for the parity backend. Its certificate comes from the
+# vx-muro server's CA (autosign); PostgreSQL runs in its own container.
+# stream10, the digest scripts/unit-check.sh uses (docs/maintainer/release.md, "Updating pins").
+FROM quay.io/centos/centos:stream10@sha256:cd6f26541b81c79888f35ef10f0df31add383717774d84f3b73cec3d742f1a01
+
+# OpenVox package versions are pinned to those the parity results were recorded with.
+# The release RPM's URL has no version, so its content is checked before it is installed (same section).
+RUN curl -fsSLo /tmp/openvox-release.rpm https://yum.voxpupuli.org/openvox8-release-el-10.noarch.rpm && \
+    echo 'b01e0f50eca222e2efe0e1b249cb52f4151221cbca8064633ec849f211c1badb  /tmp/openvox-release.rpm' | sha256sum -c - && \
+    dnf -y install /tmp/openvox-release.rpm && \
+    rm /tmp/openvox-release.rpm && \
+    dnf -y install openvoxdb-8.19.0-1.el10 openvox-agent-8.34.0-1.el10 && \
+    dnf clean all
+
+# Small heap for the test stack.
+RUN sed -i 's/^JAVA_ARGS=.*/JAVA_ARGS="-Xms512m -Xmx512m -Djdk.tls.ephemeralDHKeySize=2048"/' /etc/sysconfig/puppetdb
+
+ENV PATH=/opt/puppetlabs/server/bin:/opt/puppetlabs/puppet/bin:${PATH}
+
+COPY images/openvoxdb/ /usr/local/bin/
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

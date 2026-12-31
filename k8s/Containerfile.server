@@ -1,0 +1,7 @@
+# The cluster's OpenVox Server image (openvox-ca and puppet-compiler): the
+# integration stack's server image (test/integration/Containerfile.server,
+# built by k8s/minikube-deploy.sh as localhost/vxmk-server-base) with the test
+# Puppet code in it, which compose mounts instead. Build context:
+# test/integration.
+FROM localhost/vxmk-server-base:test
+COPY code/environments /etc/puppetlabs/code/environments

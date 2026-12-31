@@ -1,0 +1,402 @@
+name: 03 image - saved OCI images, their SBOMs, and the amd64 image run hardened with mTLS
+# Works on the tarballs in dist/ (task release:snapshot saves them), not on
+# the builder's image store: the amd64 tag is removed and loaded back from its
+# tarball. The container runs as a rootless podman user would run it, with
+# the test PKI (test/artifact/pki.sh) owned by the image's user, 65532.
+# variants: fips
+# image_suffix is what the variant adds to the version in the tag, the
+# tarball name and the version label ("-fips"), fips ("1") says the image
+# holds the FIPS build (its description label then names FIPS 140-3),
+# image_title is its title label, and name names the test container and
+# volume. The FIPS variant (test/artifact/variants/fips.yml) runs this suite
+# again with its own values.
+vars:
+  root: "."
+  dist: "./dist"
+  out: ".test-output/artifacts"
+  release: ".test-output/release"
+  version: ""
+  image: ghcr.io/voxpupuli/vx-muro
+  name: vxm-image-test
+  image_suffix: ""
+  image_title: vx-muro
+  fips: "0"
+  host_docker: "0"
+  # CentOS Stream 10: curl built on OpenSSL 3.5 (ML-KEM), same pin as suite 02.
+  curl_image: quay.io/centos/centos:stream10@sha256:cd6f26541b81c79888f35ef10f0df31add383717774d84f3b73cec3d742f1a01
+  fips_module: ""
+
+testcases:
+  - name: each platform's image is saved with an SPDX SBOM listing vx-muro's Go modules
+    steps:
+      - type: exec
+        script: |
+          #!/bin/bash
+          set -euo pipefail
+          for arch in amd64 arm64; do
+            tar={{.dist}}/vx-muro_{{.version}}{{.image_suffix}}_image_linux_$arch.tar
+            [ -s "$tar" ] || { echo "$tar is missing" >&2; exit 1; }
+            jq -r --arg a "$arch" '"\($a): " + .spdxVersion + " " + ([.packages[].name | select(. == "github.com/spf13/cobra" or . == "modernc.org/sqlite")] | sort | join(","))' "$tar.sbom.json"
+          done
+        assertions:
+          - result.code ShouldEqual 0
+          - 'result.systemout ShouldMatchRegex "(?m)^amd64: SPDX-\S+ github.com/spf13/cobra,modernc.org/sqlite$"'
+          - 'result.systemout ShouldMatchRegex "(?m)^arm64: SPDX-\S+ github.com/spf13/cobra,modernc.org/sqlite$"'
+
+  - name: image-checksums.txt covers both tarballs and their SBOMs, and they verify
+    steps:
+      - type: exec
+        script: cd {{.dist}} && sha256sum -c image-checksums.txt
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldMatchRegex "(?m)^vx-muro_{{.version}}{{.image_suffix}}_image_linux_amd64\.tar:\sOK$"
+          - result.systemout ShouldMatchRegex "(?m)^vx-muro_{{.version}}{{.image_suffix}}_image_linux_arm64\.tar:\sOK$"
+          - result.systemout ShouldMatchRegex "(?m)^vx-muro_{{.version}}{{.image_suffix}}_image_linux_amd64\.tar\.sbom\.json:\sOK$"
+          - result.systemout ShouldMatchRegex "(?m)^vx-muro_{{.version}}{{.image_suffix}}_image_linux_arm64\.tar\.sbom\.json:\sOK$"
+
+  - name: the image checksum signature verifies with this run's public key
+    steps:
+      - type: exec
+        script: cosign verify-blob --key {{.release}}/cosign.pub --bundle {{.dist}}/image-checksums.txt.sigstore.json --rekor-threshold=0 {{.dist}}/image-checksums.txt
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemerr ShouldContainSubstring "Verified OK"
+
+  - name: the image signature bundle holds no transparency-log entry (nothing went to Rekor)
+    steps:
+      - type: exec
+        script: jq '.verificationMaterial.tlogEntries // [] | length' {{.dist}}/image-checksums.txt.sigstore.json
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldEqual 0
+
+  - name: a tampered image checksum file fails verification
+    steps:
+      - type: exec
+        script: |
+          mkdir -p {{.out}}/image-tampered{{.image_suffix}}
+          cp {{.dist}}/image-checksums.txt {{.out}}/image-tampered{{.image_suffix}}/image-checksums.txt
+          echo "0000000000000000000000000000000000000000000000000000000000000000  evil.tar" >>{{.out}}/image-tampered{{.image_suffix}}/image-checksums.txt
+          cosign verify-blob --key {{.release}}/cosign.pub --bundle {{.dist}}/image-checksums.txt.sigstore.json --rekor-threshold=0 {{.out}}/image-tampered{{.image_suffix}}/image-checksums.txt
+        assertions:
+          - result.code ShouldNotEqual 0
+          - result.systemerr ShouldContainSubstring "invalid signature"
+
+  - name: the arm64 tarball holds an arm64 image of this version
+    steps:
+      - type: exec
+        script: |
+          #!/bin/bash
+          set -euo pipefail
+          tar={{.dist}}/vx-muro_{{.version}}{{.image_suffix}}_image_linux_arm64.tar
+          config=$(tar -xOf "$tar" manifest.json | jq -er '.[0].Config')
+          tar -xOf "$tar" manifest.json | jq -r '.[0].RepoTags[]'
+          tar -xOf "$tar" "$config" | jq -r '"arch=" + .architecture + " os=" + .os'
+        assertions:
+          - result.code ShouldEqual 0
+          - 'result.systemout ShouldMatchRegex "^{{.image}}:{{.version}}{{.image_suffix}}-arm64\narch=arm64 os=linux$"'
+
+  - name: the amd64 image loads from its tarball, runs as 65532 and carries its OCI labels
+    steps:
+      - type: exec
+        script: |
+          #!/bin/bash
+          set -euo pipefail
+          podman rm -f --ignore {{.name}} >/dev/null
+          podman rmi --ignore {{.image}}:{{.version}}{{.image_suffix}}-amd64 >/dev/null
+          podman load -q -i {{.dist}}/vx-muro_{{.version}}{{.image_suffix}}_image_linux_amd64.tar >/dev/null
+          podman image inspect {{.image}}:{{.version}}{{.image_suffix}}-amd64 | jq -r '.[0] | .Config as $c | $c.Labels as $l |
+            "user=\($c.User) entrypoint=\($c.Entrypoint | tojson) cmd=\($c.Cmd | tojson) arch=\(.Architecture)",
+            "version=\($l["org.opencontainers.image.version"]) licenses=\($l["org.opencontainers.image.licenses"])",
+            "title=\($l["org.opencontainers.image.title"]) fipsdesc=\(if ($l["org.opencontainers.image.description"] | test("FIPS 140-3")) then 1 else 0 end)"'
+          revision=$(podman image inspect {{.image}}:{{.version}}{{.image_suffix}}-amd64 |
+            jq -er '.[0].Config.Labels["org.opencontainers.image.revision"]')
+          head=$(git -C {{.root}} rev-parse HEAD)
+          [ "$revision" = "$head" ] || { echo "the image's revision label is $revision, HEAD is $head" >&2; exit 1; }
+          echo "revision label is HEAD"
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldStartWith 'user=65532:65532 entrypoint=["/usr/bin/vx-muro"] cmd=["serve","--config","/etc/vx-muro/vx-muro.yaml"] arch=amd64'
+          - result.systemout ShouldContainSubstring "version={{.version}}{{.image_suffix}} "
+          - result.systemout ShouldContainSubstring "licenses=Apache-2.0"
+          - result.systemout ShouldContainSubstring "title={{.image_title}} fipsdesc={{.fips}}"
+          - result.systemout ShouldEndWith "revision label is HEAD"
+
+  - name: the image carries the tarball's licence texts
+    steps:
+      - type: exec
+        script: |
+          #!/bin/bash
+          set -euo pipefail
+          image={{.image}}:{{.version}}{{.image_suffix}}-amd64
+          d=vx-muro{{.image_suffix}}_{{.version}}_linux_amd64
+          podman rm -f --ignore {{.name}}-licences >/dev/null
+          podman create --pull=never --name {{.name}}-licences "$image" >/dev/null
+          t=$(mktemp -d)
+          trap 'rm -rf "$t"; podman rm -f {{.name}}-licences >/dev/null' EXIT
+          for f in LICENSE THIRD_PARTY_LICENSES; do
+            podman cp {{.name}}-licences:/usr/share/doc/vx-muro/$f - | tar -xO >"$t/image"
+            tar -xzf {{.dist}}/$d.tar.gz -O $d/$f >"$t/tarball"
+            [ -s "$t/tarball" ] || { echo "$f is empty in the tarball" >&2; exit 1; }
+            cmp "$t/image" "$t/tarball"
+          done
+          echo "both as in the tarball"
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldEqual "both as in the tarball"
+
+  - name: the image's binary reports the snapshot version and its FIPS module and mode
+    steps:
+      - type: exec
+        script: |
+          #!/bin/bash
+          set -euo pipefail
+          got=$(podman run --pull=never --rm {{.image}}:{{.version}}{{.image_suffix}}-amd64 --version)
+          echo "$got"
+          # Go records the module as its version plus a snapshot hash (<version>-<hash>).
+          if [ "{{.fips}}" = 1 ]; then
+            [[ $got =~ "fips140 {{.fips_module}}"(-[0-9a-f]+)?" on)"$ ]] || { echo "--version does not end fips140 {{.fips_module}}[-hash] on)" >&2; exit 1; }
+          else
+            [[ $got =~ "fips140 none off)"$ ]] || { echo "--version does not end fips140 none off)" >&2; exit 1; }
+          fi
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldStartWith "vx-muro {{.version}} (commit "
+
+  # The FIPS build refuses to run with FIPS 140-3 mode turned off (exit 1,
+  # before reading any config); the standard build has no such mode to keep,
+  # and gets as far as the missing config.
+  - name: GODEBUG=fips140=off is refused by the FIPS image only
+    steps:
+      - type: exec
+        script: |
+          #!/bin/bash
+          set -uo pipefail
+          out=$(podman run --pull=never --rm -e GODEBUG=fips140=off {{.image}}:{{.version}}{{.image_suffix}}-amd64 \
+            config check /etc/vx-muro/vx-muro.yaml 2>&1)
+          rc=$?
+          echo "$out"
+          if [ "{{.fips}}" = 1 ]; then
+            [ "$rc" = 1 ] && [[ $out =~ "this is a FIPS build (FIPS 140-3 Go Cryptographic Module {{.fips_module}}"(-[0-9a-f]+)?") but FIPS 140-3 mode is off" ]] ||
+              { echo "exit $rc, want 1 and output naming the FIPS module {{.fips_module}}[-hash]" >&2; exit 1; }
+          else
+            want="open /etc/vx-muro/vx-muro.yaml: no such file or directory"
+            [ "$rc" = 1 ] && [[ $out == *"$want"* ]] || { echo "exit $rc, want 1 and output naming: $want" >&2; exit 1; }
+          fi
+        assertions:
+          - result.code ShouldEqual 0
+
+  - name: without the config mount the container exits naming the missing file
+    steps:
+      - type: exec
+        script: podman run --pull=never --rm --read-only --cap-drop=ALL --security-opt=no-new-privileges {{.image}}:{{.version}}{{.image_suffix}}-amd64
+        assertions:
+          - result.code ShouldNotEqual 0
+          - result.systemerr ShouldContainSubstring "open /etc/vx-muro/vx-muro.yaml"
+          - result.systemerr ShouldContainSubstring "no such file or directory"
+
+  - name: a config without a Puppet-derived key exits naming the key (no puppet in the image)
+    steps:
+      - type: image-config
+        root: "{{.root}}"
+        out: "{{.out}}"
+        name: "{{.name}}"
+        drop_key: site
+      - type: exec
+        script: >-
+          podman run --pull=never --rm --read-only --cap-drop=ALL --security-opt=no-new-privileges --tmpfs /tmp
+          -v {{.out}}/image/pki:/etc/vx-muro/tls:ro,z -v {{.out}}/image/vx-muro.yaml:/etc/vx-muro/vx-muro.yaml:ro,z
+          -v {{.name}}:/var/lib/vx-muro {{.image}}:{{.version}}{{.image_suffix}}-amd64
+        assertions:
+          - result.code ShouldNotEqual 0
+          - 'result.systemerr ShouldMatchRegex "config key \W+site\W+no value set and the Puppet default \(certname\) is unavailable"'
+
+  - name: started read-only with no capabilities, the container serves mTLS and metrics
+    steps:
+      - type: image-config
+        root: "{{.root}}"
+        out: "{{.out}}"
+        name: "{{.name}}"
+      - type: exec
+        script: |
+          #!/bin/bash
+          set -euo pipefail
+          podman run --pull=never -d --name {{.name}} --log-driver k8s-file --read-only --cap-drop=ALL --security-opt=no-new-privileges --tmpfs /tmp \
+            -p 127.0.0.1::8081 -p 127.0.0.1::9150 \
+            -v {{.out}}/image/pki:/etc/vx-muro/tls:ro,z -v {{.out}}/image/vx-muro.yaml:/etc/vx-muro/vx-muro.yaml:ro,z \
+            -v {{.name}}:/var/lib/vx-muro {{.image}}:{{.version}}{{.image_suffix}}-amd64 >/dev/null
+          echo "api=$(podman port {{.name}} 8081/tcp | cut -d: -f2) metrics=$(podman port {{.name}} 9150/tcp | cut -d: -f2)"
+        assertions:
+          - result.code ShouldEqual 0
+          - 'result.systemout ShouldMatchRegex "^api=\d+ metrics=\d+$"'
+        vars:
+          api:
+            from: result.systemout
+            regex: 'api=(\d+)'
+          metrics:
+            from: result.systemout
+            regex: 'metrics=(\d+)'
+      - type: exec
+        script: |
+          #!/bin/bash
+          set -euo pipefail
+          for _ in $(seq 60); do
+            curl -fsS http://127.0.0.1:{{.metrics}}/metrics 2>/dev/null | grep '^vx_muro_build_info' && exit 0
+            sleep 0.5
+          done
+          podman logs {{.name}} >&2
+          exit 1
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring 'version="{{.version}}"'
+      # A mapped reader gets the API over TLS 1.3 with a hybrid post-quantum key exchange.
+      # curl runs in an image with OpenSSL 3.5, which offers ML-KEM; the host's
+      # curl need not (ubuntu-24.04 has OpenSSL 3.0). The container shares the
+      # host's network, where the published port listens.
+      - type: exec
+        script: >-
+          podman run --pull=missing --rm --network=host -v {{.out}}/image/pki:/pki:ro,z {{.curl_image}}
+          curl -sS -v -o /dev/null -w '%{http_code}' --cacert /pki/ca.pem
+          --cert /pki/reader.pem --key /pki/reader.key
+          --resolve localhost:{{.api}}:127.0.0.1 https://localhost:{{.api}}/v1/hosts 2>&1
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldEndWith "200"
+          - result.systemout ShouldContainSubstring "TLSv1.3"
+          - result.systemout ShouldContainSubstring "X25519MLKEM768"
+      # A certificate from the same CA that is not in identity_map is refused in the handshake.
+      # curl joins the container's network: under TLS 1.3 it has sent its request
+      # when the alert comes, and through a published port podman's forwarder can
+      # turn that into a connection reset before curl reads the alert.
+      - type: exec
+        script: >-
+          podman run --pull=missing --rm --network=container:{{.name}} -v {{.out}}/image/pki:/pki:ro,z {{.curl_image}}
+          curl -sS -o /dev/null -w '%{http_code}' --cacert /pki/ca.pem
+          --cert /pki/stranger.pem --key /pki/stranger.key
+          --resolve localhost:8081:127.0.0.1 https://localhost:8081/v1/hosts
+        assertions:
+          - result.code ShouldNotEqual 0
+          - result.systemout ShouldEqual "000"
+          - result.systemerr ShouldContainSubstring "alert bad certificate"
+      # TLS 1.2 is an explicit opt-down the image does not make.
+      - type: exec
+        script: >-
+          curl -sS -o /dev/null -w '%{http_code}' --tls-max 1.2 --cacert {{.out}}/image/pki/ca.pem
+          --cert {{.out}}/image/pki/reader.pem --key {{.out}}/image/pki/reader.key
+          --resolve localhost:{{.api}}:127.0.0.1 https://localhost:{{.api}}/v1/hosts
+        assertions:
+          - result.code ShouldNotEqual 0
+          - result.systemout ShouldEqual "000"
+          - result.systemerr ShouldContainSubstring "alert protocol version"
+
+  - name: podman stop drains and exits 0 within the stop timeout; the store is 0600 and the service user's
+    steps:
+      - type: exec
+        script: |
+          #!/bin/bash
+          set -euo pipefail
+          start=$(date +%s)
+          podman stop -t 120 {{.name}} >/dev/null
+          echo "seconds=$(( $(date +%s) - start ))"
+          podman inspect {{.name}} | jq -r '"exit=\(.[0].State.ExitCode)"'
+          podman logs {{.name}} 2>&1 | sed -n '/"msg":"shutting down"/,$p' | jq -r '.level + " " + .msg'
+        timeout: 150
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldMatchRegex "^seconds=([0-9]|[1-9][0-9]|1[01][0-9])\n"
+          - 'result.systemout ShouldMatchRegex "\nexit=0\nINFO shutting down"'
+          - result.systemout ShouldNotContainSubstring "ERROR"
+          - result.systemout ShouldNotContainSubstring "WARN"
+      - type: exec
+        script: |
+          #!/bin/bash
+          set -euo pipefail
+          dir=$(podman volume inspect {{.name}} | jq -er '.[0].Mountpoint')
+          if [ "$(id -u)" -eq 0 ]; then stat -c '%a %u:%g %n' "$dir/vx-muro.db"; else podman unshare stat -c '%a %u:%g %n' "$dir/vx-muro.db"; fi
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldStartWith "600 65532:65532 "
+
+  - name: remove the test container and volume
+    steps:
+      - type: exec
+        script: |
+          #!/bin/bash
+          set -euo pipefail
+          podman rm -f --ignore {{.name}} >/dev/null
+          podman volume rm -f {{.name}} >/dev/null
+          podman ps -aq --filter name='^{{.name}}$'
+          podman volume ls -q --filter name='^{{.name}}$'
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldBeEmpty
+
+  # Docker, unlike podman, copies the image's /var/lib/vx-muro (owned by
+  # 65532, 0700) into a fresh named volume; the store must still be creatable.
+  # Runs only on a real Docker Engine (artifacts.sh sets host_docker; podman-docker
+  # is not Docker); a skip entry is a condition to run.
+  - name: under Docker, a fresh named volume keeps /var/lib/vx-muro owned by 65532 and the store is created
+    skip:
+      - host_docker ShouldEqual 1
+    steps:
+      - type: exec
+        script: |
+          #!/bin/bash
+          set -euo pipefail
+          n={{.name}}-docker
+          d={{.out}}/image-docker
+          docker rm -f $n >/dev/null
+          docker volume rm -f $n $n-etc >/dev/null
+          rm -rf "$d"
+          mkdir -p "$d"
+          bash {{.root}}/test/artifact/pki.sh "$d/pki" localhost 127.0.0.1
+          cat >"$d/vx-muro.yaml" <<'EOF'
+          site: vx-muro.test
+          listen: 0.0.0.0:8081
+          metrics_listen: 0.0.0.0:9150
+          cert: /etc/vx-muro/tls/server.pem
+          key: /etc/vx-muro/tls/server.key
+          trust_bundle: /etc/vx-muro/tls/ca.pem
+          crl_source: /etc/vx-muro/tls/crl.pem
+          identity_map:
+            compiler: compiler
+            reader: reader
+          EOF
+          docker load -q -i {{.dist}}/vx-muro_{{.version}}{{.image_suffix}}_image_linux_amd64.tar >/dev/null
+          # The config volume is filled by a root container, so the files can
+          # be 65532's whatever the runner user is.
+          docker volume create $n-etc >/dev/null
+          docker run --rm -v "$d:/src:ro" -v $n-etc:/etc/vx-muro {{.curl_image}} sh -c \
+            'cp -r /src/pki /etc/vx-muro/tls && cp /src/vx-muro.yaml /etc/vx-muro/ &&
+             chown -R 65532:65532 /etc/vx-muro && chmod 0600 /etc/vx-muro/vx-muro.yaml /etc/vx-muro/tls/server.key'
+          docker run -d --name $n --read-only --cap-drop=ALL --security-opt=no-new-privileges --tmpfs /tmp \
+            -p 127.0.0.1::9150 -v $n-etc:/etc/vx-muro:ro -v $n:/var/lib/vx-muro \
+            {{.image}}:{{.version}}{{.image_suffix}}-amd64 >/dev/null
+          port=$(docker port $n 9150/tcp | head -n1 | cut -d: -f2)
+          for _ in $(seq 60); do
+            curl -fsS http://127.0.0.1:$port/metrics 2>/dev/null | grep '^vx_muro_build_info' >/dev/null && break
+            sleep 0.5
+          done
+          docker logs $n >&2
+          curl -fsS http://127.0.0.1:$port/metrics | grep '^vx_muro_build_info' >/dev/null
+          docker stop -t 120 $n >/dev/null
+          docker run --rm -v $n:/v:ro {{.curl_image}} stat -c '%u:%g %a %n' /v /v/vx-muro.db
+        timeout: 240
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring "65532:65532 700 /v"
+          - result.systemout ShouldContainSubstring "65532:65532 600 /v/vx-muro.db"
+
+  - name: remove the Docker test container and volumes
+    skip:
+      - host_docker ShouldEqual 1
+    steps:
+      - type: exec
+        script: |
+          #!/bin/bash
+          set -euo pipefail
+          docker rm -f --volumes {{.name}}-docker >/dev/null
+          docker volume rm -f {{.name}}-docker {{.name}}-docker-etc >/dev/null
+          rm -rf "{{.out}}/image-docker"
+        assertions:
+          - result.code ShouldEqual 0

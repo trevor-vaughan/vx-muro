@@ -1,0 +1,8 @@
+# Invalid: a role other than compiler or reader.
+site: puppet.example.com
+identityMap:
+  ops.example.com: admin
+crl:
+  source: https://ca.example.com:8140/puppet-ca/v1/certificate_revocation_list/ca
+tls:
+  existingSecret: vx-muro-tls

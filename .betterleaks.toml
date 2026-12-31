@@ -1,0 +1,38 @@
+title = "vx-muro betterleaks config"
+
+# Gitignored build and tool output: not part of the repository, so not scanned.
+# The git scan never sees these; this keeps the working-tree scan to the sources.
+prefilter = '''
+matchesAny(attributes["path"], [
+  `^(?:\./)?(?:\.git|\.tools|\.test-output|\.superpowers|bin|dist|megalinter-reports)/`,
+  `^(?:\./)?test/integration/bin/`,
+])
+'''
+
+# Known false positives, one entry per (rule, file). All are test fixtures with
+# deliberately fake values; a real secret of another rule in the same file, or
+# in any other file, is still reported.
+filter = '''
+(finding.rule_id == "generic-credential-uri" && matchesAny(attributes["path"], [
+  // Fake user:password@host URLs that tests feed to the CRL URL redaction code.
+  `(?:^|/)internal/config/config_test\.go$`,
+  `(?:^|/)internal/tlsauth/crl_test\.go$`,
+]))
+|| (finding.rule_id == "generic-api-key" && matchesAny(attributes["path"], [
+  // Recorded PuppetDB catalog: the base64 text is an SSH host public key, not a secret.
+  `(?:^|/)internal/wire/testdata/catalog_v9_openvox8_web1\.json$`,
+]))
+|| (finding.rule_id == "generic-password" && matchesAny(attributes["path"], [
+  // Default password of the disposable OpenVoxDB test database in the compare harness.
+  `(?:^|/)test/compare/openvoxdb-entrypoint\.sh$`,
+  // Same disposable test database in the integration compose file.
+  `(?:^|/)test/integration/compose\.yml$`,
+]))
+|| (finding.rule_id == "curl-auth-user" && matchesAny(attributes["path"], [
+  // Shell lines the guard's tests scan: a curl, then the -u name:name of a docker run.
+  `(?:^|/)test/guard/check_test\.go$`,
+]))
+'''
+
+[extend]
+useDefault = true

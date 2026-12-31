@@ -1,0 +1,18 @@
+# vx-muro image, built by GoReleaser dockers_v2 (task release:snapshot) from
+# the binary it already built for each platform: no RUN step, so arm64 needs no
+# emulation. Distroless static: CA certificates, tzdata and the nonroot user
+# (65532), no shell. Mounts: docs/user/install.md, "Run the container".
+FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5 AS base
+FROM base
+ARG TARGETPLATFORM
+COPY $TARGETPLATFORM/vx-muro /usr/bin/vx-muro
+COPY LICENSE bin/THIRD_PARTY_LICENSES /usr/share/doc/vx-muro/
+# The data directory exists, owned by the service user, so a new named volume
+# mounted there takes that owner (Docker copies it up); not a VOLUME, which
+# would create anonymous volumes. /home/nonroot is an empty 0700 65532 directory
+# (copied from the base stage: buildah refuses a stage copying from itself).
+COPY --from=base --chown=65532:65532 --chmod=0700 /home/nonroot /var/lib/vx-muro
+USER 65532:65532
+EXPOSE 8081 9150
+ENTRYPOINT ["/usr/bin/vx-muro"]
+CMD ["serve", "--config", "/etc/vx-muro/vx-muro.yaml"]

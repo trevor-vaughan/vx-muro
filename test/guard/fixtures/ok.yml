@@ -1,0 +1,43 @@
+# A workflow the guard must accept: read-only, branch-only triggers, pinned
+# actions with constrained inputs, allow-listed task targets, literal env.
+name: ok
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  MODE: llm
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - run: |
+          # docker push example.invalid/x
+          go install github.com/go-task/task/v3/cmd/task@v3.55.0
+          task tools release:snapshot
+        env:
+          VXM_REQUIRE_DOCKER: "1"
+      - if: github.event_name == 'pull_request' && success()
+        run: sudo task artifacts:systemd
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7

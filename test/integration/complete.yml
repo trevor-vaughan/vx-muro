@@ -1,0 +1,5 @@
+# What mon1 collects once every host has run (the fixtures in
+# code/environments/production/modules/vxmtest): the types Nagios_host,
+# Vxmtest::Thing and Sshkey as sorted Type[title] joined by commas.
+# scripts/integration.sh and scripts/integration-k8s.sh pass it to the suites.
+complete: "Nagios_host[web1],Nagios_host[web2],Sshkey[mon1],Sshkey[web1],Sshkey[web2],Vxmtest::Thing[odd [x] /srv/web1 ü],Vxmtest::Thing[odd [x] /srv/web2 ü],Vxmtest::Thing[port-web1],Vxmtest::Thing[port-web2],Vxmtest::Thing[secret-web1]"

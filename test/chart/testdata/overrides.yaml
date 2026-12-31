@@ -1,0 +1,27 @@
+# Every optional override at once: image digest, static CRL from a Secret,
+# an existing claim, a passed-through config key, pod annotations, resources.
+site: puppet.example.com
+identityMap:
+  compiler.example.com: compiler
+image:
+  repository: localhost/vx-muro
+  tag: 0.0.0-SNAPSHOT-abc1234-amd64
+  digest: sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+  pullPolicy: Never
+crl:
+  existingSecret: vx-muro-crl
+tls:
+  existingSecret: vx-muro-tls
+persistence:
+  existingClaim: vx-muro-data
+config:
+  memory_limit: "3435973836"
+  command_ack: queued
+podAnnotations:
+  example.com/team: puppet
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    memory: 2Gi

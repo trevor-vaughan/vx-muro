@@ -1,0 +1,104 @@
+name: 08 network policy - only the selected pods reach 8081 and 9150
+# The chart's NetworkPolicy (networkPolicy in k8s/vx-muro-values.yaml),
+# enforced by the cluster's CNI. Four pods that differ only in their labels
+# (network-probes.yml) open TCP connections to the vx-muro Service. A blocked
+# connection times out; the control step shows that the same pods otherwise
+# have a working network.
+testcases:
+  - name: every probe pod is up and reaches a Service no policy covers
+    steps:
+      - type: exec
+        script: >-
+          kubectl apply -f {{.root}}/test/integration/k8s/network-probes.yml &&
+          kubectl wait --for=condition=Ready pod/np-none pod/np-compiler pod/np-reader pod/np-metrics --timeout=300s
+        assertions:
+          - result.code ShouldEqual 0
+      - type: tcp-connect
+        client: none
+        host: openvox-ca.vx-muro.svc
+        port: "8140"
+        assertions:
+          - result.value ShouldEqual 0
+      - type: tcp-connect
+        client: compiler
+        host: openvox-ca.vx-muro.svc
+        port: "8140"
+        assertions:
+          - result.value ShouldEqual 0
+      - type: tcp-connect
+        client: reader
+        host: openvox-ca.vx-muro.svc
+        port: "8140"
+        assertions:
+          - result.value ShouldEqual 0
+      - type: tcp-connect
+        client: metrics
+        host: openvox-ca.vx-muro.svc
+        port: "8140"
+        assertions:
+          - result.value ShouldEqual 0
+
+  # The admitted connections come first: they show the CNI knows the pods.
+  # The retries cover the moments before it does. The blocked connections have
+  # none: with a port left open, one lost connection among many would pass.
+  - name: the compiler and reader peers reach 8081, the metrics peer 9150
+    steps:
+      - type: tcp-connect
+        client: compiler
+        port: "8081"
+        retry: 10
+        delay: 2
+        assertions:
+          - result.value ShouldEqual 0
+      - type: tcp-connect
+        client: reader
+        port: "8081"
+        retry: 10
+        delay: 2
+        assertions:
+          - result.value ShouldEqual 0
+      - type: tcp-connect
+        client: metrics
+        port: "9150"
+        retry: 10
+        delay: 2
+        assertions:
+          - result.value ShouldEqual 0
+
+  - name: an unselected pod reaches neither 8081 nor 9150
+    steps:
+      - type: tcp-connect
+        client: none
+        port: "8081"
+        assertions:
+          - result.value ShouldEqual 124
+      - type: tcp-connect
+        client: none
+        port: "9150"
+        assertions:
+          - result.value ShouldEqual 124
+
+  - name: each peer is blocked on the other port
+    steps:
+      - type: tcp-connect
+        client: compiler
+        port: "9150"
+        assertions:
+          - result.value ShouldEqual 124
+      - type: tcp-connect
+        client: reader
+        port: "9150"
+        assertions:
+          - result.value ShouldEqual 124
+      - type: tcp-connect
+        client: metrics
+        port: "8081"
+        assertions:
+          - result.value ShouldEqual 124
+
+  - name: the probe pods are removed
+    steps:
+      - type: exec
+        script: kubectl delete -f {{.root}}/test/integration/k8s/network-probes.yml --wait=true --timeout=300s
+        assertions:
+          - result.code ShouldEqual 0

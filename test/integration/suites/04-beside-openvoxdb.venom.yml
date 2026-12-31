@@ -1,0 +1,134 @@
+name: 04 beside OpenVoxDB - vx-muro in server_urls, OpenVoxDB submit-only with command_broadcast
+vars:
+  ps_log: "/var/log/puppetlabs/puppetserver/foreground.log"
+  pdb_access_log: "/var/log/puppetlabs/puppetdb/puppetdb-access.log"
+  report_count: "https://openvoxdb:8081/pdb/query/v4/reports"
+  from_server: 'query=["extract",[["function","count"]],["=","producer","server"]]'
+
+testcases:
+  - name: switch the server to the beside-OpenVoxDB layout
+    steps:
+      - type: exec
+        script: podman exec vxmi-server vxm-mode beside
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring "mode beside active"
+
+  - name: compiles succeed, collection is answered by vx-muro alone, reports reach OpenVoxDB
+    steps:
+      - type: counter
+        metric: vx_muro_collection_duration_seconds_count
+        vars:
+          vxm_before:
+            from: result.value
+      - type: counter
+        container: vxmi-openvoxdb
+        file: "{{.pdb_access_log}}"
+        pattern: /pdb/query/v4/resources
+        vars:
+          pdb_before:
+            from: result.value
+      - type: counter
+        container: vxmi-server
+        file: "{{.ps_log}}"
+        pattern: store report is not supported
+        vars:
+          refusals_before:
+            from: result.value
+      # Reports OpenVoxDB already holds from this server: none on a fresh
+      # stack, those of an earlier run of this suite on a kept one.
+      - type: exec
+        script: podman exec vxmi-openvoxdb pdb-drain
+        assertions:
+          - result.code ShouldEqual 0
+      - type: exec
+        script: |
+          set -euo pipefail
+          podman exec vxmi-server vxm-curl parity {{.report_count}} -G --data-urlencode '{{.from_server}}' |
+            tee /dev/stderr | sed -n 's/^\[{"count":\([0-9]*\)}\]$/\1/p'
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldMatchRegex "^[0-9]+$"
+        vars:
+          reports_before:
+            from: result.systemout
+      - type: exec
+        script: podman exec vxmi-web1 vxm-agent-run server
+        assertions:
+          - result.code ShouldEqual 0
+      - type: exec
+        script: podman exec vxmi-mon1 vxm-agent-run server
+        assertions:
+          - result.code ShouldEqual 0
+      - type: collected
+        host: mon1
+        types: "Nagios_host"
+        assertions:
+          - result.value ShouldEqual "Nagios_host[web1],Nagios_host[web2]"
+      - type: counter
+        metric: vx_muro_collection_duration_seconds_count
+        assertions:
+          - result.value ShouldBeGreaterThan {{.vxm_before}}
+      # Queries go only to server_urls, never to submit-only URLs.
+      - type: counter
+        container: vxmi-openvoxdb
+        file: "{{.pdb_access_log}}"
+        pattern: /pdb/query/v4/resources
+        assertions:
+          - result.value ShouldEqual {{.pdb_before}}
+      # Control: the access log records such a query, so an unchanged count
+      # means none arrived.
+      - type: exec
+        script: podman exec vxmi-server vxm-curl parity https://openvoxdb:8081/pdb/query/v4/resources -G --data-urlencode 'query=["=","type","Nagios_host"]'
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldStartWith "HTTP 200"
+      - type: counter
+        container: vxmi-openvoxdb
+        file: "{{.pdb_access_log}}"
+        pattern: /pdb/query/v4/resources
+        retry: 5
+        delay: 1
+        assertions:
+          - result.value ShouldBeGreaterThan {{.pdb_before}}
+      # In broadcast mode a 400 is not a failed submission (only 5xx and
+      # non-JSON 404 are), and OpenVoxDB, submitted to last, supplies the
+      # response: vx-muro's store report refusal is not logged as an error.
+      - type: counter
+        container: vxmi-server
+        file: "{{.ps_log}}"
+        pattern: store report is not supported
+        assertions:
+          - result.value ShouldEqual {{.refusals_before}}
+      - type: exec
+        script: podman exec vxmi-openvoxdb pdb-drain
+        assertions:
+          - result.code ShouldEqual 0
+      # One report per agent run above.
+      - type: exec
+        script: |
+          set -euo pipefail
+          podman exec vxmi-server vxm-curl parity {{.report_count}} -G --data-urlencode '{{.from_server}}' |
+            tee /dev/stderr | grep -F -x "[{\"count\":$(({{.reports_before}} + 2))}]"
+        assertions:
+          - result.code ShouldEqual 0
+
+  - name: puppetdb_query still fails in this layout
+    steps:
+      - type: exec
+        script: podman exec vxmi-web1 vxm-agent-run server --environment querytest
+        assertions:
+          - result.code ShouldNotEqual 0
+          - result.systemerr ShouldContainSubstring "query endpoint /pdb/query/v4 is not supported by vx-muro (no PQL)"
+
+  - name: back to vx-muro alone
+    steps:
+      - type: exec
+        script: podman exec vxmi-server vxm-mode normal
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring "mode normal active"
+      - type: exec
+        script: podman exec vxmi-web1 vxm-agent-run server
+        assertions:
+          - result.code ShouldEqual 0

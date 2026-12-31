@@ -1,0 +1,118 @@
+name: 01 archive - tarballs, checksums, signature and SBOMs in dist/
+# variants: fips
+# prefix names the tarballs; fips ("1") makes the build-info checks expect
+# the FIPS build. The FIPS variant (test/artifact/variants/fips.yml) runs
+# this suite again with its own values.
+vars:
+  root: "."
+  dist: "./dist"
+  out: ".test-output/artifacts"
+  release: ".test-output/release"
+  version: ""
+  fips_module: ""
+  prefix: vx-muro
+  fips: "0"
+
+testcases:
+  - name: the snapshot run recorded a version, and dist/ is from HEAD
+    steps:
+      - type: exec
+        script: |
+          #!/bin/bash
+          set -euo pipefail
+          want=$(git -C {{.root}} rev-parse HEAD)
+          got=$(jq -er .commit {{.dist}}/metadata.json)
+          [ "$got" = "$want" ] || { echo "dist/ was built from $got, HEAD is $want: run task release:snapshot" >&2; exit 1; }
+          jq -er .version {{.dist}}/metadata.json
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldEqual "{{.version}}"
+          - result.systemout ShouldContainSubstring "-snapshot."
+
+  - name: amd64 tarball contents, build flags and SBOM
+    steps:
+      - type: archive
+        dist: "{{.dist}}"
+        root: "{{.root}}"
+        out: "{{.out}}"
+        version: "{{.version}}"
+        arch: amd64
+        prefix: "{{.prefix}}"
+        fips: "{{.fips}}"
+        fips_module: "{{.fips_module}}"
+
+  - name: arm64 tarball contents, build flags and SBOM
+    steps:
+      - type: archive
+        dist: "{{.dist}}"
+        root: "{{.root}}"
+        out: "{{.out}}"
+        version: "{{.version}}"
+        arch: arm64
+        prefix: "{{.prefix}}"
+        fips: "{{.fips}}"
+        fips_module: "{{.fips_module}}"
+
+  - name: the amd64 binary reports the snapshot version, HEAD's commit and store schema
+    steps:
+      - type: exec
+        script: git -C {{.root}} rev-parse --short HEAD
+        assertions:
+          - result.code ShouldEqual 0
+        vars:
+          head:
+            from: result.systemout
+      # The schema number is store.SchemaVersion's, read from its source.
+      - type: exec
+        script: sed -n 's/^const SchemaVersion = "\([0-9]*\)"$/\1/p' {{.root}}/internal/store/store.go
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldMatchRegex "^[0-9]+$"
+        vars:
+          schema:
+            from: result.systemout
+      - type: exec
+        script: "{{.out}}/archive/{{.prefix}}/amd64/vx-muro --version"
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldStartWith "vx-muro {{.version}} (commit {{.head}},"
+          - result.systemout ShouldContainSubstring "store schema {{.schema}},"
+
+  - name: checksums cover both tarballs and their SBOMs, and verify
+    steps:
+      - type: exec
+        script: cd {{.dist}} && sha256sum -c checksums.txt
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldMatchRegex "(?m)^{{.prefix}}_{{.version}}_linux_amd64\.tar\.gz:\sOK$"
+          - result.systemout ShouldMatchRegex "(?m)^{{.prefix}}_{{.version}}_linux_arm64\.tar\.gz:\sOK$"
+          - result.systemout ShouldMatchRegex "(?m)^{{.prefix}}_{{.version}}_linux_amd64\.tar\.gz\.sbom\.json:\sOK$"
+          - result.systemout ShouldMatchRegex "(?m)^{{.prefix}}_{{.version}}_linux_arm64\.tar\.gz\.sbom\.json:\sOK$"
+
+  - name: the checksum signature verifies with this run's public key
+    steps:
+      - type: exec
+        script: cosign verify-blob --key {{.release}}/cosign.pub --bundle {{.dist}}/checksums.txt.sigstore.json --rekor-threshold=0 {{.dist}}/checksums.txt
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemerr ShouldContainSubstring "Verified OK"
+
+  - name: the signature bundle holds no transparency-log entry (nothing went to Rekor)
+    steps:
+      - type: exec
+        script: jq '.verificationMaterial.tlogEntries // [] | length' {{.dist}}/checksums.txt.sigstore.json
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldEqual 0
+
+  - name: a tampered checksum file fails verification
+    steps:
+      - type: exec
+        script: |
+          mkdir -p {{.out}}/archive/tampered
+          cp {{.dist}}/checksums.txt {{.out}}/archive/tampered/checksums.txt
+          echo "0000000000000000000000000000000000000000000000000000000000000000  evil.tar.gz" >>{{.out}}/archive/tampered/checksums.txt
+          cosign verify-blob --key {{.release}}/cosign.pub --bundle {{.dist}}/checksums.txt.sigstore.json --rekor-threshold=0 {{.out}}/archive/tampered/checksums.txt
+        assertions:
+          - result.code ShouldNotEqual 0
+          - result.systemerr ShouldContainSubstring "invalid signature"

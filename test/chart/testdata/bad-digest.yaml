@@ -1,0 +1,11 @@
+# Invalid: a digest that is not sha256:<64 hex>.
+site: puppet.example.com
+identityMap:
+  compiler.example.com: compiler
+  reader.example.com: reader
+crl:
+  source: https://puppetserver-ca.puppet.svc:8140/puppet-ca/v1/certificate_revocation_list/ca
+tls:
+  existingSecret: vx-muro-tls
+image:
+  digest: sha256:0123abcd

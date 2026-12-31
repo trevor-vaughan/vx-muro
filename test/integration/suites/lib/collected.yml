@@ -1,0 +1,21 @@
+executor: collected
+# The resources of the given types in host's catalog, as sorted Type[title]
+# joined by commas. types: space-separated. catalog: a path in the host's
+# container, by default the catalog vxm-agent-run server saved.
+input:
+  host: ""
+  types: ""
+  catalog: "/var/tmp/catalog-server.json"
+steps:
+  - type: exec
+    script: >-
+      podman exec vxmi-{{.input.host}} jq -r --arg types '{{.input.types}}'
+      '($types | split(" ")) as $t | [.resources[] | select(.type | IN($t[])) | .type + "[" + .title + "]"] | sort | join(",")'
+      {{.input.catalog}}
+    assertions:
+      - result.code ShouldEqual 0
+    vars:
+      value:
+        from: result.systemout
+output:
+  value: "{{.value}}"

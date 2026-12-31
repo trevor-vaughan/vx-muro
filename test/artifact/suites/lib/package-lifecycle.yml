@@ -1,0 +1,181 @@
+executor: package-lifecycle
+input:
+  name: ""       # container name
+  image: ""      # distribution image, pinned by digest
+  kind: ""       # rpm or deb
+  root: ""
+  dist: ""
+  version: ""
+  pkg: ""        # package name
+  prefix: ""     # package file name prefix
+  conflicts: ""  # the package's Conflicts, comma-separated ("" for none)
+  replaces: ""   # its Replaces (deb), or its Obsoletes (rpm), the same way
+
+# Starts a container of the distribution (left running for the following
+# testcases; the suite's last testcase removes it) and takes the package
+# through install, reinstall and remove with systemd not running, as in a
+# container or a chroot.
+steps:
+  - type: exec
+    script: |
+      #!/bin/bash
+      set -euo pipefail
+      podman rm -f --ignore {{.input.name}} >/dev/null
+      podman run -d --rm --name {{.input.name}} --label vxm-artifact-test=packages \
+        -v {{.input.dist}}:/dist:ro,z -v {{.input.root}}/test/artifact/pkgtool.sh:/usr/local/bin/pkgtool:ro,z \
+        {{.input.image}} sleep infinity >/dev/null
+      # Ubuntu's minimized image drops /usr/share/doc; a regular install keeps it.
+      podman exec {{.input.name}} rm -f /etc/dpkg/dpkg.cfg.d/excludes
+      podman exec {{.input.name}} sh -c 'test ! -d /run/systemd/system && echo "systemd not running"'
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout ShouldEqual "systemd not running"
+
+  # Both architectures' packages, read with the distribution's own tools.
+  - type: exec
+    script: |
+      #!/bin/bash
+      set -euo pipefail
+      for arch in amd64 arm64; do
+        podman exec {{.input.name}} pkgtool {{.input.kind}} meta /dist/{{.input.prefix}}_{{.input.version}}_linux_$arch.{{.input.kind}}
+      done
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout ShouldMatchRegex "^name={{.input.pkg}}\narch=amd64\n"
+      - result.systemout ShouldMatchRegex "\nname={{.input.pkg}}\narch=arm64\n"
+      # systemd, and nothing from Puppet: vx-muro may sit beside a server installed any way.
+      - result.systemout ShouldMatchRegex "(?m)^depends=(.*,)?systemd(,.*)?$"
+      - result.systemout ShouldNotContainSubstring "puppet"
+      - result.systemout ShouldNotContainSubstring "openvox"
+      - result.systemout ShouldMatchRegex "(?m)^conflicts={{.input.conflicts}}\n(.|\n)*^conflicts={{.input.conflicts}}$"
+      - result.systemout ShouldMatchRegex "(?m)^replaces={{.input.replaces}}\n(.|\n)*^replaces={{.input.replaces}}$"
+
+  - type: exec
+    script: podman exec {{.input.name}} pkgtool {{.input.kind}} has systemd
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout ShouldEqual absent
+
+  # Install pulls systemd, says what to do next, and calls no systemctl
+  # (systemd is not running).
+  - type: exec
+    script: podman exec {{.input.name}} pkgtool {{.input.kind}} install /dist/{{.input.prefix}}_{{.input.version}}_linux_amd64.{{.input.kind}} 2>&1
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout ShouldContainSubstring "vx-muro setup --write-config /etc/vx-muro/vx-muro.yaml"
+      - result.systemout ShouldContainSubstring "systemctl enable --now vx-muro"
+      - result.systemout ShouldNotContainSubstring "System has not been booted"
+      - result.systemout ShouldNotContainSubstring "Failed to connect to bus"
+      - result.systemout ShouldNotContainSubstring "scriptlet failed"
+      - result.systemout ShouldNotContainSubstring "returned error exit status"
+
+  - type: exec
+    script: podman exec {{.input.name}} pkgtool {{.input.kind}} has systemd
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout ShouldEqual installed
+
+  - type: exec
+    script: podman exec {{.input.name}} vx-muro --version
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout ShouldStartWith "vx-muro {{.input.version}} (commit "
+
+  # The tarball's binary, byte for byte: its SBOMs (binary, tarball) list the modules.
+  - type: exec
+    script: |
+      #!/bin/bash
+      set -euo pipefail
+      d={{.input.prefix}}_{{.input.version}}_linux_amd64
+      want=$(tar -xzf {{.input.dist}}/$d.tar.gz -O $d/vx-muro | sha256sum | cut -d' ' -f1)
+      got=$(podman exec {{.input.name}} sha256sum /usr/bin/vx-muro | cut -d' ' -f1)
+      [ "$want" = "$got" ] && echo "same binary"
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout ShouldEqual "same binary"
+
+  # Exactly the shipped files, root's, the binary 0755 and the rest 0644;
+  # /etc/vx-muro 0700 and empty (setup --write-config writes the config).
+  - type: exec
+    script: |
+      #!/bin/bash
+      set -euo pipefail
+      doc=/usr/share/doc/{{.input.pkg}}
+      want=$(cd {{.input.root}} && {
+        printf '%s\n' /usr/bin/vx-muro /usr/lib/systemd/system/vx-muro.service \
+          $doc/vx-muro.yaml.example $doc/README.md $doc/LICENSE $doc/THIRD_PARTY_LICENSES $doc/docs/api/openapi.yaml
+        ls docs/user/*.md | sed "s|^|$doc/|"; } | LC_ALL=C sort)
+      got=$(podman exec {{.input.name}} pkgtool {{.input.kind}} files {{.input.pkg}})
+      diff <(echo "$want") <(echo "$got")
+      podman exec {{.input.name}} sh -c "stat -c '%a %U %G %n' /usr/bin/vx-muro /usr/lib/systemd/system/vx-muro.service /etc/vx-muro; find /etc/vx-muro -mindepth 1 | sed 's/^/in \/etc\/vx-muro: /'"
+      echo "$got" | grep -v -x -e /usr/bin/vx-muro -e /usr/lib/systemd/system/vx-muro.service |
+        podman exec -i {{.input.name}} sh -c "xargs stat -c '%a %U %G %n'" | awk '$1 != "644" || $2 != "root" || $3 != "root" { print "doc mode: " $0 }'
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout ShouldMatchRegex "^755 root root /usr/bin/vx-muro\n644 root root /usr/lib/systemd/system/vx-muro\.service\n700 root root /etc/vx-muro$"
+
+  # The unit's first Documentation= is the installed guide, at one path for
+  # both package names.
+  - type: exec
+    script: |
+      #!/bin/bash
+      set -euo pipefail
+      podman exec {{.input.name}} sh -ec '
+        url=$(sed -n "s|^Documentation=file://||p" /usr/lib/systemd/system/vx-muro.service)
+        head -n 1 "$url"
+        readlink /usr/share/vx-muro'
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout ShouldStartWith "# Operating vx-muro"
+      - result.systemout ShouldEndWith "doc/{{.input.pkg}}"
+
+  # The config and store an operator's install would have.
+  - type: exec
+    script: podman exec {{.input.name}} pkgtool {{.input.kind}} seed
+    assertions:
+      - result.code ShouldEqual 0
+
+  # The same version again (an upgrade to the package manager) prints no
+  # restart and keeps the data.
+  - type: exec
+    script: podman exec {{.input.name}} pkgtool {{.input.kind}} reinstall /dist/{{.input.prefix}}_{{.input.version}}_linux_amd64.{{.input.kind}} 2>&1
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout ShouldNotContainSubstring "restart"
+      - result.systemout ShouldNotContainSubstring "System has not been booted"
+      - result.systemout ShouldNotContainSubstring "Failed to connect to bus"
+
+  - type: exec
+    script: podman exec {{.input.name}} sh -c 'stat -c "%a %U" /etc/vx-muro; cat /var/lib/vx-muro/vx-muro.db /etc/vx-muro/vx-muro.yaml'
+    assertions:
+      - result.code ShouldEqual 0
+      - 'result.systemout ShouldMatchRegex "^700 root\nstore\nsite: puppet\.example\.test$"'
+
+  # Remove with systemd not running: no systemctl call, the config and the
+  # store stay.
+  - type: exec
+    script: podman exec {{.input.name}} pkgtool {{.input.kind}} remove {{.input.pkg}} 2>&1
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout ShouldNotContainSubstring "System has not been booted"
+      - result.systemout ShouldNotContainSubstring "Failed to connect to bus"
+
+  - type: exec
+    script: podman exec {{.input.name}} sh -c 'pkgtool {{.input.kind}} has {{.input.pkg}}; pkgtool {{.input.kind}} state; cat /var/lib/vx-muro/vx-muro.db'
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout ShouldMatchRegex "^absent\n/etc/vx-muro present\n/etc/vx-muro/vx-muro\.yaml present\n/var/lib/private/vx-muro/vx-muro\.db present\n/var/lib/vx-muro present\nstore$"
+
+  - type: exec
+    script: podman exec {{.input.name}} sh -c 'if [ -L /usr/share/vx-muro ]; then ls -l /usr/share/vx-muro; else echo gone; fi'
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout ShouldEqual gone
+
+  # No empty documentation directories are left behind: the package owns them
+  # (rpm removes only the directories a package owns).
+  - type: exec
+    script: podman exec {{.input.name}} sh -c 'd=/usr/share/doc/{{.input.pkg}}; if [ -e "$d" ]; then find "$d"; else echo gone; fi'
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout ShouldEqual gone

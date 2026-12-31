@@ -1,0 +1,76 @@
+executor: package-swap
+input:
+  name: ""         # running container from package-systemd, systemd faked
+  kind: ""         # rpm or deb
+  dist: ""
+  version: ""
+  from: ""         # package swapped out (installed first if it is not)
+  to: ""           # the conflicting package swapped in (its file prefix too)
+  to_fips: ""      # "1" if "to" is the FIPS build
+  fips_module: ""  # the Taskfile's FIPS_MODULE
+
+# Switching between vx-muro and vx-muro-fips (dnf swap, or dpkg -i of the
+# other, which removes the old one in its favour) while the service is
+# enabled and running: both ship the unit, so the old package's removal
+# scripts leave it alone (no disable, no stop), and the new package's install
+# script says the running service still runs the replaced binary. The
+# configuration and the store stay.
+steps:
+  - type: exec
+    script: |
+      #!/bin/bash
+      set -euo pipefail
+      if [ "$(podman exec {{.input.name}} pkgtool {{.input.kind}} has {{.input.from}})" != installed ]; then
+        podman exec {{.input.name}} pkgtool {{.input.kind}} install /dist/{{.input.from}}_{{.input.version}}_linux_amd64.{{.input.kind}} >/dev/null 2>&1
+      fi
+      podman exec {{.input.name}} pkgtool {{.input.kind}} seed
+      podman exec {{.input.name}} touch /run/vxmtest/enabled /run/vxmtest/active
+      podman exec {{.input.name}} pkgtool {{.input.kind}} calls >/dev/null
+      podman exec {{.input.name}} pkgtool {{.input.kind}} has {{.input.from}}
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout ShouldEqual installed
+
+  - type: exec
+    script: |
+      #!/bin/bash
+      set -euo pipefail
+      podman exec {{.input.name}} pkgtool {{.input.kind}} swap {{.input.from}} /dist/{{.input.to}}_{{.input.version}}_linux_amd64.{{.input.kind}} 2>&1
+      podman exec {{.input.name}} pkgtool {{.input.kind}} calls
+      echo "{{.input.from}} $(podman exec {{.input.name}} pkgtool {{.input.kind}} has {{.input.from}})"
+      echo "{{.input.to}} $(podman exec {{.input.name}} pkgtool {{.input.kind}} has {{.input.to}})"
+      podman exec {{.input.name}} pkgtool {{.input.kind}} state
+      podman exec {{.input.name}} sh -c 'test -f /usr/lib/systemd/system/vx-muro.service && echo "unit present"'
+      got=$(podman exec {{.input.name}} vx-muro --version)
+      # Go records the module as its version plus a snapshot hash (<version>-<hash>).
+      if [ "{{.input.to_fips}}" = 1 ]; then
+        want="fips140 {{.input.fips_module}}[-hash] on)"
+        [[ $got =~ "fips140 {{.input.fips_module}}"(-[0-9a-f]+)?" on)"$ ]] && ok=1 || ok=0
+      else
+        want="fips140 none off)"
+        [[ $got =~ "fips140 none off)"$ ]] && ok=1 || ok=0
+      fi
+      if [ "$ok" = 1 ]; then echo "vx-muro --version: {{.input.to}}'s binary"; else echo "vx-muro --version: $got, want it to end $want"; fi
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout ShouldContainSubstring "was not restarted"
+      - result.systemout ShouldContainSubstring "systemctl restart vx-muro"
+      - result.systemout ShouldNotContainSubstring "vx-muro setup --write-config"
+      - result.systemout ShouldNotContainSubstring "warning"
+      # Only the new package's question; no disable, no stop.
+      - 'result.systemout ShouldMatchRegex "\nvx-muro: is-active --quiet vx-muro\nother: daemon-reload(,reload-or-restart --marked)?\n{{.input.from}} absent\n{{.input.to}} installed\n"'
+      - 'result.systemout ShouldMatchRegex "\n/etc/vx-muro present\n/etc/vx-muro/vx-muro\.yaml present\n/var/lib/private/vx-muro/vx-muro\.db present\n/var/lib/vx-muro present\nunit present\nvx-muro --version: {{.input.to}}.s binary$"'
+
+  # The unit's Documentation= path follows the swap: its link now leads to the
+  # new package's guide.
+  - type: exec
+    script: |
+      #!/bin/bash
+      set -euo pipefail
+      podman exec {{.input.name}} sh -ec '
+        head -n 1 /usr/share/vx-muro/docs/user/operations.md
+        readlink /usr/share/vx-muro'
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout ShouldStartWith "# Operating vx-muro"
+      - result.systemout ShouldEndWith "doc/{{.input.to}}"

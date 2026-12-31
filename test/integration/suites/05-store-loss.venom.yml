@@ -1,0 +1,76 @@
+name: 05 store loss - delete the store, collect from what repopulates
+vars:
+  db_dir: "/var/lib/vx-muro"
+  vxm_log: "/var/log/vx-muro/vx-muro.log"
+
+testcases:
+  - name: vx-muro is stopped and its store deleted
+    steps:
+      - type: exec
+        script: podman exec vxmi-server vxm-ctl stop
+        assertions:
+          - result.code ShouldEqual 0
+      - type: exec
+        script: podman exec vxmi-server sh -c 'rm -f {{.db_dir}}/vx-muro.db {{.db_dir}}/vx-muro.db-wal {{.db_dir}}/vx-muro.db-shm && ls -Am {{.db_dir}}'
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldEqual "crl-marks.json, vx-muro.lock"
+
+  # A test case of its own, so that it runs when the one above fails.
+  - name: vx-muro starts again
+    steps:
+      - type: exec
+        script: podman exec vxmi-server vxm-ctl start
+        assertions:
+          - result.code ShouldEqual 0
+
+  - name: collection succeeds with what has repopulated and warns
+    steps:
+      - type: counter
+        container: vxmi-server
+        file: "{{.vxm_log}}"
+        pattern: store is younger than run_interval
+        vars:
+          cold_warnings_before:
+            from: result.value
+      # Collection succeeds with what has repopulated (web1 only), and warns.
+      - type: exec
+        script: podman exec vxmi-web1 vxm-agent-run server
+        assertions:
+          - result.code ShouldEqual 0
+      - type: exec
+        script: podman exec vxmi-mon1 vxm-agent-run server
+        assertions:
+          - result.code ShouldEqual 0
+      - type: collected
+        host: mon1
+        types: "Nagios_host"
+        assertions:
+          - result.value ShouldEqual "Nagios_host[web1]"
+      - type: counter
+        container: vxmi-server
+        file: "{{.vxm_log}}"
+        pattern: store is younger than run_interval
+        assertions:
+          - result.value ShouldBeGreaterThan {{.cold_warnings_before}}
+
+  - name: after every agent has run once, collection is complete again
+    steps:
+      - type: exec
+        script: podman exec vxmi-web2 vxm-agent-run server
+        assertions:
+          - result.code ShouldEqual 0
+      - type: exec
+        script: podman exec vxmi-mon1 vxm-agent-run server
+        assertions:
+          - result.code ShouldEqual 0
+      - type: collected
+        host: mon1
+        types: "Nagios_host Vxmtest::Thing Sshkey"
+        assertions:
+          - result.value ShouldEqual "{{.complete}}"
+      - type: exec
+        script: podman exec vxmi-server curl -sf http://127.0.0.1:9150/metrics
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring 'vx_muro_hosts{state="active"} 3'

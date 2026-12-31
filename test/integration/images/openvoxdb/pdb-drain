@@ -1,0 +1,13 @@
+#!/bin/bash
+# Wait until OpenVoxDB has processed every queued command (queue_depth 0;
+# the depth counter drops only after a command is processed).
+set -uo pipefail
+deadline=$((SECONDS + 120))
+until curl -sf http://localhost:8080/status/v1/services/puppetdb-status | grep -E '"queue_depth" ?: ?0[,}]' >/dev/null; do
+    if [ "$SECONDS" -ge "$deadline" ]; then
+        echo "OpenVoxDB queue not drained within 120s" >&2
+        exit 1
+    fi
+    sleep 0.5
+done
+echo drained

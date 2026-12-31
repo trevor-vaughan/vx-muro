@@ -1,0 +1,11 @@
+name: release-trigger
+on:
+  release:
+    types: [published]
+permissions:
+  contents: read
+jobs:
+  j:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: task lint

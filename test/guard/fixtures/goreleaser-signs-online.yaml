@@ -1,0 +1,7 @@
+version: 2
+release:
+  disable: true
+signs:
+  - cmd: cosign
+    artifacts: checksum
+    args: [sign-blob, --key=env://COSIGN_PRIVATE_KEY, "--bundle=${signature}", "${artifact}", --yes]

@@ -1,0 +1,12 @@
+executor: loop-start
+# Starts host's agent runs against server in a loop, detached in the agent
+# pod (vxm-agent-loop: each run sends its start epoch as the fact vxm_run and
+# logs "<exit code> <start> <end>" to /var/tmp/loop.log), until loop-stop.
+input:
+  host: ""
+  server: ""
+steps:
+  - type: exec
+    script: kubectl exec deployment/agent-{{.input.host}} -- vxm-agent-loop start {{.input.server}}
+    assertions:
+      - result.code ShouldEqual 0

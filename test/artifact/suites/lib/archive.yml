@@ -1,0 +1,137 @@
+executor: archive
+input:
+  dist: ""
+  root: ""
+  out: ""
+  version: ""
+  arch: ""
+  prefix: ""       # tarball name prefix: vx-muro or vx-muro-fips
+  fips: ""         # "1" for the FIPS build, "0" for the standard one
+  fips_module: ""  # the Taskfile's FIPS_MODULE, which a FIPS build must carry
+
+steps:
+  # Exactly the shipped files, no more: the binary, licences, readme, example
+  # config, the unit and the user and API docs as they are in the source tree.
+  - type: exec
+    script: |
+      #!/bin/bash
+      set -euo pipefail
+      d={{.input.prefix}}_{{.input.version}}_linux_{{.input.arch}}
+      tarball={{.input.dist}}/$d.tar.gz
+      want=$(cd {{.input.root}} && { printf '%s\n' vx-muro LICENSE THIRD_PARTY_LICENSES README.md vx-muro.yaml.example systemd/vx-muro.service docs/api/openapi.yaml; ls docs/user/*.md; } | sed "s|^|$d/|" | sort)
+      got=$(tar -tzf "$tarball" | grep -v '/$' | sort)
+      diff <(echo "$want") <(echo "$got")
+      echo "contents as shipped"
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout ShouldEqual "contents as shipped"
+
+  # A relative link in the shipped Markdown resolves to a file in the tarball;
+  # the packages ship the same documents in the same layout.
+  - type: exec
+    script: |
+      #!/bin/bash
+      set -euo pipefail
+      d={{.input.prefix}}_{{.input.version}}_linux_{{.input.arch}}
+      x={{.input.out}}/archive/{{.input.prefix}}/{{.input.arch}}/unpacked
+      rm -rf "$x"
+      mkdir -p "$x"
+      tar -xzf {{.input.dist}}/$d.tar.gz -C "$x"
+      root=$(realpath "$x/$d")
+      links=0 broken=0
+      while IFS= read -r md; do
+        while IFS= read -r target; do
+          case "$target" in *://*|mailto:*|'#'*) continue ;; esac
+          links=$((links + 1))
+          path=$(realpath -m "${md%/*}/${target%%#*}")
+          [[ $path == "$root"/* && -e $path ]] || { echo "${md#"$root"/}: broken link $target" >&2; broken=1; }
+        done < <(grep -oE '\]\([^) ]+\)' "$md" | sed 's/^](//; s/)$//')
+      done < <(find "$root" -name '*.md' | sort)
+      [ "$links" -gt 0 ] || { echo "no relative link found in the shipped Markdown" >&2; exit 1; }
+      [ "$broken" = 0 ]
+      echo "relative links resolve"
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout ShouldEqual "relative links resolve"
+
+  # Extracted as root, every entry is root's: owner and group root, the binary
+  # 0755 and the rest 0644, whoever ran the build.
+  - type: exec
+    script: |
+      #!/bin/bash
+      set -euo pipefail
+      tar -tvzf {{.input.dist}}/{{.input.prefix}}_{{.input.version}}_linux_{{.input.arch}}.tar.gz | awk '
+        $2 != "root/root" { print "not root/root: " $0 }
+        $6 ~ /\/vx-muro$/ { if ($1 != "-rwxr-xr-x") print "binary mode: " $0; next }
+        $1 !~ /^d/ && $1 != "-rw-r--r--" { print "file mode: " $0 }'
+      echo "owners and modes as shipped"
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout ShouldEqual "owners and modes as shipped"
+
+  # A static, reproducible-path build without build tags (the modernc driver).
+  # (-trimpath keeps -ldflags out of the build info, so -s -w cannot be read back.)
+  # The FIPS build carries the Taskfile's module, its fips140v<major.minor>
+  # tag and fips140=on as its default; the standard build none of them.
+  - type: exec
+    script: |
+      #!/bin/bash
+      set -euo pipefail
+      d={{.input.prefix}}_{{.input.version}}_linux_{{.input.arch}}
+      bin={{.input.out}}/archive/{{.input.prefix}}/{{.input.arch}}/vx-muro
+      mkdir -p "${bin%/*}"
+      tar -xzf {{.input.dist}}/$d.tar.gz -O $d/vx-muro >"$bin"
+      chmod 0755 "$bin"
+      info=$(go version -m "$bin")
+      echo "$info"
+      field() { sed -nE "s/^\s+build\s+$1=//p" <<<"$info"; }
+      gofips=$(field GOFIPS140)
+      if [ "{{.input.fips}}" = 1 ]; then
+        m={{.input.fips_module}}
+        # Go records the module as its version plus a snapshot hash (<version>-<hash>).
+        if [[ $gofips =~ ^"$m"(-[0-9a-f]+)?$ ]]; then gofips=$m; fi
+        want="GOFIPS140=$m tags=fips140v$(cut -d. -f1,2 <<<"${m#v}") DefaultGODEBUG=fips140=on"
+      else
+        want="GOFIPS140= tags= DefaultGODEBUG="
+      fi
+      got="GOFIPS140=$gofips tags=$(field -tags) DefaultGODEBUG=$(field DefaultGODEBUG)"
+      [ "$got" = "$want" ] || { echo "FIPS build info: got $got, want $want" >&2; exit 1; }
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout ShouldMatchRegex "(?m)^\s+build\s+CGO_ENABLED=0$"
+      - result.systemout ShouldMatchRegex "(?m)^\s+build\s+-trimpath=true$"
+      - result.systemout ShouldMatchRegex "(?m)^\s+build\s+GOARCH={{.input.arch}}$"
+
+  # THIRD_PARTY_LICENSES names every module this binary was linked from, at its
+  # version, and Go itself; each heading follows a line of = signs.
+  - type: exec
+    script: |
+      #!/bin/bash
+      set -euo pipefail
+      d={{.input.prefix}}_{{.input.version}}_linux_{{.input.arch}}
+      want=$(go version -m {{.input.out}}/archive/{{.input.prefix}}/{{.input.arch}}/vx-muro | awk '$1 == "dep" { print $2, $3 }' | LC_ALL=C sort)
+      [ -n "$want" ] || { echo "the binary names no modules" >&2; exit 1; }
+      headings=$(tar -xzf {{.input.dist}}/$d.tar.gz -O $d/THIRD_PARTY_LICENSES | grep -A1 -xE '={78}' | grep -vxE '={78}|--')
+      echo "$headings" | grep -x "The Go standard library"
+      missing=$(LC_ALL=C comm -23 <(echo "$want") <(echo "$headings" | LC_ALL=C sort))
+      [ -z "$missing" ] || { echo "no licence text for: $missing" >&2; exit 1; }
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout ShouldEqual "The Go standard library"
+
+  # The SBOM describes this archive's binary: the pure-Go SQLite driver, never the cgo one.
+  - type: exec
+    script: |
+      #!/bin/bash
+      set -euo pipefail
+      sbom={{.input.dist}}/{{.input.prefix}}_{{.input.version}}_linux_{{.input.arch}}.tar.gz.sbom.json
+      jq -er '.spdxVersion' "$sbom"
+      jq -r '.packages[].name' "$sbom"
+      jq -r '"sqlite-licence=" + (.packages[] | select(.name == "modernc.org/sqlite") | .licenseConcluded)' "$sbom"
+    assertions:
+      - result.code ShouldEqual 0
+      - result.systemout ShouldStartWith "SPDX-"
+      # Licences come from the local module cache (no network lookup).
+      - result.systemout ShouldContainSubstring "sqlite-licence=BSD-3-Clause"
+      - result.systemout ShouldContainSubstring "modernc.org/sqlite"
+      - result.systemout ShouldNotContainSubstring "github.com/mattn/go-sqlite3"

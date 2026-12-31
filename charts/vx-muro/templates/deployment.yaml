@@ -1,0 +1,119 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "vx-muro.fullname" . }}
+  labels:
+    {{- include "vx-muro.labels" . | nindent 4 }}
+spec:
+  # One writer: SQLite is single-writer, and a rolling update would run two
+  # pods on one ReadWriteOnce volume. Neither is a value.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "vx-muro.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "vx-muro.selectorLabels" . | nindent 8 }}
+      annotations:
+        {{- with .Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+        # A changed configuration (identityMap, config, ...) rolls the pod.
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+    spec:
+      automountServiceAccountToken: false
+      # The drain takes up to 2 x write_timeout + 30 s, plus queue stop and
+      # store close: never less than 2 x writeTimeoutSeconds + 80.
+      terminationGracePeriodSeconds: {{ max (int .Values.terminationGracePeriodSeconds) (add (mul 2 (int .Values.writeTimeoutSeconds)) 80) }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: vx-muro
+          image: {{ include "vx-muro.image" . | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args: ["serve", "--config", "/etc/vx-muro/vx-muro.yaml"]
+          ports:
+            - name: https
+              containerPort: 8081
+              protocol: TCP
+            - name: metrics
+              containerPort: 9150
+              protocol: TCP
+          # 9150 is bound only once the store, export index and CRL are
+          # loaded; a TCP probe on 8081 would log a TLS handshake error each
+          # time. No liveness probe: a TCP check cannot see a hung writer, and
+          # killing the single writer on a false positive is a cold restart.
+          startupProbe:
+            tcpSocket:
+              port: 9150
+            periodSeconds: 10
+            failureThreshold: 60
+          readinessProbe:
+            tcpSocket:
+              port: 9150
+            periodSeconds: 10
+            failureThreshold: 3
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: config
+              mountPath: /etc/vx-muro/vx-muro.yaml
+              subPath: vx-muro.yaml
+              readOnly: true
+            - name: tls
+              mountPath: /etc/vx-muro/tls
+              readOnly: true
+            {{- if .Values.crl.existingSecret }}
+            - name: crl
+              mountPath: /etc/vx-muro/crl
+              readOnly: true
+            {{- end }}
+            - name: data
+              mountPath: /var/lib/vx-muro
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: config
+          configMap:
+            name: {{ include "vx-muro.fullname" . }}
+            defaultMode: 0400
+        - name: tls
+          secret:
+            secretName: {{ .Values.tls.existingSecret | quote }}
+            defaultMode: 0400
+            items:
+              - key: tls.crt
+                path: tls.crt
+              - key: tls.key
+                path: tls.key
+              - key: ca.crt
+                path: ca.crt
+        {{- if .Values.crl.existingSecret }}
+        - name: crl
+          secret:
+            secretName: {{ .Values.crl.existingSecret | quote }}
+            defaultMode: 0400
+            items:
+              - key: crl.pem
+                path: crl.pem
+        {{- end }}
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ .Values.persistence.existingClaim | default (include "vx-muro.fullname" .) | quote }}
+        - name: tmp
+          emptyDir: {}

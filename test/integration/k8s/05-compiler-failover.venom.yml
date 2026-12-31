@@ -1,0 +1,85 @@
+name: 05 compiler failover - a compiler pod is deleted; agents keep compiling through the Service
+vars:
+  svc: "puppet-compiler.vx-muro.svc"
+  c1: "puppet-compiler-1.puppet-compiler-pods.vx-muro.svc"
+
+testcases:
+  - name: with puppet-compiler-1 gone, every run through the Service succeeds on puppet-compiler-0
+    steps:
+      - type: exec
+        script: kubectl get pod puppet-compiler-1 -o jsonpath='{.metadata.uid}'
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldNotBeEmpty
+        vars:
+          old_uid:
+            from: result.systemout
+      - type: exec
+        script: kubectl delete pod puppet-compiler-1 --wait=false
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldContainSubstring "deleted"
+      # The StatefulSet recreates it under the same name once the old one is
+      # gone; it is not ready for a minute or more (puppetserver start).
+      - type: exec
+        script: >-
+          for i in $(seq 1 150); do uid=$(kubectl get pod puppet-compiler-1 -o jsonpath='{.metadata.uid}' 2>/dev/null || true);
+          [ -n "$uid" ] && [ "$uid" != "{{.old_uid}}" ] && { echo replaced; exit 0; }; sleep 2; done; exit 1
+        assertions:
+          - result.code ShouldEqual 0
+          - result.systemout ShouldEqual replaced
+      - type: compiled
+        pod: puppet-compiler-0
+        host: web1
+        vars:
+          before_web1:
+            from: result.value
+      - type: compiled
+        pod: puppet-compiler-0
+        host: web2
+        vars:
+          before_web2:
+            from: result.value
+      - type: compiled
+        pod: puppet-compiler-0
+        host: mon1
+        vars:
+          before_mon1:
+            from: result.value
+      - type: agent-run
+        host: web1
+        server: "{{.svc}}"
+      - type: agent-run
+        host: web2
+        server: "{{.svc}}"
+      - type: agent-run
+        host: mon1
+        server: "{{.svc}}"
+      # Whichever replica the Service chose, each run had to be compiled by
+      # puppet-compiler-0: the log shows it, where puppet-compiler-1's Ready
+      # condition races its puppetserver start.
+      - type: compiled
+        pod: puppet-compiler-0
+        host: web1
+        assertions:
+          - result.value ShouldBeGreaterThan {{.before_web1}}
+      - type: compiled
+        pod: puppet-compiler-0
+        host: web2
+        assertions:
+          - result.value ShouldBeGreaterThan {{.before_web2}}
+      - type: compiled
+        pod: puppet-compiler-0
+        host: mon1
+        assertions:
+          - result.value ShouldBeGreaterThan {{.before_mon1}}
+
+  - name: the replaced puppet-compiler-1 comes back as the same identity and compiles
+    steps:
+      - type: exec
+        script: kubectl wait --for=condition=Ready pod/puppet-compiler-1 --timeout=600s
+        assertions:
+          - result.code ShouldEqual 0
+      - type: agent-run
+        host: web1
+        server: "{{.c1}}"
