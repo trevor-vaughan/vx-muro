@@ -1,0 +1,19 @@
+test/artifact/suites/03-image.venom.yml
+  s_c786d3d8863a75::t_e8eb6240567418 255-256,262,265-267
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c86b98664b19afce4f4e412b66be7604578678bbe7385cf70a84a10e19a97deb",
+  "prompts": {},
+  "sessions": {
+    "s_c786d3d8863a75": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "07e22d45-1e63-42b0-b2ca-fc3e1709b1ba",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "LLM (riotbox) <llm@riotbox>"
+    }
+  }
+}
