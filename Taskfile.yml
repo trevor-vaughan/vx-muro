@@ -1,0 +1,274 @@
+version: '3'
+
+includes:
+  tools:
+    taskfile: .taskfiles/tools.yml
+  deps:
+    taskfile: .taskfiles/deps.yml
+  release:
+    taskfile: .taskfiles/release.yml
+  chart:
+    taskfile: .taskfiles/chart.yml
+  integration:
+    taskfile: .taskfiles/integration.yml
+  artifacts:
+    taskfile: .taskfiles/artifacts.yml
+  # perf.yml holds the compare family only, so its namespace is `compare`
+  # (compare:matrix, ...); load and bench stay below in the root.
+  compare:
+    taskfile: .taskfiles/perf.yml
+  docs:
+    taskfile: .taskfiles/docs.yml
+  go:
+    taskfile: .taskfiles/go.yml
+  lint:
+    taskfile: .taskfiles/lint.yml
+
+vars:
+  APP_NAME: '{{.APP_NAME | default "vx-muro"}}'
+  TEST_DIR: '{{.TEST_DIR | default ".test-output"}}'
+  MODE: '{{.MODE | default "human"}}'
+  # FIPS=1 makes build and test use the FIPS 140-3 Go Cryptographic Module
+  # FIPS_MODULE (the only place it is pinned) instead of GOFIPS140=off.
+  FIPS: '{{.FIPS | default "0"}}'
+  FIPS_MODULE: v1.26.0
+  # Which artifact variants task artifacts:test and artifacts:systemd run: standard, fips or both.
+  VARIANTS: '{{.VARIANTS | default "standard fips"}}'
+  # Dev tool versions are pinned in tools/<name>/go.mod (git-cliff and shellcheck in scripts/install-<name>.sh); `task tools` builds them into .tools/bin.
+  # TASK_VERSION is what the CI workflows install.
+  TASK_VERSION: v3.55.0
+  TOOLS_BIN: '{{.ROOT_DIR}}/.tools/bin'
+  # Highest systemd-analyze security exposure the unit may score (unit:check offline, artifacts:systemd live).
+  # Measured 1.1 offline (systemd 257) and live (249 and 257); 0.1 margin.
+  VXM_UNIT_THRESHOLD: '{{.VXM_UNIT_THRESHOLD | default "1.2"}}'
+
+tasks:
+  default:
+    silent: true
+    cmd: |
+      task --list 2>/dev/null
+
+  build:
+    desc: Build the static vx-muro binary into bin/vx-muro. FIPS=1 builds it against FIPS_MODULE
+    # GOFIPS140 is set on the command either way (off, or FIPS_MODULE with
+    # FIPS=1; a caller's environment would override env:) so the binary under
+    # test is the shipped crypto build even on a toolchain whose default
+    # differs (RHEL's defaults to a FIPS module).
+    requires:
+      vars:
+        - name: FIPS
+          enum: ['0', '1']
+    env:
+      CGO_ENABLED: '0'
+    # Outside a git checkout (a source tarball) the vars are empty and the
+    # binary reports version dev, commit and build time unknown.
+    vars:
+      VERSION:
+        sh: if git rev-parse --git-dir >/dev/null 2>&1; then git describe --tags --match 'v[0-9]*' --always --dirty; fi
+      COMMIT:
+        sh: if git rev-parse --git-dir >/dev/null 2>&1; then git rev-parse --short HEAD; fi
+      DATE:
+        sh: if git rev-parse --git-dir >/dev/null 2>&1; then git log -1 --format=%cI; fi
+    cmd: GOFIPS140={{if eq .FIPS "1"}}{{.FIPS_MODULE}}{{else}}off{{end}} go build -ldflags "-X main.version={{.VERSION}} -X main.commit={{.COMMIT}} -X main.date={{.DATE}}" -o bin/{{.APP_NAME}} ./cmd/vx-muro
+
+  tools:
+    silent: true
+    desc: "Install the pinned dev tools (GoReleaser, cosign, syft, Helm, Venom, golangci-lint, ginkgoleaf, govulncheck, betterleaks, git-cliff, shellcheck) into .tools/bin; skips any already at its pin. MODE=llm prints only failures"
+    cmds:
+      - task: tools:all
+
+  integration:
+    silent: true
+    desc: >-
+      Container integration and parity suites: up, run, down. FIPS=1 runs the stack on the FIPS build
+      (FIPS_MODULE). Waits while another checkout's integration run holds the host-wide lock.
+      MODE=llm prints only failures
+    cmds:
+      - task: integration:cycle
+        vars: {FIPS: '{{.FIPS}}'}
+
+  compare:
+    silent: true
+    desc: >-
+      Head-to-head benchmark, vx-muro (command_ack committed, and queued) vs stock OpenVoxDB (+ PostgreSQL), each in containers pinned to the
+      same CPUs, driven by the same generator: PROFILE (a all-collect-all, b typical, c regular catalogs)
+      at HOSTS, REPEATS times each, one backend at a time. Results: .test-output/compare/<run>/
+      (summary.md, summary.json, per-unit JSON). RUN=<run> resumes a run. MODE=llm prints only the
+      tables and failures. docs/maintainer/performance.md, "vx-muro versus OpenVoxDB"
+    cmds:
+      - task: compare:run
+
+  test:
+    silent: true
+    desc: "Run unit tests with -race on the standard build (GOFIPS140=off), internal/server again with -tags loadtrace; FIPS=1 on FIPS_MODULE with GODEBUG=fips140=only. MODE=llm prints only failures"
+    requires:
+      vars:
+        - name: FIPS
+          enum: ['0', '1']
+    # Set on the command, not under env:, because a caller's environment
+    # overrides task's env:. GODEBUG is cleared first so a caller's setting,
+    # such as fips140=on, cannot change what a leg tests; the FIPS leg then
+    # sets fips140=only, so any non-approved algorithm a test reaches fails it.
+    # EXTRA adds go test flags and GINKGO_ARGS adds Ginkgo flags (task check
+    # passes -shuffle=on and --ginkgo.randomize-all); FORMAT picks the
+    # ginkgoleaf format (CI sets github).
+    vars:
+      GOENV: >-
+        env -u GODEBUG GOFIPS140={{if eq .FIPS "1"}}{{.FIPS_MODULE}} GODEBUG=fips140=only{{else}}off{{end}}
+    cmds:
+      - task: tools:install
+        vars:
+          TOOLS: ginkgoleaf
+      - cmd: >-
+          {{.GOENV}}
+          GINKGOLEAF="{{.TOOLS_BIN}}/ginkgoleaf" EXTRA="{{.EXTRA}}" GINKGO_ARGS="{{.GINKGO_ARGS}}"
+          bash "{{.ROOT_DIR}}/scripts/test.sh" "{{.TEST_DIR}}" "{{.MODE}}"
+      # The load test's execution tracing compiles only with this tag; only
+      # internal/server has code under it.
+      - cmd: >-
+          {{.GOENV}}
+          GINKGOLEAF="{{.TOOLS_BIN}}/ginkgoleaf" EXTRA="-tags loadtrace {{.EXTRA}}" GINKGO_ARGS="{{.GINKGO_ARGS}}"
+          bash "{{.ROOT_DIR}}/scripts/test.sh" "{{.TEST_DIR}}/loadtrace" "{{.MODE}}" ./internal/server
+
+  test:drivers:
+    silent: true
+    desc: "Run the unit tests of every package that opens a store with -tags ncruces and with -tags mattn (needs gcc), both at once, on the standard build. MODE=llm prints only failures"
+    cmds:
+      - task: tools:install
+        vars:
+          TOOLS: ginkgoleaf
+      # Set on the command, as for task test.
+      - >-
+        env -u GODEBUG GOFIPS140=off
+        GINKGOLEAF="{{.TOOLS_BIN}}/ginkgoleaf" EXTRA="{{.EXTRA}}" GINKGO_ARGS="{{.GINKGO_ARGS}}"
+        bash "{{.ROOT_DIR}}/scripts/test-drivers.sh" "{{.TEST_DIR}}/drivers" "{{.MODE}}"
+
+  test:fips:
+    silent: true
+    desc: "task test with FIPS=1. A fixed name for CI, whose run lines may not carry FIPS=1. MODE=llm prints only failures"
+    cmds:
+      - task: test
+        vars: {FIPS: '1'}
+
+  lint:
+    desc: Run go:lint (golangci-lint, including the gofmt and goimports checks), lint:shell (shellcheck), lint:secrets (betterleaks), ci:guard and docs:config:check
+    cmds:
+      - task: go:lint
+      - task: lint:shell
+      - task: lint:secrets
+      - task: ci:guard
+      - task: docs:config:check
+
+  fmt:
+    silent: true
+    desc: Rewrite Go sources with gofmt and goimports (go:fmt). MODE=llm prints only failures
+    cmds:
+      - task: go:fmt
+
+  ci:guard:
+    silent: true
+    desc: "Fail if anything in the repository could publish (release, push, Rekor entry, write permission, tag trigger, secrets): workflows, .goreleaser.yaml, the cosign signing config, Taskfiles, *.sh, Venom suites, local actions. MODE=llm prints only failures"
+    cmd: |
+      out=$(bash "{{.ROOT_DIR}}/scripts/check-no-publish.sh" 2>&1) || { echo "$out"; exit 1; }
+      [ "{{.MODE}}" = llm ] || echo "$out"
+
+  unit:check:
+    silent: true
+    desc: "Verify the systemd unit and score its sandbox against VXM_UNIT_THRESHOLD. MODE=llm prints only failures"
+    env:
+      VXM_UNIT_THRESHOLD: '{{.VXM_UNIT_THRESHOLD}}'
+    cmds:
+      - task: build
+        silent: true
+      - bash "{{.ROOT_DIR}}/scripts/unit-check.sh" "{{.TEST_DIR}}/unit" "{{.MODE}}"
+      - bash "{{.ROOT_DIR}}/scripts/unit-check.sh" --self-test "{{.TEST_DIR}}/unit" "{{.MODE}}"
+
+  integration:fips:
+    silent: true
+    desc: "task integration with FIPS=1. A fixed name for CI, whose run lines may not carry FIPS=1. MODE=llm prints only failures"
+    cmds:
+      - task: integration
+        vars: {FIPS: '1'}
+
+  load:
+    silent: true
+    desc: >-
+      Load test: build vx-muro with DRIVER (modernc|ncruces|mattn), start it on a fresh store, drive HOSTS hosts,
+      stop it. HOSTS is at least 20, each with RESOURCES resources (at least 90).
+      CHANGE_PCT percent of catalogs change per run interval, in the paced and steady phases.
+      DURATION is the steady phase. STEP is each reader step of the mixed phase.
+      The report is .test-output/load/report.json. MODE=llm prints only misses.
+      HOSTS=10000 is the full run and needs ~10 GB free disk (docs/maintainer/performance.md).
+      PURGE_PCT>0 runs populate, settle and a purge phase instead, deactivating that percent of hosts.
+      NODE_TTL (default 2m) then becomes node_ttl and node_purge_ttl. It must outlast the longer of populate and settle.
+      QUIET_WINDOW (default 0: off), e.g. 15m, first waits until the host has been quiet that long.
+      The run fails if it never is. Every phase's host noise is recorded in report.json.
+      TRACE=1 builds vx-muro with -tags loadtrace and execution-traces the paced phase, or its first TRACE_SECONDS.
+      The trace is .test-output/load/trace.out, and the probes over 5 ms are in slow-probes.tsv.
+      Such a run is marked traced in report.json and is not valid as gate evidence
+    vars:
+      HOSTS: '{{.HOSTS | default "1000"}}'
+      RESOURCES: '{{.RESOURCES | default "1500"}}'
+      CHANGE_PCT: '{{.CHANGE_PCT | default "1"}}'
+      DURATION: '{{.DURATION | default "2m"}}'
+      STEP: '{{.STEP | default "30s"}}'
+      DRIVER: '{{.DRIVER | default "modernc"}}'
+      PURGE_PCT: '{{.PURGE_PCT | default "0"}}'
+      NODE_TTL: '{{.NODE_TTL | default "2m"}}'
+      QUIET_WINDOW: '{{.QUIET_WINDOW | default "0"}}'
+      TRACE: '{{.TRACE | default "0"}}'
+      TRACE_SECONDS: '{{.TRACE_SECONDS | default "0"}}'
+    cmd: >-
+      bash "{{.ROOT_DIR}}/scripts/load.sh" "{{.TEST_DIR}}/load" "{{.MODE}}"
+      "{{.DRIVER}}" "{{.HOSTS}}" "{{.RESOURCES}}" "{{.CHANGE_PCT}}" "{{.DURATION}}" "{{.STEP}}"
+      "{{.PURGE_PCT}}" "{{.NODE_TTL}}" "{{.QUIET_WINDOW}}" "{{.TRACE}}" "{{.TRACE_SECONDS}}"
+
+  bench:
+    silent: true
+    desc: >-
+      Go benchmarks, medians over COUNT runs (default 10): PKG (default ./internal/collect/), BENCH
+      regexp (default .). Output .test-output/bench/<pkg>-<UTC time>.txt, headed by the commit and
+      the number of changed paths. MODE=llm prints only the median table or the failure
+    vars:
+      PKG: '{{.PKG | default "./internal/collect/"}}'
+      BENCH: '{{.BENCH | default "."}}'
+      COUNT: '{{.COUNT | default "10"}}'
+    cmd: >-
+      bash "{{.ROOT_DIR}}/scripts/bench.sh" "{{.TEST_DIR}}" "{{.MODE}}" "{{.PKG}}" "{{.BENCH}}" "{{.COUNT}}"
+
+  vuln:
+    silent: true
+    desc: govulncheck ./... (go:vuln); fails on a reachable vulnerability. MODE=llm prints only failures
+    cmds:
+      - task: go:vuln
+
+  check:
+    desc: Run all quality gates (lint, vuln, test with shuffled test and spec order)
+    # In sequence, not deps: the test runner leaves a ginkgo-report.json in each package
+    # directory while it runs, and lint:secrets would scan those.
+    cmds:
+      - task: lint
+      - task: vuln
+      - task: test
+        vars:
+          EXTRA: -shuffle=on
+          GINKGO_ARGS: --ginkgo.randomize-all
+
+  clean:
+    desc: Remove bin/, dist/, .test-output/ and test/integration/bin/. A custom TEST_DIR is left alone; delete it yourself
+    # The names are literal: TEST_DIR may come from the caller's environment,
+    # under a name other tools use too. No trailing slashes, so a symlinked
+    # directory loses the link, not its target.
+    cmd: |
+      root={{shellQuote .ROOT_DIR}}
+      rm -rf -- "$root/bin" "$root/dist" "$root/.test-output" "$root/test/integration/bin"
+
+  clean:all:
+    desc: >-
+      clean, then remove .tools/ (about 700 MB, downloaded again when next needed) and the images the integration
+      tasks build (localhost/vxmi-* and vxmk-*), which other checkouts share. Never a prune; fails for an image in use.
+      Takes the integration and cluster runs' host-wide locks first, so waits while such a run holds one
+    # TASK_EXE is the path task was started by, so a relative one holds only here.
+    dir: '{{.USER_WORKING_DIR}}'
+    cmds:
+      - bash {{shellQuote .ROOT_DIR}}/scripts/clean-all.sh {{shellQuote .TASK_EXE}}

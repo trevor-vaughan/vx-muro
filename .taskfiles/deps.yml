@@ -1,0 +1,22 @@
+version: '3'
+
+tasks:
+  default:
+    silent: true
+    cmd: |
+      task --list 2>/dev/null
+
+  tidy:
+    silent: true
+    desc: Run go mod tidy on vx-muro's module (tool modules are maintained with go get -tool). MODE=llm prints only failures
+    cmd: bash "{{.ROOT_DIR}}/scripts/deps.sh" tidy "{{.TEST_DIR}}" "{{.MODE}}"
+
+  verify:
+    silent: true
+    desc: Verify the module cache matches go.sum for vx-muro's module and every tools/<name> module. MODE=llm prints only failures
+    cmd: bash "{{.ROOT_DIR}}/scripts/deps.sh" verify "{{.TEST_DIR}}" "{{.MODE}}"
+
+  upgrade:
+    silent: true
+    desc: "Upgrade vx-muro's dependencies and every tools/<name> tool to its latest release, then verify; fails if any go line rose above vx-muro's go.mod. MODE=llm prints only failures"
+    cmd: bash "{{.ROOT_DIR}}/scripts/deps.sh" upgrade "{{.TEST_DIR}}" "{{.MODE}}"

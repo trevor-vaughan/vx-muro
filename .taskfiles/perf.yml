@@ -1,0 +1,118 @@
+version: '3'
+
+vars:
+  # The run the compare control tasks act on when RUN is not given.
+  DEFAULT_RUN: main
+
+tasks:
+  default:
+    silent: true
+    cmd: |
+      task --list 2>/dev/null
+
+  # The body of the root `compare` task, which carries the description; no
+  # desc, so task --list does not show it.
+  run:
+    silent: true
+    vars:
+      PROFILE: '{{.PROFILE | default "b"}}'
+      HOSTS: '{{.HOSTS | default "1000"}}'
+      REPEATS: '{{.REPEATS | default "3"}}'
+      SCENARIOS: '{{.SCENARIOS | default (printf "%s:%s:%s" .PROFILE .HOSTS .REPEATS)}}'
+      BACKENDS: '{{.BACKENDS | default "vx-muro vx-muro-queued openvoxdb"}}'
+      DURATION: '{{.DURATION | default "5m"}}'
+      IDLE: '{{.IDLE | default "30s"}}'
+      MEMORY_MB: '{{.MEMORY_MB | default "24576"}}'
+      BACKEND_CPUS: '{{.BACKEND_CPUS | default ""}}'
+      CLIENT_CPUS: '{{.CLIENT_CPUS | default ""}}'
+      DATA_DIR: '{{.DATA_DIR | default (printf "%s/compare-data" .TEST_DIR)}}'
+      RUN: '{{.RUN | default ""}}'
+    cmd: >-
+      bash "{{.ROOT_DIR}}/scripts/compare.sh" "{{.TEST_DIR}}/compare" "{{.RUN}}" "{{.MODE}}" "{{.SCENARIOS}}"
+      "{{.BACKENDS}}" "{{.DURATION}}" "{{.IDLE}}" "{{.MEMORY_MB}}" "{{.BACKEND_CPUS}}" "{{.CLIENT_CPUS}}" "{{.DATA_DIR}}"
+
+  matrix:
+    silent: true
+    desc: >-
+      The head-to-head matrix: every profile at 1,000 hosts x3, and b at 10,000 hosts once (the lean
+      10,000-host set; docs/maintainer/performance.md says why). RUN=<run> resumes it
+    cmds:
+      - task: run
+        vars:
+          SCENARIOS: a:1000:3 b:1000:3 c:1000:3 b:10000:1
+          RUN: '{{.RUN}}'
+          MODE: '{{.MODE}}'
+          DATA_DIR: '{{.DATA_DIR}}'
+
+  ceilings:
+    silent: true
+    desc: >-
+      Where each backend tops out on regular catalogs (profile c): offered rate stepped up on 10,000 hosts
+      (VXMC_CEILING_RATES, VXMC_CEILING_STEP). The size ceiling (SCENARIOS=size:10000 with task compare)
+      is not part of the lean set. Run after the matrix, in the same RUN so its units' disk use plans it
+    cmds:
+      - task: run
+        vars:
+          SCENARIOS: rate:10000
+          RUN: '{{.RUN}}'
+          MODE: '{{.MODE}}'
+          DATA_DIR: '{{.DATA_DIR}}'
+
+  pause:
+    silent: true
+    desc: >-
+      Pause a compare run (RUN, default {{.DEFAULT_RUN}}) so the machine can be used: stops the unit under way
+      cleanly (its containers and data removed; it runs again on resume), starts nothing new, and
+      checks that nothing of the run is left running
+    cmd: VXMC_CTL_OUT="{{.TEST_DIR}}/compare" TEST_DIR="{{.TEST_DIR}}" bash "{{.ROOT_DIR}}/scripts/compare-ctl.sh" pause "{{.RUN | default .DEFAULT_RUN}}"
+
+  stop:
+    silent: true
+    desc: >-
+      End a compare run (RUN, default {{.DEFAULT_RUN}}): kills its background driver and the unit under way
+      (its containers and data removed). The run is left stopped, not paused; finished units stay on disk
+    cmd: VXMC_CTL_OUT="{{.TEST_DIR}}/compare" TEST_DIR="{{.TEST_DIR}}" bash "{{.ROOT_DIR}}/scripts/compare-ctl.sh" stop "{{.RUN | default .DEFAULT_RUN}}"
+
+  resume:
+    silent: true
+    desc: >-
+      Resume a paused or stopped compare run (RUN, default {{.DEFAULT_RUN}}): the matrix, then the ceilings, finished
+      units skipped; runs in the background (log: .test-output/compare/<run>/ctl/driver.log). Keeps the
+      run's BACKENDS, DURATION, IDLE, MEMORY_MB, BACKEND_CPUS, CLIENT_CPUS and DATA_DIR; FORCE=1 goes on
+      over a changed provenance or replaces those
+    # env:, not the command line: the values reach the script as they are.
+    env: &settings
+      VXMC_SET_BACKENDS: '{{.BACKENDS}}'
+      VXMC_SET_DURATION: '{{.DURATION}}'
+      VXMC_SET_IDLE: '{{.IDLE}}'
+      VXMC_SET_MEMORY_MB: '{{.MEMORY_MB}}'
+      VXMC_SET_BACKEND_CPUS: '{{.BACKEND_CPUS}}'
+      VXMC_SET_CLIENT_CPUS: '{{.CLIENT_CPUS}}'
+      VXMC_SET_DATA_DIR: '{{.DATA_DIR}}'
+      # Not FORCE: an exported one would override this entry, and the
+      # task variable decides.
+      VXMC_FORCE: '{{.FORCE}}'
+    cmd: VXMC_CTL_OUT="{{.TEST_DIR}}/compare" TEST_DIR="{{.TEST_DIR}}" bash "{{.ROOT_DIR}}/scripts/compare-ctl.sh" resume "{{.RUN | default .DEFAULT_RUN}}"
+
+  10k:
+    silent: true
+    desc: >-
+      Start the 10,000-host part of a compare run (RUN, default {{.DEFAULT_RUN}}): the matrix's 10,000-host
+      scenarios, then the ceilings; until this is run the driver stops after the smaller scenarios.
+      Refused while the run is paused (resume first). The same operation as compare:full
+    env: *settings
+    cmd: VXMC_CTL_OUT="{{.TEST_DIR}}/compare" TEST_DIR="{{.TEST_DIR}}" bash "{{.ROOT_DIR}}/scripts/compare-ctl.sh" go10k "{{.RUN | default .DEFAULT_RUN}}"
+
+  full:
+    silent: true
+    desc: >-
+      Start a whole compare run in one go (RUN, default {{.DEFAULT_RUN}}): the 1,000-host matrix, then the
+      10,000-host part and the rate ceiling, in the background; pause, resume and status work as usual.
+      The same operation as compare:10k
+    cmds:
+      - task: 10k
+
+  status:
+    silent: true
+    desc: Show whether a compare run (RUN, default {{.DEFAULT_RUN}}) is paused, its phase, what is running and an ETA
+    cmd: VXMC_CTL_OUT="{{.TEST_DIR}}/compare" TEST_DIR="{{.TEST_DIR}}" bash "{{.ROOT_DIR}}/scripts/compare-ctl.sh" status "{{.RUN | default .DEFAULT_RUN}}"

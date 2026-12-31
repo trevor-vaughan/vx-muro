@@ -1,0 +1,14 @@
+{
+  "certname": "web01.example.com",
+  "environment": "production",
+  "producer_timestamp": "2026-12-16T10:00:00.000Z",
+  "producer": "puppet.example.com",
+  "values": {
+    "kernel": "Linux",
+    "processors": {"count": 4, "models": ["x", "y"]},
+    "uptime_seconds": 18446744073709551616,
+    "load": 0.50,
+    "trusted": {"authenticated": "remote", "certname": "web01.example.com", "extensions": {}}
+  },
+  "package_inventory": [["bash", "5.2", "rpm"]]
+}

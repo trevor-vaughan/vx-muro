@@ -1,0 +1,14 @@
+# Example vx-muro configuration. `vx-muro setup --write-config <file>` writes
+# the real one with the Puppet-derived values resolved; start from that.
+# Every key has a default; keep only what you change.
+site: puppet.example.com
+data_dir: /var/lib/vx-muro
+listen: 127.0.0.1:8081
+metrics_listen: 127.0.0.1:9150
+identity_map:
+  puppet.example.com: compiler
+  grapher.example.com: reader
+node_ttl: 7d
+node_purge_ttl: 14d
+run_interval: 30m
+log_format: json

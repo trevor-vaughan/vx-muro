@@ -1,0 +1,18 @@
+version: '3'
+
+tasks:
+  default:
+    silent: true
+    cmd: |
+      task --list 2>/dev/null
+
+  config:
+    desc: Regenerate the settings table in docs/user/configuration.md from `vx-muro config defaults`
+    deps: [':build']
+    cmd: bash "{{.ROOT_DIR}}/scripts/config-docs.sh" "{{.ROOT_DIR}}/bin/{{.APP_NAME}}" "{{.ROOT_DIR}}/docs/user/configuration.md"
+
+  config:check:
+    silent: true
+    desc: Fail, showing the diff, if the settings table in docs/user/configuration.md differs from what task docs:config would write
+    deps: [':build']
+    cmd: bash "{{.ROOT_DIR}}/scripts/config-docs.sh" --check "{{.ROOT_DIR}}/bin/{{.APP_NAME}}" "{{.ROOT_DIR}}/docs/user/configuration.md"

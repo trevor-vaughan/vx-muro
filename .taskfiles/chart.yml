@@ -1,0 +1,51 @@
+version: '3'
+
+tasks:
+  default:
+    silent: true
+    cmd: |
+      task --list 2>/dev/null
+
+  lint:
+    silent: true
+    desc: "helm lint --strict charts/vx-muro with each valid values case in test/chart/testdata (not bad-*). MODE=llm prints only failures"
+    deps: [':tools']
+    cmd: |
+      set -euo pipefail
+      mkdir -p "{{.TEST_DIR}}/chart"
+      for f in "{{.ROOT_DIR}}"/test/chart/testdata/*.yaml; do
+        case "${f##*/}" in bad-*) continue ;; esac
+        log="{{.TEST_DIR}}/chart/lint-${f##*/}.log"
+        "{{.TOOLS_BIN}}/helm" lint --strict "{{.ROOT_DIR}}/charts/vx-muro" -f "$f" >"$log" 2>&1 ||
+          { echo "helm lint --strict with ${f##*/} failed:"; cat "$log"; exit 1; }
+        [ "{{.MODE}}" = llm ] || echo "helm lint --strict with ${f##*/}: ok"
+      done
+
+  test:
+    silent: true
+    desc: "Render charts/vx-muro over the values matrix and check it (go test -tags chart ./test/chart). Log: .test-output/chart/test.log. MODE=llm prints only failures"
+    deps: [':tools']
+    env:
+      GOFIPS140: 'off'
+    cmd: |
+      set -uo pipefail
+      mkdir -p "{{.TEST_DIR}}/chart"
+      if [ "{{.MODE}}" = llm ]; then
+        go test -tags chart -count=1 ./test/chart >"{{.TEST_DIR}}/chart/test.log" 2>&1 ||
+          { grep -v -E '^(ok|\?) ' "{{.TEST_DIR}}/chart/test.log"; exit 1; }
+      else
+        go test -tags chart -count=1 -v ./test/chart 2>&1 | tee "{{.TEST_DIR}}/chart/test.log"
+      fi
+
+  package:
+    silent: true
+    desc: "Package charts/vx-muro into dist/ (local file only, never pushed). VERSION=<chart semver> APP_VERSION=<vx-muro version> are required"
+    deps: [':tools']
+    requires:
+      vars: [VERSION, APP_VERSION]
+    cmd: |
+      set -euo pipefail
+      mkdir -p "{{.ROOT_DIR}}/dist"
+      out=$("{{.TOOLS_BIN}}/helm" package "{{.ROOT_DIR}}/charts/vx-muro" --version "{{.VERSION}}" --app-version "{{.APP_VERSION}}" -d "{{.ROOT_DIR}}/dist" 2>&1) ||
+        { echo "$out"; exit 1; }
+      [ "{{.MODE}}" = llm ] || echo "$out"

@@ -1,0 +1,42 @@
+version: '3'
+
+tasks:
+  default:
+    silent: true
+    cmd: |
+      task --list 2>/dev/null
+
+  shell:
+    silent: true
+    desc: >-
+      shellcheck (-S info -o all) over every tracked *.sh file and every tracked file whose first line is a
+      sh or bash shebang; SC1090 and SC1091 (sources shellcheck cannot follow) are excluded. Log:
+      .test-output/lint/shellcheck.log. MODE=llm prints only failures
+    cmds:
+      - task: :tools:shellcheck
+      - cmd: PATH="{{.TOOLS_BIN}}:$PATH" bash "{{.ROOT_DIR}}/scripts/lint-shell.sh" "{{.TEST_DIR}}/lint/shellcheck.log" "{{.MODE}}"
+
+  secrets:
+    silent: true
+    desc: >-
+      betterleaks (.betterleaks.toml) over the working tree and the full git history, secrets redacted.
+      Reports: .test-output/lint/betterleaks-{tree,history}.json, log betterleaks.log. MODE=llm prints only failures
+    cmds:
+      - task: :tools:install
+        vars:
+          TOOLS: betterleaks
+      - cmd: |
+          set -uo pipefail
+          mkdir -p "{{.TEST_DIR}}/lint"
+          log="{{.TEST_DIR}}/lint/betterleaks.log"
+          : >"$log"
+          rc=0
+          for mode in tree history; do
+            sub=filesystem; [ "$mode" = history ] && sub=git
+            echo "== betterleaks $sub ($mode)" >>"$log"
+            # Relative target "." so the path patterns of .betterleaks.toml match.
+            (cd "{{.ROOT_DIR}}" && "{{.TOOLS_BIN}}/betterleaks" "$sub" -c .betterleaks.toml --redact --no-banner --no-color \
+              -o "{{.TEST_DIR}}/lint/betterleaks-$mode.json" .) >>"$log" 2>&1 || rc=1
+          done
+          if [ "$rc" -ne 0 ]; then cat "$log"; exit 1; fi
+          [ "{{.MODE}}" = llm ] || cat "$log"

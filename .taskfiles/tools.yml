@@ -1,0 +1,104 @@
+version: '3'
+
+tasks:
+  default:
+    silent: true
+    cmd: |
+      task --list 2>/dev/null
+
+  # The body of the root `tools` task, which carries the description; no desc,
+  # so task --list does not show it.
+  all:
+    silent: true
+    vars:
+      # Every tools/<name>/ module is one tool, installed as .tools/bin/<name>.
+      ALL_TOOLS:
+        sh: basename -a tools/*/ | tr '\n' ' '
+    cmds:
+      - task: install
+        vars:
+          TOOLS: '{{.ALL_TOOLS}}'
+      - cmd: |
+          if [ "{{.MODE}}" = llm ]; then
+            mkdir -p "{{.TEST_DIR}}/tools"
+            bash "{{.ROOT_DIR}}/scripts/install-git-cliff.sh" "{{.TOOLS_BIN}}" >"{{.TEST_DIR}}/tools/git-cliff.log" 2>&1 ||
+              { echo "install-git-cliff.sh failed:"; cat "{{.TEST_DIR}}/tools/git-cliff.log"; exit 1; }
+          else
+            bash "{{.ROOT_DIR}}/scripts/install-git-cliff.sh" "{{.TOOLS_BIN}}"
+          fi
+      - task: shellcheck
+
+  shellcheck:
+    internal: true
+    silent: true
+    desc: "Install only shellcheck, at its pin, into .tools/bin (internal helper of tools and lint:shell)"
+    cmd: |
+      if [ "{{.MODE}}" = llm ]; then
+        mkdir -p "{{.TEST_DIR}}/tools"
+        bash "{{.ROOT_DIR}}/scripts/install-shellcheck.sh" "{{.TOOLS_BIN}}" >"{{.TEST_DIR}}/tools/shellcheck.log" 2>&1 ||
+          { echo "install-shellcheck.sh failed:"; cat "{{.TEST_DIR}}/tools/shellcheck.log"; exit 1; }
+      else
+        bash "{{.ROOT_DIR}}/scripts/install-shellcheck.sh" "{{.TOOLS_BIN}}"
+      fi
+
+  venom:
+    silent: true
+    desc: Install only Venom, at its pin, into .tools/bin (the integration job needs no release tools)
+    cmds:
+      - task: install
+        vars:
+          TOOLS: venom
+
+  podman-compose:
+    silent: true
+    desc: >-
+      Install podman-compose and its dependencies, each checked against its hash in
+      .taskfiles/podman-compose-requirements.txt, into a virtual environment (.tools/podman-compose) and link it into
+      .tools/bin, which the integration scripts put first on PATH. MODE=llm prints only failures
+    cmd: |
+      venv="{{.ROOT_DIR}}/.tools/podman-compose"
+      # Wheels only: an sdist's build requirements would be fetched unhashed.
+      out=$({
+        python3 -m venv --clear "$venv" &&
+          "$venv/bin/pip" install --require-hashes --only-binary=:all: -r "{{.ROOT_DIR}}/.taskfiles/podman-compose-requirements.txt" &&
+          mkdir -p "{{.TOOLS_BIN}}" &&
+          ln -sfn ../podman-compose/bin/podman-compose "{{.TOOLS_BIN}}/podman-compose"
+      } 2>&1) || { echo "$out"; exit 1; }
+      [ "{{.MODE}}" = llm ] || echo "$out"
+
+  k8s:
+    silent: true
+    desc: Install only Helm and Venom, at their pins, into .tools/bin (what task integration:k8s needs)
+    cmds:
+      - task: install
+        vars:
+          TOOLS: helm venom
+
+  install:
+    internal: true
+    silent: true
+    desc: "Build the tools named in TOOLS into .tools/bin (internal helper of tools, tools:venom and tools:k8s)"
+    requires:
+      vars: [TOOLS]
+    # Each TOOLS entry is a binary name and the directory tools/<name>/, whose go.mod holds one
+    # `tool` directive: the main package to build, at the version that module pins.
+    # .tools/bin/<name>.stamp hashes what the binary was built from (the Go toolchain, go.mod and
+    # go.sum, so indirect dependencies too); a different hash rebuilds it.
+    cmd: |
+      set -euo pipefail
+      for name in {{.TOOLS}}; do
+        modfile="tools/$name/go.mod"
+        read -r pkg want < <(go list -modfile="$modfile" -f '{{"{{.ImportPath}} {{.Module.Version}}"}}' tool)
+        bin="{{.TOOLS_BIN}}/$name"
+        stamp=$({ go env GOVERSION; cat "$modfile" "tools/$name/go.sum"; } | git hash-object --stdin)
+        if [ -x "$bin" ] && [ -f "$bin.stamp" ] && [ "$(cat "$bin.stamp")" = "$stamp" ]; then continue; fi
+        if [ "{{.MODE}}" = llm ]; then
+          mkdir -p "{{.TEST_DIR}}/tools"
+          CGO_ENABLED=0 go build -modfile="$modfile" -o "$bin" "$pkg" >"{{.TEST_DIR}}/tools/install.log" 2>&1 ||
+            { echo "go build $pkg failed:"; cat "{{.TEST_DIR}}/tools/install.log"; exit 1; }
+        else
+          echo "building $name ($pkg@$want)"
+          CGO_ENABLED=0 go build -modfile="$modfile" -o "$bin" "$pkg"
+        fi
+        echo "$stamp" >"$bin.stamp"
+      done

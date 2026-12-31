@@ -1,0 +1,65 @@
+version: '3'
+
+tasks:
+  default:
+    silent: true
+    cmd: |
+      task --list 2>/dev/null
+
+  lint:
+    silent: true
+    desc: >-
+      golangci-lint (.golangci.yml) over every build-tag set: the default set (chart, integration, loadtrace, FIPS) and
+      the mutually exclusive SQLite drivers mattn and ncruces. Log: .test-output/lint/golangci-lint.log.
+      MODE=llm prints only failures
+    cmds:
+      - task: :tools:install
+        vars:
+          TOOLS: golangci-lint
+      - cmd: |
+          set -uo pipefail
+          mkdir -p "{{.TEST_DIR}}/lint"
+          log="{{.TEST_DIR}}/lint/golangci-lint.log"
+          : >"$log"
+          rc=0
+          # An empty tag set means the default run.build-tags of .golangci.yml.
+          for tags in "" mattn ncruces; do
+            args=(run)
+            [ -z "$tags" ] || args+=(--build-tags "$tags")
+            echo "== golangci-lint ${args[*]}" >>"$log"
+            # GOFIPS140 makes go select the FIPS module snapshot that the FIPS build tag of
+            # .golangci.yml assumes; against the live stdlib source of a stock toolchain that tag
+            # does not typecheck.
+            GOFIPS140="{{.FIPS_MODULE}}" "{{.TOOLS_BIN}}/golangci-lint" "${args[@]}" >>"$log" 2>&1 || rc=1
+          done
+          if [ "$rc" -ne 0 ]; then cat "$log"; exit 1; fi
+          [ "{{.MODE}}" = llm ] || cat "$log"
+
+  fmt:
+    silent: true
+    desc: Rewrite Go sources with the formatters of .golangci.yml (gofmt, goimports). MODE=llm prints only failures
+    cmds:
+      - task: :tools:install
+        vars:
+          TOOLS: golangci-lint
+      - cmd: |
+          out=$("{{.TOOLS_BIN}}/golangci-lint" fmt 2>&1) || { echo "$out"; exit 1; }
+          [ "{{.MODE}}" = llm ] || echo "$out"
+
+  vuln:
+    silent: true
+    desc: >-
+      govulncheck ./... (symbol-level; fails on any reachable vulnerability, unreachable ones are only listed).
+      Log: .test-output/lint/govulncheck.log. MODE=llm prints only failures
+    cmds:
+      - task: :tools:install
+        vars:
+          TOOLS: govulncheck
+      - cmd: |
+          set -uo pipefail
+          mkdir -p "{{.TEST_DIR}}/lint"
+          log="{{.TEST_DIR}}/lint/govulncheck.log"
+          (cd "{{.ROOT_DIR}}" && "{{.TOOLS_BIN}}/govulncheck" ./...) >"$log" 2>&1
+          rc=$?
+          if [ "$rc" -ne 0 ]; then cat "$log"; exit "$rc"; fi
+          [ "{{.MODE}}" = llm ] || cat "$log"

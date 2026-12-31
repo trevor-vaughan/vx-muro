@@ -1,0 +1,401 @@
+{
+  "version": "1797396385",
+  "code_id": null,
+  "catalog_uuid": "8f796dc2-6037-47cb-9af7-5e8b20eec5bc",
+  "resources": [
+    {
+      "type": "Stage",
+      "title": "main",
+      "tags": [
+        "stage"
+      ],
+      "exported": false,
+      "kind": "compilable_type",
+      "parameters": {
+        "name": "main",
+        "alias": [
+          "main"
+        ]
+      }
+    },
+    {
+      "type": "Class",
+      "title": "Settings",
+      "tags": [
+        "class",
+        "settings"
+      ],
+      "exported": false,
+      "kind": "unknown",
+      "parameters": {}
+    },
+    {
+      "type": "Class",
+      "title": "main",
+      "tags": [
+        "class"
+      ],
+      "exported": false,
+      "kind": "unknown",
+      "parameters": {
+        "name": "main",
+        "alias": [
+          "main"
+        ]
+      }
+    },
+    {
+      "type": "Node",
+      "title": "default",
+      "tags": [
+        "node",
+        "default",
+        "class"
+      ],
+      "exported": false,
+      "kind": "unknown",
+      "parameters": {}
+    },
+    {
+      "type": "Class",
+      "title": "Vxmtest",
+      "tags": [
+        "class",
+        "vxmtest",
+        "node",
+        "default"
+      ],
+      "exported": false,
+      "kind": "unknown",
+      "parameters": {}
+    },
+    {
+      "type": "Sshkey",
+      "title": "web1",
+      "tags": [
+        "sshkey",
+        "web1",
+        "class",
+        "vxmtest",
+        "node",
+        "default"
+      ],
+      "file": "/etc/puppetlabs/code/environments/production/modules/vxmtest/manifests/init.pp",
+      "line": 7,
+      "exported": true,
+      "kind": "compilable_type",
+      "parameters": {
+        "ensure": "present",
+        "type": "ssh-ed25519",
+        "key": "AAAAC3NzaC1lZDI1NTE5AAAAweb1",
+        "target": "/var/tmp/vxm_known_hosts"
+      }
+    },
+    {
+      "type": "Class",
+      "title": "Vxmtest::Web",
+      "tags": [
+        "class",
+        "vxmtest::web",
+        "vxmtest",
+        "web",
+        "node",
+        "default"
+      ],
+      "exported": false,
+      "kind": "unknown",
+      "parameters": {}
+    },
+    {
+      "type": "Nagios_host",
+      "title": "web1",
+      "tags": [
+        "nagios_host",
+        "web1",
+        "class",
+        "vxmtest::web",
+        "vxmtest",
+        "web",
+        "node",
+        "default"
+      ],
+      "file": "/etc/puppetlabs/code/environments/production/modules/vxmtest/manifests/web.pp",
+      "line": 7,
+      "exported": true,
+      "kind": "defined_type",
+      "parameters": {
+        "address": "web1.example.test",
+        "use": "generic-host"
+      }
+    },
+    {
+      "type": "Vxmtest::Thing",
+      "title": "port-web1",
+      "tags": [
+        "web",
+        "tier_front",
+        "vxmtest::thing",
+        "vxmtest",
+        "thing",
+        "port-web1",
+        "class",
+        "vxmtest::web",
+        "node",
+        "default"
+      ],
+      "file": "/etc/puppetlabs/code/environments/production/modules/vxmtest/manifests/web.pp",
+      "line": 12,
+      "exported": true,
+      "kind": "defined_type",
+      "parameters": {
+        "port": 80,
+        "members": [
+          "a",
+          "b"
+        ],
+        "weight": 4,
+        "enabled": true,
+        "label": "web",
+        "tag": [
+          "tier_front",
+          "web"
+        ]
+      }
+    },
+    {
+      "type": "Vxmtest::Thing",
+      "title": "sport-web1",
+      "tags": [
+        "vxmtest::thing",
+        "vxmtest",
+        "thing",
+        "sport-web1",
+        "class",
+        "vxmtest::web",
+        "web",
+        "node",
+        "default"
+      ],
+      "file": "/etc/puppetlabs/code/environments/production/modules/vxmtest/manifests/web.pp",
+      "line": 20,
+      "exported": true,
+      "kind": "defined_type",
+      "parameters": {
+        "port": "80",
+        "members": [
+          "b",
+          "a"
+        ],
+        "weight": 4.0,
+        "enabled": false,
+        "label": "Web"
+      }
+    },
+    {
+      "type": "Vxmtest::Thing",
+      "title": "odd [x] /srv/web1 ü",
+      "tags": [
+        "odd",
+        "vxmtest::thing",
+        "vxmtest",
+        "thing",
+        "class",
+        "vxmtest::web",
+        "web",
+        "node",
+        "default"
+      ],
+      "file": "/etc/puppetlabs/code/environments/production/modules/vxmtest/manifests/web.pp",
+      "line": 27,
+      "exported": true,
+      "kind": "defined_type",
+      "parameters": {
+        "members": "a",
+        "label": "odd",
+        "tag": [
+          "odd"
+        ]
+      }
+    },
+    {
+      "type": "File",
+      "title": "/var/tmp/vxm-secret",
+      "tags": [
+        "file",
+        "class",
+        "vxmtest::web",
+        "vxmtest",
+        "web",
+        "node",
+        "default"
+      ],
+      "file": "/etc/puppetlabs/code/environments/production/modules/vxmtest/manifests/web.pp",
+      "line": 35,
+      "exported": false,
+      "kind": "compilable_type",
+      "parameters": {}
+    },
+    {
+      "type": "Vxmtest::Thing",
+      "title": "secret-web1",
+      "tags": [
+        "vxmtest::thing",
+        "vxmtest",
+        "thing",
+        "secret-web1",
+        "class",
+        "vxmtest::web",
+        "web",
+        "node",
+        "default"
+      ],
+      "file": "/etc/puppetlabs/code/environments/production/modules/vxmtest/manifests/web.pp",
+      "line": 38,
+      "exported": true,
+      "kind": "defined_type",
+      "parameters": {
+        "label": "secret"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source": {
+        "type": "Stage",
+        "title": "main"
+      },
+      "target": {
+        "type": "Class",
+        "title": "Settings"
+      },
+      "relationship": "contains"
+    },
+    {
+      "source": {
+        "type": "Stage",
+        "title": "main"
+      },
+      "target": {
+        "type": "Class",
+        "title": "main"
+      },
+      "relationship": "contains"
+    },
+    {
+      "source": {
+        "type": "Class",
+        "title": "main"
+      },
+      "target": {
+        "type": "Node",
+        "title": "default"
+      },
+      "relationship": "contains"
+    },
+    {
+      "source": {
+        "type": "Stage",
+        "title": "main"
+      },
+      "target": {
+        "type": "Class",
+        "title": "Vxmtest"
+      },
+      "relationship": "contains"
+    },
+    {
+      "source": {
+        "type": "Class",
+        "title": "Vxmtest"
+      },
+      "target": {
+        "type": "Sshkey",
+        "title": "web1"
+      },
+      "relationship": "contains"
+    },
+    {
+      "source": {
+        "type": "Stage",
+        "title": "main"
+      },
+      "target": {
+        "type": "Class",
+        "title": "Vxmtest::Web"
+      },
+      "relationship": "contains"
+    },
+    {
+      "source": {
+        "type": "Class",
+        "title": "Vxmtest::Web"
+      },
+      "target": {
+        "type": "Nagios_host",
+        "title": "web1"
+      },
+      "relationship": "contains"
+    },
+    {
+      "source": {
+        "type": "Class",
+        "title": "Vxmtest::Web"
+      },
+      "target": {
+        "type": "Vxmtest::Thing",
+        "title": "port-web1"
+      },
+      "relationship": "contains"
+    },
+    {
+      "source": {
+        "type": "Class",
+        "title": "Vxmtest::Web"
+      },
+      "target": {
+        "type": "Vxmtest::Thing",
+        "title": "sport-web1"
+      },
+      "relationship": "contains"
+    },
+    {
+      "source": {
+        "type": "Class",
+        "title": "Vxmtest::Web"
+      },
+      "target": {
+        "type": "Vxmtest::Thing",
+        "title": "odd [x] /srv/web1 ü"
+      },
+      "relationship": "contains"
+    },
+    {
+      "source": {
+        "type": "Class",
+        "title": "Vxmtest::Web"
+      },
+      "target": {
+        "type": "File",
+        "title": "/var/tmp/vxm-secret"
+      },
+      "relationship": "contains"
+    },
+    {
+      "source": {
+        "type": "Class",
+        "title": "Vxmtest::Web"
+      },
+      "target": {
+        "type": "Vxmtest::Thing",
+        "title": "secret-web1"
+      },
+      "relationship": "contains"
+    }
+  ],
+  "job_id": null,
+  "certname": "web1",
+  "transaction_uuid": null,
+  "environment": "*root*",
+  "producer_timestamp": "2026-12-16T04:46:25.544+00:00",
+  "producer": "server"
+}

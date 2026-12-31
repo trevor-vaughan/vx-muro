@@ -1,0 +1,43 @@
+version: '3'
+
+tasks:
+  default:
+    silent: true
+    cmd: |
+      task --list 2>/dev/null
+
+  test:
+    silent: true
+    desc: >-
+      Venom suites under test/artifact/ against dist/ (run task release:snapshot first). SUITES="01 02" picks
+      suites by file-name prefix; suites marked "# variants: fips" run again for the FIPS artifacts, VARIANTS="standard fips"
+      by default (a VARIANTS that leaves no suite to run fails). VXM_REQUIRE_DOCKER=1 fails the run if suite 03 finds no real Docker Engine (else its Docker testcase is skipped). Results: .test-output/artifacts/. MODE=llm prints only failures
+    deps: [':tools']
+    cmd: >-
+      VXM_RELEASE_DIR="{{.TEST_DIR}}/release" VXM_FIPS_MODULE="{{.FIPS_MODULE}}" VXM_VARIANTS="{{.VARIANTS}}"
+      bash "{{.ROOT_DIR}}/scripts/artifacts.sh" run "{{.TEST_DIR}}/artifacts" "{{.MODE}}" {{.SUITES}}
+
+  systemd:
+    silent: true
+    desc: >-
+      The packaged unit under real systemd 249 and 257, and one OpenVox Server compile against it (suite 05: podman
+      containers with systemd as PID 1, on the host's network, ports 8081, 8140 and 9150). Runs rootless; inside a
+      container it needs passwordless sudo for a cgroup. As root, as CI does, it needs VXM_SYSTEMD_TEST=1, else fails
+      (exit 2; task reports 201 unless run with -x):
+      sudo --preserve-env=MODE,VARIANTS env PATH="$PATH" VXM_SYSTEMD_TEST=1 task artifacts:systemd. Run task
+      release:snapshot and (for the vxmi-server and vxmi-agent images) task integration:up, then integration:down, first.
+      Runs the standard and the FIPS deb; VARIANTS=fips picks one.
+      Results: .test-output/systemd/. MODE=llm prints only failures
+    env:
+      VXM_UNIT_THRESHOLD: '{{.VXM_UNIT_THRESHOLD}}'
+    cmds:
+      - |
+        if [ "$(id -u)" = 0 ] && [ "${VXM_SYSTEMD_TEST:-}" != 1 ]; then
+          echo 'artifacts:systemd as root runs systemd containers with host capabilities; run it as a normal user, or: sudo --preserve-env=MODE,VARIANTS env PATH="$PATH" VXM_SYSTEMD_TEST=1 task artifacts:systemd' >&2
+          exit 2
+        fi
+      # sudo leaves root-owned results in the checkout; hand them back.
+      - defer: '[ -z "${SUDO_UID:-}" ] || [ ! -d "{{.TEST_DIR}}/systemd" ] || chown -R "$SUDO_UID:$SUDO_GID" "{{.TEST_DIR}}/systemd"'
+      - >-
+        VXM_RELEASE_DIR="{{.TEST_DIR}}/release" VXM_FIPS_MODULE="{{.FIPS_MODULE}}" VXM_VARIANTS="{{.VARIANTS}}"
+        bash "{{.ROOT_DIR}}/scripts/artifacts.sh" run "{{.TEST_DIR}}/systemd" "{{.MODE}}" 05

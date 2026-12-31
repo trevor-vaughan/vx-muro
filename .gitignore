@@ -1,0 +1,9 @@
+.test-output/
+.superpowers/
+/bin/
+/dist/
+/megalinter-reports/
+/test/integration/bin/
+/.tools/
+# Per-package Ginkgo reports left behind by an interrupted scripts/run-ginkgo.sh
+ginkgo-report*.json

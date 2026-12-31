@@ -1,0 +1,652 @@
+openapi: 3.1.0
+info:
+  title: vx-muro graph read API
+  version: "1"
+  summary: Walk a site's hosts, resources, facts and collections.
+  description: |
+    Read-only HAL API over the graph vx-muro stores. Every response links to
+    its neighbours under `_links`, so a client lands on a host, resource or
+    fact and walks by following `href`s; lists embed their items under
+    `_embedded`.
+
+    **Access.** Served on the mTLS listener. The client certificate must map
+    to role `reader` in `identity_map`. A certificate mapped to another role
+    gets 403. A client with no certificate, or with one that is untrusted,
+    revoked or not in `identity_map`, fails the TLS handshake and gets no
+    HTTP response.
+
+    **Methods.** `GET`, and `HEAD`, which is answered as `GET` is, with the
+    same status and headers and no body.
+
+    **Names.** Hosts and resources carry `site` and a stable `name`:
+    `<site>/<certname>` and `<site>/<certname>/<Type[title]>`. No internal
+    id appears anywhere.
+
+    **Path segments.** A certname and a resource reference are each one path
+    segment, percent-encoded as a whole (Go `url.PathEscape`), so `/`, `[`,
+    `]`, `%` and spaces inside a title survive: `File[/etc/motd]` is
+    `File%5B%2Fetc%2Fmotd%5D`. A reference is parsed as `Type[title]` where
+    Type is everything before the first `[` and title everything between it
+    and the final `]`. Use the `href`s the API returns rather than building
+    paths by hand. Empty segments (`//`, a trailing `/`) are refused.
+
+    **Paging.** Lists take `limit` (default 100, at most `max_page_size`) and
+    `after`, an opaque cursor. A page with more after it has a `next` link
+    that carries the cursor and the request's other parameters. Order is
+    stable: hosts by certname, a host's resources by (type, title), resources
+    across hosts by (type, title, certname), except a tag search across hosts,
+    which follows an internal content key (stable, but not meaningful).
+    Each page of these lists is read from an index starting at the cursor.
+    `collected-from`, `collected-by` and a fact search with a non-empty
+    object or array `value` instead build their whole result, then return
+    the requested page of it.
+
+    **Collected resources reflect current exports.** A host's catalog
+    holds the resources it collected (`<<| |>>`). vx-muro stores most of
+    them as references through the host's collection records, not as
+    copies, and answers them from the exports active hosts have now: in the
+    host's resource list, a resource's page, its links, walks and type and
+    tag searches, a collected resource has the exporter's current
+    parameters and tags, `exported` false and no `file` or `line` (as
+    Puppet builds it), and appears or disappears as exports do, before the
+    collecting host compiles again. Collected copies that differ from the
+    export (a collector override, or tags from a different collecting
+    class) are stored as the catalog had them.
+
+    **Active hosts.** Lists and searches across hosts (`/v1/hosts`,
+    `/v1/resources`) include only active hosts (not deactivated, not
+    expired), unless `/v1/hosts?state=` asks for the others. A deactivated or
+    expired host is still reachable by name until it is purged; its `state`
+    says which.
+
+    **Errors.** Every non-200 response is a one-line JSON
+    `{"error": "<message>"}`: 400 for a refused path, parameter or value;
+    403 for a certificate mapped to another role; 404 for a host, resource
+    or facts vx-muro does not have; 405 for any method but `GET` and `HEAD`,
+    with `Allow: GET, HEAD`; 500 if the store fails; 503
+    for a list or search across hosts while vx-muro rebuilds its in-memory
+    index of which hosts hold which resources, after a failure to update
+    it (retry later), for a read that got no turn within 5 seconds because
+    too many were in progress (with `Retry-After`), for one not answered
+    within 30 seconds of its turn, or for one that fails because the client
+    closed the connection.
+
+    **Concurrency.** vx-muro answers `max_read_connections` minus one reads at
+    a time (at least one); the rest wait for a turn. `/v1` itself is exempt.
+servers:
+  - url: https://vx-muro.example.com:8081
+security:
+  - mutualTLS: []
+
+paths:
+  /v1:
+    get:
+      operationId: getRoot
+      summary: Where to start
+      description: Links to the lists. Reads nothing from the store.
+      responses:
+        '200':
+          description: The links.
+          content:
+            application/hal+json:
+              schema: {$ref: '#/components/schemas/Root'}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+
+  /v1/hosts:
+    get:
+      operationId: listHosts
+      summary: List hosts by state, or active hosts by fact or class
+      description: |
+        With no filter, every active host. `state` selects the hosts in that
+        state instead. `fact` and `value` (together) select active hosts
+        whose fact at a dotted path equals a value. `class` selects active
+        hosts whose catalog has that class. `fact` and `class` cannot be
+        combined, and neither can be given with `state`.
+      parameters:
+        - name: state
+          in: query
+          description: |
+            The `state` of the hosts to list, `active` if not given. A host
+            both deactivated and expired is `deactivated`. A purged host is
+            in no list.
+          schema: {type: string, enum: [active, deactivated, expired]}
+          example: deactivated
+        - name: fact
+          in: query
+          description: |
+            Dotted fact path, such as `os.family`. The first segment is the
+            fact name. Every later segment made only of digits is an array
+            index (`disks.0` is the first element of `disks`), so an object
+            key made only of digits cannot be addressed below the top level.
+          schema: {type: string, minLength: 1}
+          example: os.family
+        - name: value
+          in: query
+          description: |
+            Compared as canonical JSON when it parses as one JSON value
+            (`4`, `true`, `"4"`, `{"family":"RedHat"}`), otherwise as a
+            string (`RedHat`). So `4` matches the number and `"4"` the string.
+            A scalar, `{}` or `[]` is one indexed lookup. A non-empty object
+            or array rebuilds the value at `fact` for every active host, then
+            pages the matches.
+          schema: {type: string}
+          example: RedHat
+        - name: class
+          in: query
+          description: |
+            Class name as written in Puppet code (`profile::base`). It is
+            looked up as resource `Class[Profile::Base]`: a leading `::`
+            dropped and each `::` segment's first letter upper-cased, as
+            Puppet titles class resources. The main class is the exception:
+            `main`, in any case, is `Class[main]`.
+          schema: {type: string, minLength: 1}
+          example: profile::base
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/after'
+      responses:
+        '200': {$ref: '#/components/responses/HostPage'}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '500': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+
+  /v1/hosts/{certname}:
+    get:
+      operationId: getHost
+      summary: One host, in any state
+      parameters:
+        - $ref: '#/components/parameters/certname'
+      responses:
+        '200':
+          description: The host.
+          content:
+            application/hal+json:
+              schema: {$ref: '#/components/schemas/Host'}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '500': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+
+  /v1/hosts/{certname}/facts:
+    get:
+      operationId: getFacts
+      summary: The host's fact tree
+      parameters:
+        - $ref: '#/components/parameters/certname'
+      responses:
+        '200':
+          description: The host's facts as last stored.
+          content:
+            application/hal+json:
+              schema: {$ref: '#/components/schemas/Facts'}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404':
+          description: The host is unknown, or has no stored facts.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '500': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+
+  /v1/hosts/{certname}/resources:
+    get:
+      operationId: listHostResources
+      summary: The host's resources, optionally by type and tag
+      description: |
+        The resources of the host's last stored catalog, with the resources
+        it collected as current exports make them (see "Collected resources
+        reflect current exports").
+      parameters:
+        - $ref: '#/components/parameters/certname'
+        - name: type
+          in: query
+          description: Resource type, exactly as stored (`File`, `Class`).
+          schema: {type: string, minLength: 1}
+        - name: tag
+          in: query
+          description: Resources whose tags include this tag. Puppet tags are lower case; the value is lower-cased before matching.
+          schema: {type: string, minLength: 1}
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/after'
+      responses:
+        '200': {$ref: '#/components/responses/ResourcePage'}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '500': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+
+  /v1/hosts/{certname}/resources/{ref}:
+    get:
+      operationId: getResource
+      summary: One resource of the host's catalog, with its neighbours
+      description: |
+        A collected resource that the host's collection records stand for is
+        read from the current export: the exporter's parameters and tags,
+        `exported` false, no `file` or `line`, and the edges the collecting
+        catalog gave it.
+      parameters:
+        - $ref: '#/components/parameters/certname'
+        - $ref: '#/components/parameters/ref'
+      responses:
+        '200':
+          description: The resource.
+          content:
+            application/hal+json:
+              schema: {$ref: '#/components/schemas/Resource'}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '500': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+
+  /v1/hosts/{certname}/resources/{ref}/dependents:
+    get:
+      operationId: walkDependents
+      summary: Resources managed after this one, breadth first
+      description: |
+        Follows ordering edges (`before`, `required-by`, `notifies`,
+        `subscription-of`) from source to target within the host's catalog;
+        containment is not followed. Each resource appears once, at its
+        shallowest depth; within a depth, resources are sorted by (type,
+        title).
+      parameters:
+        - $ref: '#/components/parameters/certname'
+        - $ref: '#/components/parameters/ref'
+        - $ref: '#/components/parameters/depth'
+      responses:
+        '200': {$ref: '#/components/responses/Walk'}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '500': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+
+  /v1/hosts/{certname}/resources/{ref}/dependencies:
+    get:
+      operationId: walkDependencies
+      summary: Resources managed before this one, breadth first
+      description: As `dependents`, following ordering edges from target to source.
+      parameters:
+        - $ref: '#/components/parameters/certname'
+        - $ref: '#/components/parameters/ref'
+        - $ref: '#/components/parameters/depth'
+      responses:
+        '200': {$ref: '#/components/responses/Walk'}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '500': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+
+  /v1/hosts/{certname}/collected-from:
+    get:
+      operationId: collectedFrom
+      summary: Hosts whose exported resources this host's collections match now
+      description: |
+        Each collection the host recorded at its last compile (type and
+        filter) is evaluated against the current exports of active hosts,
+        leaving out the host's own as the compile did. The result reflects
+        exports now, which may differ from what the last compile received.
+        The whole result is built, then paged.
+      parameters:
+        - $ref: '#/components/parameters/certname'
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/after'
+      responses:
+        '200': {$ref: '#/components/responses/HostPage'}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '500': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+
+  /v1/hosts/{certname}/collected-by:
+    get:
+      operationId: collectedBy
+      summary: Hosts with a recorded collection that matches this host's exports
+      description: |
+        Hosts (other than this one) with a recorded collection of a type this
+        host exports whose filter matches at least one of those exports.
+        Only active collecting hosts count; records are as of each one's last
+        compile. A deactivated or expired host's exports are not collectable,
+        so it is collected by none. The whole result is built, then paged.
+      parameters:
+        - $ref: '#/components/parameters/certname'
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/after'
+      responses:
+        '200': {$ref: '#/components/responses/HostPage'}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '500': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+
+  /v1/resources:
+    get:
+      operationId: searchResources
+      summary: Resources across active hosts, by type and title, or by tag
+      description: |
+        Give `type` (optionally with `title`), `tag`, or both. `type` and
+        `title` together answer "which hosts have this resource".
+      parameters:
+        - name: type
+          in: query
+          schema: {type: string, minLength: 1}
+          example: Class
+        - name: title
+          in: query
+          description: Exact title; requires `type`.
+          schema: {type: string, minLength: 1}
+          example: Profile::Base
+        - name: tag
+          in: query
+          description: |
+            Resources whose tags include this tag, found through a tag index.
+            Puppet tags are lower case; the value is lower-cased before matching.
+            Results are ordered by an internal content key, then (certname,
+            type, title); `type` and `title` narrow them further.
+          schema: {type: string, minLength: 1}
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/after'
+      responses:
+        '200': {$ref: '#/components/responses/ResourcePage'}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '500': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+
+components:
+  securitySchemes:
+    mutualTLS:
+      type: mutualTLS
+      description: Client certificate from the Puppet CA, mapped to role `reader`.
+
+  parameters:
+    certname:
+      name: certname
+      in: path
+      required: true
+      description: The host's certname, percent-encoded as one segment.
+      schema: {type: string, minLength: 1}
+    ref:
+      name: ref
+      in: path
+      required: true
+      description: |
+        Resource reference `Type[title]`, percent-encoded as one segment
+        (`File%5B%2Fetc%2Fmotd%5D` for `File[/etc/motd]`).
+      schema: {type: string, pattern: '^[^\[]+\[.+\]$'}
+    limit:
+      name: limit
+      in: query
+      description: Page size, 1 to `max_page_size` (default 1000). Default 100.
+      schema: {type: integer, minimum: 1, default: 100}
+    after:
+      name: after
+      in: query
+      description: Opaque cursor from a `next` link. Not portable between lists.
+      schema: {type: string}
+    depth:
+      name: depth
+      in: query
+      description: Deepest level to walk, 1 to `max_walk_depth` (default 10). Default `max_walk_depth`.
+      schema: {type: integer, minimum: 1}
+
+  responses:
+    Error:
+      description: A refusal or failure.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    HostPage:
+      description: A page of hosts.
+      content:
+        application/hal+json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Page'
+              - type: object
+                required: [_embedded]
+                properties:
+                  _embedded:
+                    type: object
+                    required: [hosts]
+                    properties:
+                      hosts:
+                        type: array
+                        items: {$ref: '#/components/schemas/HostItem'}
+    ResourcePage:
+      description: A page of resources.
+      content:
+        application/hal+json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Page'
+              - type: object
+                required: [_embedded]
+                properties:
+                  _embedded:
+                    type: object
+                    required: [resources]
+                    properties:
+                      resources:
+                        type: array
+                        items: {$ref: '#/components/schemas/ResourceItem'}
+    Walk:
+      description: The resources reached, in breadth-first order.
+      content:
+        application/hal+json:
+          schema: {$ref: '#/components/schemas/Walk'}
+
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      additionalProperties: false
+      properties:
+        error: {type: string, description: Names what was refused.}
+
+    Link:
+      type: object
+      required: [href]
+      properties:
+        href: {type: string, description: "Absolute path, already percent-encoded."}
+        name: {type: string, description: "The linked resource's `Type[title]`."}
+        templated: {type: boolean, description: "Present and true when `href` is a URI template (RFC 6570) to expand."}
+
+    LinkArray:
+      type: array
+      items: {$ref: '#/components/schemas/Link'}
+      description: Zero or more links, sorted by (type, title).
+
+    Root:
+      type: object
+      required: [_links]
+      properties:
+        _links:
+          type: object
+          required: [self, hosts, resources]
+          properties:
+            self: {$ref: '#/components/schemas/Link'}
+            hosts: {$ref: '#/components/schemas/Link'}
+            resources:
+              $ref: '#/components/schemas/Link'
+              description: A template; the search needs `type` or `tag`.
+
+    Page:
+      type: object
+      required: [_links]
+      properties:
+        _links:
+          type: object
+          required: [self]
+          properties:
+            self: {$ref: '#/components/schemas/Link'}
+            next:
+              $ref: '#/components/schemas/Link'
+              description: Present only when there are more items.
+
+    HostItem:
+      type: object
+      required: [certname, site, name, _links]
+      properties:
+        certname: {type: string}
+        site: {type: string}
+        name: {type: string, example: site.example/web1.example.com}
+        _links:
+          type: object
+          required: [self]
+          properties:
+            self: {$ref: '#/components/schemas/Link'}
+
+    Host:
+      type: object
+      required: [certname, site, name, state, environment, facts_environment, catalog_environment,
+                 facts_timestamp, catalog_timestamp, last_seen, _links]
+      properties:
+        certname: {type: string}
+        site: {type: string}
+        name: {type: string}
+        state: {type: string, enum: [active, deactivated, expired], description: Deactivated wins when both apply.}
+        environment:
+          type: [string, 'null']
+          description: >-
+            The host's environment: catalog_environment if the host has a catalog,
+            else facts_environment, else null.
+        facts_environment: {type: [string, 'null']}
+        catalog_environment: {type: [string, 'null']}
+        facts_timestamp: {type: [string, 'null'], format: date-time, description: When vx-muro stored the facts.}
+        catalog_timestamp: {type: [string, 'null'], format: date-time, description: When vx-muro stored the catalog.}
+        last_seen: {type: string, format: date-time, description: When vx-muro last stored a command for the host.}
+        _links:
+          type: object
+          required: [self, facts, resources, collected-from, collected-by]
+          properties:
+            self: {$ref: '#/components/schemas/Link'}
+            facts: {$ref: '#/components/schemas/Link'}
+            resources: {$ref: '#/components/schemas/Link'}
+            collected-from: {$ref: '#/components/schemas/Link'}
+            collected-by: {$ref: '#/components/schemas/Link'}
+
+    Facts:
+      type: object
+      required: [certname, site, environment, values, _links]
+      properties:
+        certname: {type: string}
+        site: {type: string}
+        environment: {type: [string, 'null']}
+        values: {type: object, description: The fact tree; numbers verbatim as sent.}
+        _links:
+          type: object
+          required: [self, host]
+          properties:
+            self: {$ref: '#/components/schemas/Link'}
+            host: {$ref: '#/components/schemas/Link'}
+
+    ResourceItem:
+      type: object
+      required: [certname, site, name, type, title, ref, _links]
+      properties:
+        certname: {type: string}
+        site: {type: string}
+        name: {type: string, example: 'site.example/web1.example.com/File[/etc/motd]'}
+        type: {type: string}
+        title: {type: string}
+        ref: {type: string, example: 'File[/etc/motd]'}
+        _links:
+          type: object
+          required: [self, host]
+          properties:
+            self: {$ref: '#/components/schemas/Link'}
+            host: {$ref: '#/components/schemas/Link'}
+
+    Resource:
+      type: object
+      required: [certname, site, name, type, title, ref, tags, exported, file, line, parameters, _links]
+      properties:
+        certname: {type: string}
+        site: {type: string}
+        name: {type: string}
+        type: {type: string}
+        title: {type: string}
+        ref: {type: string}
+        tags: {type: array, items: {type: string}}
+        exported: {type: boolean}
+        file: {type: [string, 'null']}
+        line: {type: [integer, 'null']}
+        parameters: {type: object, description: As sent by the terminus (sensitive parameters already removed).}
+        _links: {$ref: '#/components/schemas/ResourceLinks'}
+
+    ResourceLinks:
+      type: object
+      description: |
+        Neighbours within the host's catalog. Catalog edges (catalog wire
+        format v9) are stored as sent: `source` is always managed before
+        `target`, and `relationship` is one of `contains`, `before`,
+        `required-by`, `notifies`, `subscription-of`. `required-by` is
+        `before` written from the other end (`require` on the target), and
+        `subscription-of` is `notifies` written from the other end
+        (`subscribe` on the target). For this resource R:
+
+        | link | resources X such that |
+        |---|---|
+        | `contains` | edge R → X, `contains` |
+        | `contained-in` | edge X → R, `contains` |
+        | `required-by` | edge R → X, `before` or `required-by` |
+        | `requires` | edge X → R, `before` or `required-by` |
+        | `notifies` | edge R → X, `notifies` or `subscription-of` |
+        | `notified-by` | edge X → R, `notifies` or `subscription-of` |
+        | `before` | edge R → X, any ordering relationship (`required-by` ∪ `notifies`) |
+        | `after` | edge X → R, any ordering relationship (`requires` ∪ `notified-by`) |
+
+        Autorequires are not in the catalog, so they appear nowhere.
+      required: [self, host, dependents, dependencies, contained-in, contains, requires,
+                 required-by, notifies, notified-by, before, after]
+      properties:
+        self: {$ref: '#/components/schemas/Link'}
+        host: {$ref: '#/components/schemas/Link'}
+        dependents: {$ref: '#/components/schemas/Link'}
+        dependencies: {$ref: '#/components/schemas/Link'}
+        contained-in: {$ref: '#/components/schemas/LinkArray'}
+        contains: {$ref: '#/components/schemas/LinkArray'}
+        requires: {$ref: '#/components/schemas/LinkArray'}
+        required-by: {$ref: '#/components/schemas/LinkArray'}
+        notifies: {$ref: '#/components/schemas/LinkArray'}
+        notified-by: {$ref: '#/components/schemas/LinkArray'}
+        before: {$ref: '#/components/schemas/LinkArray'}
+        after: {$ref: '#/components/schemas/LinkArray'}
+
+    Walk:
+      type: object
+      required: [certname, site, name, ref, direction, depth, _links, _embedded]
+      properties:
+        certname: {type: string}
+        site: {type: string}
+        name: {type: string, description: The origin resource's name.}
+        ref: {type: string, description: The origin resource's reference.}
+        direction: {type: string, enum: [dependents, dependencies]}
+        depth: {type: integer, description: The depth limit applied.}
+        _links:
+          type: object
+          required: [self, origin]
+          properties:
+            self: {$ref: '#/components/schemas/Link'}
+            origin: {$ref: '#/components/schemas/Link'}
+        _embedded:
+          type: object
+          required: [resources]
+          properties:
+            resources:
+              type: array
+              items:
+                allOf:
+                  - $ref: '#/components/schemas/ResourceItem'
+                  - type: object
+                    required: [depth]
+                    properties:
+                      depth: {type: integer, minimum: 1, description: Edges from the origin.}

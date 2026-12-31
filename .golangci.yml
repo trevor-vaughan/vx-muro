@@ -1,0 +1,53 @@
+version: "2"
+
+run:
+  timeout: 5m
+  # Default tag set: every optional build-tagged file except the mutually
+  # exclusive SQLite drivers (mattn, ncruces), which task go:lint lints in
+  # extra passes of their own.
+  build-tags:
+    - chart
+    - integration
+    - loadtrace
+    - fips140v1.26
+
+# golangci-lint stops reporting at 50 per linter and 3 identical messages by
+# default, which hides the real count; report everything.
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+
+linters:
+  default: none
+  enable:
+    - copyloopvar
+    - errcheck
+    - ginkgolinter
+    - govet
+    - ineffassign
+    - misspell
+    - revive
+    - staticcheck
+    - unused
+
+  settings:
+    revive:
+      rules:
+        - name: exported
+          arguments: ["disableStutteringCheck"]
+        - name: var-naming
+        - name: indent-error-flow
+        - name: errorf
+
+  exclusions:
+    rules:
+      # The Ginkgo and Gomega dot imports are the idiom of every suite.
+      - path: _test\.go
+        linters:
+          - staticcheck
+        text: ST1001
+
+formatters:
+  enable:
+    - gofmt
+    - goimports

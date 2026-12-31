@@ -1,0 +1,57 @@
+version: '3'
+
+tasks:
+  default:
+    silent: true
+    cmd: |
+      task --list 2>/dev/null
+
+  # The body of the root `integration` task, which carries the description; no
+  # desc, so task --list does not show it.
+  cycle:
+    silent: true
+    # integration.sh cycle runs down itself, under the lock it took for up, so
+    # no other checkout's run can start between them (a defer: would lock twice).
+    deps: [':tools:venom']
+    cmds:
+      - task: :build
+        vars: {FIPS: '{{.FIPS}}'}
+        silent: true
+      - >-
+        VXM_FIPS="{{.FIPS}}" VXM_FIPS_MODULE="{{.FIPS_MODULE}}"
+        bash "{{.ROOT_DIR}}/scripts/integration.sh" cycle "{{.TEST_DIR}}/integration" "{{.MODE}}"
+
+  up:
+    silent: true
+    desc: Build the images and start the integration stack (podman-compose). FIPS=1 on the FIPS build
+    cmds:
+      - task: :build
+        vars: {FIPS: '{{.FIPS}}'}
+        silent: true
+      - >-
+        VXM_FIPS="{{.FIPS}}" VXM_FIPS_MODULE="{{.FIPS_MODULE}}"
+        bash "{{.ROOT_DIR}}/scripts/integration.sh" up "{{.TEST_DIR}}/integration" "{{.MODE}}"
+
+  down:
+    silent: true
+    desc: Save container logs to .test-output/integration/logs and remove the stack
+    cmd: bash "{{.ROOT_DIR}}/scripts/integration.sh" down "{{.TEST_DIR}}/integration" "{{.MODE}}"
+
+  k8s:
+    silent: true
+    desc: >-
+      Cluster test on minikube (podman driver): k8s/minikube-deploy.sh --force builds a fresh stack (OpenVox CA,
+      2 compilers, the vx-muro chart with the snapshot image from dist/, agents), then the Venom suites in
+      test/integration/k8s/ run against it. Run task release:snapshot first. Leaves the cluster up;
+      task integration:k8s:down deletes it. Waits while another checkout's cluster test holds the host-wide lock.
+      Results: .test-output/k8s/. MODE=llm prints only failures
+    deps: [':tools:k8s']
+    cmds:
+      - task: :build
+        silent: true
+      - bash "{{.ROOT_DIR}}/scripts/integration-k8s.sh" up-run "{{.TEST_DIR}}/k8s" "{{.MODE}}"
+
+  k8s:down:
+    silent: true
+    desc: Delete the cluster test's minikube profile (k8s/minikube-deploy.sh --down)
+    cmd: bash "{{.ROOT_DIR}}/scripts/integration-k8s.sh" down "{{.TEST_DIR}}/k8s" "{{.MODE}}"

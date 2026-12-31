@@ -1,0 +1,64 @@
+version: '3'
+
+tasks:
+  default:
+    silent: true
+    cmd: |
+      task --list 2>/dev/null
+
+  check:
+    silent: true
+    desc: "Validate .goreleaser.yaml with the pinned GoReleaser (goreleaser check). MODE=llm prints only failures"
+    deps: [':tools']
+    cmd: |
+      out=$(PATH="{{.TOOLS_BIN}}:$PATH" VXM_FIPS_MODULE="{{.FIPS_MODULE}}" goreleaser check 2>&1) || { echo "$out"; exit 1; }
+      [ "{{.MODE}}" = llm ] || echo "$out"
+
+  snapshot:
+    silent: true
+    desc: >-
+      Snapshot release into dist/ (never published), the standard and the FIPS build (vx-muro-fips tarballs and
+      packages, image tag <version>-fips): tarballs, checksums signed with a throwaway cosign key
+      (public half: .test-output/release/cosign.pub), SBOMs, per-platform container images saved as dist/*_image_*.tar
+      with SBOMs and a signed dist/image-checksums.txt (needs docker buildx or podman-docker), and the Helm chart as
+      dist/vx-muro-<chart version>.tgz with a signed dist/chart-checksums.txt. SKIP_IMAGE=1 skips the container images
+    deps: [':tools']
+    # The FIPS build's module is FIPS_MODULE, read by .goreleaser.yaml as VXM_FIPS_MODULE.
+    cmd: >-
+      VXM_RELEASE_DIR="{{.TEST_DIR}}/release" SKIP_IMAGE="{{.SKIP_IMAGE}}" VXM_FIPS_MODULE="{{.FIPS_MODULE}}"
+      bash "{{.ROOT_DIR}}/scripts/release-snapshot.sh" "{{.MODE}}"
+      && test ! -e "{{.TEST_DIR}}/release/cosign.key"
+
+  bump:
+    silent: true
+    interactive: true
+    desc: >-
+      Cut a release locally: suggest the next version from the Conventional Commits since the latest v* tag (git-cliff,
+      0.x rules), regenerate CHANGELOG.md, commit it as "chore(release): vX.Y.Z" and create the annotated tag vX.Y.Z.
+      Pass the version after --: task release:bump -- 0.2.0 (required without a terminal). Never pushes
+    deps: [':tools']
+    cmd: GIT_CLIFF="{{.TOOLS_BIN}}/git-cliff" ROOT_DIR="{{.ROOT_DIR}}" bash "{{.ROOT_DIR}}/scripts/release-bump.sh" {{.CLI_ARGS}}
+
+  current:
+    silent: true
+    desc: Print the latest reachable v* tag (the current release version), or say there is none
+    cmd: git -C "{{.ROOT_DIR}}" describe --tags --match 'v[0-9]*' --abbrev=0 2>/dev/null || echo "no v* release tag yet"
+
+  test:
+    silent: true
+    desc: >-
+      Venom suite for release:bump (test/release/): throwaway git repositories, git isolated from your configuration,
+      nothing pushed. Results: .test-output/release/bump/. MODE=llm prints only failures
+    deps: [':tools']
+    cmd: |
+      out="{{.TEST_DIR}}/release/bump"
+      rm -rf "$out"; mkdir -p "$out"
+      args=(run "{{.ROOT_DIR}}/test/release/release-bump.venom.yml" --output-dir "$out"
+        --var root="{{.ROOT_DIR}}" --var work="$out/work"
+        --var helpers="{{.ROOT_DIR}}/test/release/lib/release-test-helpers.sh")
+      if [ "{{.MODE}}" = llm ]; then
+        . "{{.ROOT_DIR}}/scripts/venom-quiet.sh"
+        PATH="{{.TOOLS_BIN}}:$PATH" venom_quiet release:bump "$out/stdout.log" "${args[@]}" || exit 1
+      else
+        PATH="{{.TOOLS_BIN}}:$PATH" venom "${args[@]}"
+      fi

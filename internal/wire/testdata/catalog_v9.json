@@ -1,0 +1,23 @@
+{
+  "certname": "web01.example.com",
+  "version": "1765900000",
+  "code_id": null,
+  "job_id": null,
+  "catalog_uuid": "5b2c1e6e-0d0b-4f0e-9c52-3a5d1f7a9a01",
+  "transaction_uuid": "0c6b5a52-7d1e-4c5f-8a3e-6a0d3f6f2b11",
+  "environment": "production",
+  "producer_timestamp": "2026-12-16T10:00:00.123Z",
+  "producer": "puppet.example.com",
+  "edges": [
+    {"source": {"type": "Stage", "title": "main"}, "target": {"type": "Class", "title": "Settings"}, "relationship": "contains"},
+    {"source": {"type": "Class", "title": "Main"}, "target": {"type": "File", "title": "/etc/motd"}, "relationship": "contains"},
+    {"source": {"type": "File", "title": "/etc/motd"}, "target": {"type": "Exec", "title": "echo [x]"}, "relationship": "notifies"}
+  ],
+  "resources": [
+    {"type": "Stage", "title": "main", "aliases": [], "exported": false, "file": null, "line": null, "tags": ["stage", "main"], "parameters": {"name": "main"}},
+    {"type": "Class", "title": "Settings", "exported": false, "tags": ["class", "settings"], "parameters": {}},
+    {"type": "Class", "title": "Main", "exported": false, "file": "/etc/puppetlabs/code/environments/production/manifests/site.pp", "line": 1, "tags": ["main", "class", "class", "Main"], "parameters": {}},
+    {"type": "File", "title": "/etc/motd", "aliases": ["/etc/motd"], "exported": false, "file": "/etc/puppetlabs/code/environments/production/manifests/site.pp", "line": 4, "tags": ["file", "class", "main"], "parameters": {"mode": "0644", "content": "héllo <b>\n", "big": 18446744073709551616, "ratio": 1.10, "nested": {"z": [1, 2], "a": null}}},
+    {"type": "Exec", "title": "echo [x]", "exported": true, "file": "site.pp", "line": 9, "tags": ["exec"], "parameters": {"command": "echo [x]"}}
+  ]
+}
