@@ -11,6 +11,7 @@ input:
 steps:
   - type: exec
     script: |
+      #!/bin/bash
       set -euo pipefail
       last=$(kubectl exec deployment/agent-{{.input.host}} -- awk '$1 == 0 {s = $2} END {print s + 0}' /var/tmp/loop.log)
       [ "$last" -gt 0 ] || { echo "no successful run in the loop log"; exit 1; }

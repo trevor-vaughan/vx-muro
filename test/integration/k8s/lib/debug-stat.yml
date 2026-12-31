@@ -11,6 +11,7 @@ input:
 steps:
   - type: exec
     script: |
+      #!/bin/bash
       set -euo pipefail
       pod=$(kubectl get pod -l '{{.input.selector}}' -o name)
       c=vxmdebug-$(date +%s%N)

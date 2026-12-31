@@ -117,6 +117,9 @@ case "$3" in rev-parse) echo abc1234 ;; esac
 	"sqlite3": `#!/bin/sh
 case "$*" in *-json*) echo '[]' ;; esac
 `,
+	// Nothing stays cached. Not every host has the real one: Ubuntu's is in
+	// util-linux-extra.
+	"fincore": "#!/bin/sh\necho 0\n",
 	"pg_dump": `#!/bin/sh
 echo dump >"$(cat "$FAKE/pgdir")/backup.dump"
 `,

@@ -334,7 +334,7 @@ esac
 // stock kube-proxy configuration and a healthy stack. It records every call.
 const minikube = `echo "$*" >>record
 case "$*" in
-*"get configmap kube-proxy -o json") echo '{"data":{"config.conf":"localhostNodePorts: null\n"}}' ;;
+*"get configmap kube-proxy -o json") printf '%s\n' '{"data":{"config.conf":"localhostNodePorts: null\n"}}' ;;
 *"apply -f -") cat >applied ;;
 *"get configmap kube-proxy -o jsonpath"*) grep -o 'localhostNodePorts: [a-z]*' applied ;;
 esac

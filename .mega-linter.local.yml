@@ -24,6 +24,16 @@ DISABLE_LINTERS:
 MARKDOWN_MARKDOWNLINT_ARGUMENTS:
   - "MD060" # table column style: tables here are not aligned
 
+# The shared configuration scans the git history, but TruffleHog cannot open a
+# SHA-256 repository such as this one, so it scans the files instead. The
+# history is left to betterleaks (task lint).
+REPOSITORY_TRUFFLEHOG_ARGUMENTS:
+  - "--no-verification"
+  - "--exclude-paths"
+  - ".trufflehog-exclude-paths.txt"
+REPOSITORY_TRUFFLEHOG_COMMAND_REMOVE_ARGUMENTS:
+  - "--only-verified"
+
 # Helm templates are not YAML until rendered (task chart:lint and chart:test
 # check them); the guard's fixtures are broken on purpose.
 YAML_YAMLLINT_FILTER_REGEX_EXCLUDE: '^(charts/[^/]+/templates|test/guard/fixtures)/'
