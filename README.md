@@ -139,7 +139,7 @@ exports.
 | | vx-muro | vx-muro, `command_ack: queued` | OpenVoxDB |
 |---|---|---|---|
 | Fresh store filled, 99% of hosts queryable | 291 s | 265 s | 883 s |
-| Every catalog changed, all queryable | 247 s | 129 s | 624 s |
+| Every catalog changed, all queryable | 247 s (before a fix, below) | 129 s | 624 s |
 | 50-row collection while catalogs change, p99 | 1.1 ms | 1.1 ms | 96 ms |
 | Facts lookup while catalogs change, p99 | 1.7 ms | 1.7 ms | 15.5 ms |
 | Memory, steady state | 1.2 GB | 1.1 GB | 11.6 GB |
@@ -147,8 +147,12 @@ exports.
 | Disk writes per compile, normal running | 51 kB | 139 kB | 1,386 kB |
 | Catalog command answered during the fill, median | 352 ms (stored) | 14 ms (queued) | 98 ms (queued) |
 | Cold start to first answer | 7.9 s | 8.5 s | 5.4 s |
-| Compiles sustained, every catalog changed, none collecting | 40/s | 80/s | 10/s |
+| Compiles sustained, every catalog changed, none collecting | 40/s (before a fix, below) | 80/s | 10/s |
 
+- **Two of vx-muro's default-mode figures at 10,000 hosts predate a fix**: the
+  247 s and the 40/s. The fix made the same catalog change about a third faster
+  on another machine; both figures
+  [need a rerun](https://github.com/voxpupuli/vx-muro/blob/main/docs/maintainer/performance.md#an-idle-readers-pages-crowd-out-the-writer).
 - **OpenVoxDB's last host can take an hour on a fresh store.** It put a catalog
   back on its queue for an hour in 8 of 9 fills at 1,000 hosts and in one of
   two at 10,000, so the fill rows count 99% of hosts.

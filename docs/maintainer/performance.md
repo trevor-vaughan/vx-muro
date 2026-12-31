@@ -867,10 +867,9 @@ stored (it is then logged and dropped), where committed mode's 200 means stored.
 - One machine, the generator beside the backends (on disjoint CPUs); CPU
   pinning, not cgroup caps, and a memory budget that sizes OpenVoxDB but is
   not enforced; the page cache warm except where evicted for cold starts.
-- **One run per backend at 10,000 hosts**, so those figures have no range. An
-  earlier run of the same server code (`final7`) gave vx-muro's fill, settle
-  and full-change times within 3% of these; it has no OpenVoxDB figures at that
-  size.
+- **One run per backend at 10,000 hosts**, OpenVoxDB included, so those figures
+  have no range. An earlier run of the same server code (`final7`) gave
+  vx-muro's fill, settle and full-change times within 3% of these.
 - Collection latency is that of the separate-process prober. The generator's
   own prober, which carries its garbage collection, is reported beside it in
   `summary.md`.
