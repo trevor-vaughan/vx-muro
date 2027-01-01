@@ -49,7 +49,7 @@ rm -rf "$out/data"
 # vx-muro refuses to overwrite a trace file, and a stale list of slow probes
 # would pass for this run's.
 rm -f "$out/trace.out" "$out/slow-probes.tsv"
-env "${cflags[@]}" CGO_ENABLED=$cgo GOFIPS140=off go build "${tags[@]}" -o "$bin/vx-muro" "$root/cmd/vx-muro"
+env "${cflags[@]}" CGO_ENABLED="$cgo" GOFIPS140=off go build "${tags[@]}" -o "$bin/vx-muro" "$root/cmd/vx-muro"
 CGO_ENABLED=0 go build -o "$bin/load" "$root/test/load"
 purge_args=()
 if [[ "$purge_pct" != 0 ]]; then

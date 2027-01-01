@@ -616,7 +616,9 @@ var _ = Describe("scripts/compare.sh", func() {
 		func(hidden ...string) {
 			dir := GinkgoT().TempDir()
 			out := filepath.Join(dir, "out")
-			env := append(pathWithout(dir, hidden...), "VXMC_COMPARE_LOCK="+filepath.Join(dir, "lock"))
+			env := append(pathWithout(dir, append(hidden, "fincore")...), "VXMC_COMPARE_LOCK="+filepath.Join(dir, "lock"))
+			// A stub: this host may lack the real one.
+			Expect(os.WriteFile(filepath.Join(dir, "pathbin", "fincore"), []byte("#!/bin/sh\n"), 0o755)).To(Succeed())
 			code, log := run(env, "compare.sh", compareArgs(out, runName, "c:40:1", filepath.Join(dir, "data"))...)
 			Expect(code).To(Equal(2), "%q; want 2 naming %v", log, hidden)
 			Expect(log).To(ContainSubstring("missing commands: " + strings.Join(hidden, " ")))

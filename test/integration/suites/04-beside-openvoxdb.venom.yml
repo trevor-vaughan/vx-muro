@@ -43,6 +43,7 @@ testcases:
           - result.code ShouldEqual 0
       - type: exec
         script: |
+          #!/bin/bash
           set -euo pipefail
           podman exec vxmi-server vxm-curl parity {{.report_count}} -G --data-urlencode '{{.from_server}}' |
             tee /dev/stderr | sed -n 's/^\[{"count":\([0-9]*\)}\]$/\1/p'
@@ -107,6 +108,7 @@ testcases:
       # One report per agent run above.
       - type: exec
         script: |
+          #!/bin/bash
           set -euo pipefail
           podman exec vxmi-server vxm-curl parity {{.report_count}} -G --data-urlencode '{{.from_server}}' |
             tee /dev/stderr | grep -F -x "[{\"count\":$(({{.reports_before}} + 2))}]"

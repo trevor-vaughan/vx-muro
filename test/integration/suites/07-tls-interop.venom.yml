@@ -163,6 +163,7 @@ testcases:
     steps:
       - type: exec
         script: |
+          #!/bin/bash
           set -euo pipefail
           if podman exec vxmi-server puppetserver ca list --all | grep -w revokeagent >/dev/null; then
             podman exec vxmi-server puppetserver ca clean --certname revokeagent

@@ -730,7 +730,7 @@ task compare MODE=llm                     # print only the summary tables and fa
 
 The host needs rootless podman, Go, `jq`, `curl`, `git`, the `sqlite3` CLI (EL:
 the `sqlite` package) and the usual coreutils, findutils, grep, sed, awk,
-util-linux and procps-ng tools. As root, `scripts/compare.sh` exits 2 before the
+util-linux (Ubuntu has `fincore` in `util-linux-extra`) and procps-ng tools. As root, `scripts/compare.sh` exits 2 before the
 first unit (the stores are measured and deleted under `podman unshare`). It also
 lists any tool it cannot find and exits 2; the `sqlite3` CLI is otherwise first
 needed only after a unit's load phases, so a host without it loses every vx-muro

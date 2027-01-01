@@ -272,8 +272,9 @@ whole repository. The findings are in the job summary, in the
 each run updates.
 
 - `.mega-linter.local.yml` holds this repository's changes: the linters that
-  are off, each with its reason, and the filters. `.trivyignore` lists
-  accepted Trivy findings.
+  are off, each with its reason, the filters, and TruffleHog's switch from the
+  git history to the files (it cannot read a SHA-256 repository). `.trivyignore`
+  lists accepted Trivy findings.
 - `.checkov.yml`, `.devskim.json`, `.jscpd.json`, `.lycheeignore`,
   `.secretlintignore`, `.trufflehog-exclude-paths.txt` and `trivy.yaml` leave
   out the tests, the test cluster and known false alarms. Each replaces the

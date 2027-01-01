@@ -962,8 +962,9 @@ var _ = Describe("collected-by when collectors share a filter", Ordered, func() 
 })
 
 // ended is a context that has ended as far as Err says. Its Done channel
-// never closes, so the store's reads still succeed and what is left to stop a
-// request is the check in the filter evaluation.
+// never closes, so with modernc and mattn the store's reads still succeed and
+// what is left to stop a request is the check in the filter evaluation.
+// ncruces asks Err before every statement: there the store's read stops it.
 type ended struct{ context.Context }
 
 func (ended) Err() error { return context.Canceled }
@@ -987,7 +988,7 @@ var _ = Describe("a read that evaluates collection filters after its request has
 		func(href string) {
 			e.mustGet(href)
 			_, err := e.api.route(httptest.NewRequest(http.MethodGet, href, nil).WithContext(ended{context.Background()}))
-			Expect(err).To(MatchError(context.Canceled))
+			Expect(err).To(Or(MatchError(context.Canceled), MatchError("sqlite3: interrupted"))) // the second is ncruces's
 		},
 		Entry("a host's collected-from", "/v1/hosts/c/collected-from"),
 		Entry("a host's collected-by", "/v1/hosts/e1/collected-by"),

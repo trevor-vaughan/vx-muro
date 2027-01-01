@@ -87,6 +87,21 @@ func (e *env) hasHost(certname string) bool {
 	return found
 }
 
+// heldWriter is a log's output that holds the one record of msg: it closes
+// reached when given it and returns once release is closed.
+type heldWriter struct {
+	msg              string
+	reached, release chan struct{}
+}
+
+func (w *heldWriter) Write(p []byte) (int, error) {
+	if bytes.Contains(p, []byte(w.msg)) {
+		close(w.reached)
+		<-w.release
+	}
+	return len(p), nil
+}
+
 // queueEmpty is the eventually condition for a drained spool.
 func queueEmpty(q *Queue) func() bool {
 	return func() bool { depth, _, _ := stats(q); return depth == 0 }
@@ -1565,6 +1580,22 @@ var _ = Describe("the sender of a queued command", func() {
 		Expect(recs).To(ConsistOf(
 			And(HaveKeyWithValue("sender", senderCN), HaveKeyWithValue("certname", host)),
 			And(HaveKeyWithValue("sender", ""), HaveKeyWithValue("certname", "old.example.com"))))
+	})
+
+	// Another command's finish may remove rows at any time.
+	It("is logged before the command's row is removed", func() {
+		path := filepath.Join(GinkgoT().TempDir(), "spool.db")
+		spoolAt(path, spooled("deactivate_node", "3", host, deactivateBody(host, 0)))
+		w := &heldWriter{msg: "queued command applied", reached: make(chan struct{}), release: make(chan struct{})}
+		_, q := startQueued(newEnv(GinkgoTB()), path, slog.New(slog.NewJSONHandler(w, nil)))
+		release := sync.OnceFunc(func() { close(w.release) })
+		DeferCleanup(release)
+		Eventually(w.reached).Should(BeClosed(), "applied record being written")
+		q.advance()
+		depth, _, _ := stats(q)
+		Expect(depth).To(Equal(1), "rows spooled while the record is being written")
+		release()
+		eventually("queue empty", queueEmpty(q))
 	})
 
 	It("is logged when the write is retried", func() {

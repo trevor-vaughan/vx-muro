@@ -27,10 +27,10 @@ import (
 // so every suite run counts as failed; a call whose arguments match the shell
 // pattern VXM_STUB_PASS prints the same and succeeds. docker fails too,
 // reporting no Engine, unless VXM_STUB_ENGINE names the server component it
-// then prints.
+// then prints. Arguments go through printf: dash's echo expands \n in them.
 const stub = `#!/bin/sh
 name=$(basename "$0")
-echo "$name $*" >>"$VXM_STUB_RECORD"
+printf '%s\n' "$name $*" >>"$VXM_STUB_RECORD"
 if [ "$name" = docker ] && [ -n "$VXM_STUB_ENGINE" ]; then echo "$VXM_STUB_ENGINE"; exit 0; fi
 printf '[trac] noise\nstub failed\n'
 case "$*" in $VXM_STUB_PASS) exit 0 ;; esac

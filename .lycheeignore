@@ -10,3 +10,7 @@
 # examples of them: Kubernetes services, and names without a dot.
 ^https?://[a-z0-9.-]+\.svc(:[0-9]+)?([/?#]|$)
 ^https?://[a-z0-9-]+(:[0-9]+)?([/?#]|$)
+
+# This repository's future home, which answers 404 until it moves there. Remove
+# this once it has.
+^https://github\.com/voxpupuli/vx-muro([/?#]|$)
