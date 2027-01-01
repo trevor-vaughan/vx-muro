@@ -661,7 +661,6 @@ func (q *Queue) finish(c *queuedCommand, res store.CommandResult, err error) {
 			o = outcomeDropped
 		}
 	}
-	c.outcome = o
 	// c stays tracked until its row is removed, possibly long after (rows
 	// go in order); nothing that was charged for may stay with it.
 	c.apply, c.prepareErr = nil, nil
@@ -718,6 +717,10 @@ func (q *Queue) finish(c *queuedCommand, res store.CommandResult, err error) {
 		q.log.Warn("queued command not stored; retrying", "command", c.name, "certname", c.certname,
 			"sender", c.sender, "alone", c.alone, "waited_seconds", time.Since(c.accepted).Seconds(), "error", err)
 	}
+	// Only now: once it is set, another command's finish may remove c's row.
+	q.mu.Lock()
+	c.outcome = o
+	q.mu.Unlock()
 	q.advance()
 	q.wake()
 }
